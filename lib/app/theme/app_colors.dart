@@ -49,6 +49,16 @@ abstract final class LightPalette {
   };
 }
 
+/// Sunset desert scene at the bottom of the side menu. Decoration only.
+abstract final class DesertPalette {
+  static const Color skyTop = Color(0xFF3B2A35);
+  static const Color skyGlow = Color(0xFFD98C8C);
+  static const Color sun = Color(0xFFF4C9A8);
+  static const Color farMountain = Color(0xFF8C5A6B);
+  static const Color nearMountain = Color(0xFF5A3A47);
+  static const Color silhouette = Color(0xFF1E1719);
+}
+
 abstract final class DarkPalette {
   /// Page background.
   static const Color charcoal = Color(0xFF1C1819);

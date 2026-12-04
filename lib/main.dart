@@ -1,12 +1,19 @@
 import 'package:flutter/foundation.dart'
     show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:life_hub/app/app.dart';
+import 'package:life_hub/app/shell/side_menu_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Web addresses look like /weekly instead of /#/weekly. No effect on
+  // Android.
+  usePathUrlStrategy();
   _registerFontLicenses();
-  runApp(const LifeHubApp());
+  final sideMenuStore = await SharedPrefsSideMenuStore.create();
+  runApp(LifeHubApp(sideMenuStore: sideMenuStore));
 }
 
 /// Bundled fonts are under the SIL Open Font License, which asks that the

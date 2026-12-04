@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:life_hub/app/app.dart';
 import 'package:life_hub/app/gallery/design_gallery_screen.dart';
 import 'package:life_hub/app/theme/app_theme.dart';
 import 'package:life_hub/app/widgets/stat_card.dart';
@@ -24,13 +23,4 @@ void main() {
       expect(find.byType(StatCard, skipOffstage: false), findsNWidgets(4));
     });
   }
-
-  testWidgets('placeholder screen opens the gallery in debug builds', (
-    tester,
-  ) async {
-    await tester.pumpWidget(const LifeHubApp());
-    await tester.tap(find.text('Design gallery'));
-    await tester.pumpAndSettle();
-    expect(find.byType(DesignGalleryScreen), findsOneWidget);
-  });
 }

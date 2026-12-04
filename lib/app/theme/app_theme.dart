@@ -104,6 +104,49 @@ abstract final class AppTheme {
           textStyle: textTheme.labelLarge,
         ),
       ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+      ),
+      // Bottom bar (compact): card surface with a blush indicator.
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: planner.card,
+        indicatorColor: planner.blush,
+        elevation: AppElevation.raised,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? planner.onHighlight
+                : scheme.onSurfaceVariant,
+          ),
+        ),
+        labelTextStyle: WidgetStatePropertyAll(
+          textTheme.labelMedium!.copyWith(color: scheme.onSurface),
+        ),
+      ),
+      // Icon rail (medium, and the collapsed wide menu): dark like the menu.
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: planner.menu,
+        indicatorColor: planner.blush,
+        selectedIconTheme: IconThemeData(color: planner.onHighlight),
+        unselectedIconTheme: IconThemeData(color: planner.onMenu),
+        selectedLabelTextStyle: textTheme.labelLarge!.copyWith(
+          color: planner.onMenu,
+        ),
+        unselectedLabelTextStyle: textTheme.labelLarge!.copyWith(
+          color: planner.onMenu,
+        ),
+      ),
+      navigationDrawerTheme: NavigationDrawerThemeData(
+        backgroundColor: planner.card,
+        indicatorColor: planner.blush,
+        labelTextStyle: WidgetStatePropertyAll(
+          textTheme.labelLarge!.copyWith(color: scheme.onSurface),
+        ),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+      ),
     );
   }
 }

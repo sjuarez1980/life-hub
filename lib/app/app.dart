@@ -1,18 +1,58 @@
-import 'package:life_hub/app/placeholder_screen.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:go_router/go_router.dart';
+import 'package:life_hub/app/routing/app_router.dart';
+import 'package:life_hub/app/shell/side_menu_controller.dart';
 import 'package:life_hub/app/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-class LifeHubApp extends StatelessWidget {
-  const LifeHubApp({super.key});
+class LifeHubApp extends StatefulWidget {
+  const LifeHubApp({
+    super.key,
+    required this.sideMenuStore,
+    this.initialLocation = '/',
+    this.enableKeyboardShortcuts = kIsWeb,
+  });
+
+  /// Where the side-menu collapsed/expanded choice is saved.
+  final SideMenuStore sideMenuStore;
+
+  /// First page to show. On the web the browser address wins.
+  final String initialLocation;
+
+  /// Ctrl+K / N shortcuts. On by default on the web only.
+  final bool enableKeyboardShortcuts;
+
+  @override
+  State<LifeHubApp> createState() => _LifeHubAppState();
+}
+
+class _LifeHubAppState extends State<LifeHubApp> {
+  late final SideMenuController _sideMenu = SideMenuController(
+    widget.sideMenuStore,
+  );
+
+  // Created once; rebuilding the router would reset navigation.
+  late final GoRouter _router = createAppRouter(
+    sideMenu: _sideMenu,
+    enableKeyboardShortcuts: widget.enableKeyboardShortcuts,
+    initialLocation: widget.initialLocation,
+  );
+
+  @override
+  void dispose() {
+    _router.dispose();
+    _sideMenu.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'The Life Hub',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      home: const PlaceholderScreen(),
+      routerConfig: _router,
     );
   }
 }

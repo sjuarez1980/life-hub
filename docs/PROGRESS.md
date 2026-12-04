@@ -21,6 +21,17 @@
 - [x] Debug-only Design Gallery (light and dark side by side)
 - [x] Widget tests for every component; goldens for PlannerCard, StatCard, EmptyState (light + dark, made on Windows)
 
+### Step 0.3 — App shell
+
+- [x] go_router StatefulShellRoute with 15 section routes, placeholder pages with empty states, Page not found
+- [x] Path URLs on web (/weekly, not /#/weekly); typed URLs and browser back verified
+- [x] Compact: bottom bar (Dashboard, Calendar, Today, Lists, More) + drawer + FAB
+- [x] Medium: icon NavigationRail with tooltips, menu button shows labels
+- [x] Expanded: decorative side menu (W badge, cowhide, tagline, desert art), collapses to a rail; choice saved per device
+- [x] Page header with script title, Dashboard greeting + date, global Add button (stub)
+- [x] Web shortcuts: Ctrl/Cmd+K search (stub), N new item (stub, ignored while typing)
+- [ ] Deployment note: the web host must serve index.html for unknown paths (SPA fallback) so typed URLs work in production
+
 ## Phase 1 — Core planner
 
 ## Phase 2 — Family and household

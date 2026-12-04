@@ -1,0 +1,75 @@
+import 'dart:ui' show Tristate;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:life_hub/app/gallery/design_gallery_screen.dart';
+import 'package:life_hub/app/routing/app_section.dart';
+import 'package:life_hub/app/shell/side_menu.dart';
+import 'package:life_hub/app/widgets/empty_state.dart';
+import 'package:life_hub/app/widgets/script_title.dart';
+
+import '../../helpers/pump_app.dart';
+
+void main() {
+  test('every section has a unique path', () {
+    final paths = AppSection.values.map((s) => s.path).toSet();
+    expect(paths, hasLength(AppSection.values.length));
+    expect(AppSection.dashboard.path, '/');
+  });
+
+  // Opening the app at a path is what happens when a web address is typed
+  // straight into the browser.
+  for (final section in AppSection.values) {
+    testWidgets('${section.path} opens ${section.label}', (tester) async {
+      await pumpApp(tester, location: section.path);
+
+      expect(currentPath(tester), section.path);
+      if (section == AppSection.dashboard) {
+        expect(find.textContaining('Good '), findsOneWidget);
+      } else {
+        expect(find.widgetWithText(ScriptTitle, section.label), findsOneWidget);
+      }
+      expect(find.text(section.emptyMessage), findsOneWidget);
+      expect(find.byType(EmptyState), findsOneWidget);
+
+      final item = find.descendant(
+        of: find.byType(SideMenu),
+        matching: find.text(section.label),
+      );
+      expect(
+        tester.getSemantics(item).getSemanticsData().flagsCollection.isSelected,
+        Tristate.isTrue,
+      );
+    });
+  }
+
+  testWidgets('navigating with go() updates the page and the address', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    for (final section in AppSection.values.reversed) {
+      routerOf(tester).go(section.path);
+      await tester.pumpAndSettle();
+      expect(currentPath(tester), section.path);
+      expect(find.text(section.emptyMessage), findsOneWidget);
+    }
+  });
+
+  testWidgets('an unknown address shows Page not found with a way home', (
+    tester,
+  ) async {
+    await pumpApp(tester, location: '/no-such-page');
+    expect(find.text('Page not found'), findsOneWidget);
+    await tester.tap(find.text('Go to Dashboard'));
+    await tester.pumpAndSettle();
+    expect(currentPath(tester), '/');
+  });
+
+  testWidgets('Settings links to the design gallery in debug builds', (
+    tester,
+  ) async {
+    await pumpApp(tester, location: '/settings');
+    await tester.tap(find.text('Design gallery (debug)'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DesignGalleryScreen), findsOneWidget);
+  });
+}

@@ -36,4 +36,7 @@ abstract final class AppSizes {
   static const double priorityDot = 10;
   static const double progressRing = 72;
   static const double progressStroke = 8;
+
+  /// Max width for centered single-column content such as empty states.
+  static const double readableWidth = 480;
 }
