@@ -83,6 +83,32 @@ void main() {
     ]);
   });
 
+  test('events and user_settings have their fields', () {
+    String? type(String collection, String name) =>
+        field(byName(collection), name)?['type'] as String?;
+    expect({
+      for (final f in [
+        'title', 'start_date', 'end_date', 'start_time', 'end_time', 'all_day',
+        'category', 'person_id', 'location', 'notes', 'reminder_minutes',
+        'recurrence', 'exception_dates', 'linked_type', 'linked_id',
+        'time_zone', 'series_id', 'original_date',
+      ])
+        f: type('events', f),
+    }, {
+      'title': 'text', 'start_date': 'text', 'end_date': 'text',
+      'start_time': 'text', 'end_time': 'text', 'all_day': 'bool',
+      'category': 'text', 'person_id': 'text', 'location': 'text',
+      'notes': 'text', 'reminder_minutes': 'json', 'recurrence': 'text',
+      'exception_dates': 'json', 'linked_type': 'select', 'linked_id': 'text',
+      'time_zone': 'text', 'series_id': 'text', 'original_date': 'text',
+    });
+    expect(field(byName('events'), 'linked_type')?['values'], [
+      'task', 'appointment', 'bill', 'meal', 'workout', 'memory',
+    ]);
+    expect(type('user_settings', 'time_zone'), 'text');
+    expect(type('user_settings', 'show_us_holidays'), 'bool');
+  });
+
   test('users: no public sign-up, each user sees only themselves', () {
     final users = byName('users');
     expect(users['createRule'], isNull, reason: 'null = superusers only');

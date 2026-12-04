@@ -110,6 +110,8 @@ a migration instead. Name it `<unix-seconds>_<what>.js` so it sorts last.
 | `categories` | `1796342404_tasks.js` | name, color, icon, section, sort |
 | `tags` | `1796342404_tasks.js` | name, color |
 | `tasks` | `1796342404_tasks.js` | title, notes, due_date, due_time, priority, status, category, tags, recurrence, focus_date, section, project_id, person_id, estimated_minutes, completed_at, sort_order, rolled_from_date |
+| `events` | `1796342405_events.js` | title, start_date, end_date, start_time, end_time, all_day, category, person_id, location, notes, reminder_minutes, recurrence, exception_dates, linked_type, linked_id, time_zone, series_id, original_date |
+| `user_settings` | `1796342405_events.js` | time_zone, show_us_holidays (one record per account) |
 
 Conventions in these collections:
 
@@ -124,6 +126,14 @@ Conventions in these collections:
 - **Colors** are theme color names (`work`, `home`, ...), never color values.
 - **priority** is none/low/medium/high and **status** is
   not_started/in_progress/completed/postponed/archived; both required.
+- **Events**: `start_time`/`end_time` are `HH:MM` wall-clock times in the
+  event's `time_zone` (an IANA name such as `America/Denver`); all-day
+  events have no times. A repeating event is one record with an RRULE in
+  `recurrence` and skipped dates in `exception_dates` (JSON list of
+  `YYYY-MM-DD`). A changed occurrence is its own record with `series_id`
+  (the repeating event) and `original_date` (the date it replaces).
+  `linked_type` is task/appointment/bill/meal/workout/memory, with the
+  record's id in `linked_id`.
 - **Records the app makes by rule** (default categories, the next repeat of
   a task) have ids worked out from the owner or the task they follow, and
   `client_updated` = 2000-01-01. Two devices making the same one make the

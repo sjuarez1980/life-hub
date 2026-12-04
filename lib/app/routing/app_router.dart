@@ -11,6 +11,7 @@ import 'package:life_hub/core/auth/auth_controller.dart';
 import 'package:life_hub/features/auth/set_password_screen.dart';
 import 'package:life_hub/features/auth/sign_in_screen.dart';
 import 'package:life_hub/features/auth/welcome_screen.dart';
+import 'package:life_hub/features/debug/calendar_debug_screen.dart';
 import 'package:life_hub/features/debug/sync_probe_screen.dart';
 import 'package:life_hub/features/debug/task_debug_screen.dart';
 import 'package:life_hub/features/settings/account_page.dart';
@@ -28,6 +29,9 @@ const String syncProbePath = '/debug/sync-probe';
 
 /// Debug-only route to the task data layer screen.
 const String taskDebugPath = '/debug/tasks';
+
+/// Debug-only route to the calendar data layer screen.
+const String calendarDebugPath = '/debug/calendar';
 
 /// Builds the app router: one shell branch per [AppSection], so each
 /// section keeps its own navigation state when you switch away and back.
@@ -136,6 +140,10 @@ GoRouter createAppRouter({
         GoRoute(
           path: taskDebugPath,
           builder: (context, state) => const TaskDebugScreen(),
+        ),
+        GoRoute(
+          path: calendarDebugPath,
+          builder: (context, state) => const CalendarDebugScreen(),
         ),
       ],
     ],

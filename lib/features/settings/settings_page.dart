@@ -10,6 +10,7 @@ import 'package:life_hub/app/theme/app_spacing.dart';
 import 'package:life_hub/app/widgets/planner_card.dart';
 import 'package:life_hub/core/auth/auth_state.dart';
 import 'package:life_hub/core/auth/server_address.dart';
+import 'package:life_hub/features/settings/calendar_settings_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Settings: the account (server mode) or the device-only storage note.
@@ -75,6 +76,10 @@ class SettingsPage extends StatelessWidget {
                 ),
                 _ => const SizedBox.shrink(),
               },
+              if (state is SignedIn || state is DeviceOnly) ...[
+                const SizedBox(height: AppSpacing.lg),
+                const CalendarSettingsCard(),
+              ],
               if (kDebugMode) ...[
                 const SizedBox(height: AppSpacing.lg),
                 Wrap(
@@ -96,6 +101,11 @@ class SettingsPage extends StatelessWidget {
                       onPressed: () => context.push(taskDebugPath),
                       icon: const Icon(Icons.checklist),
                       label: const Text('Tasks (debug)'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => context.push(calendarDebugPath),
+                      icon: const Icon(Icons.calendar_month),
+                      label: const Text('Calendar (debug)'),
                     ),
                   ],
                 ),

@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:life_hub/core/database/app_database.dart';
@@ -185,6 +185,41 @@ void main() {
       () => writer.insert(db.syncProbe, titled('A'), id: 'Not-An-Id'),
       throwsArgumentError,
     );
+  });
+
+  group('put (a record with a known id)', () {
+    const id = 'probeaaaaaaaaa1';
+
+    test('adds the record when it is new, and queues it', () async {
+      await writer.put(db.syncProbe, id, titled('New'));
+      expect((await probe(id))!.title, 'New');
+      expect((await outbox()).map((o) => o.recordId), [id]);
+      expect(writer.ownerId, 'user00000000001');
+    });
+
+    test('brings back a deleted record with the new values', () async {
+      await writer.insert(db.syncProbe, titled('Old'), id: id);
+      await writer.delete(db.syncProbe, id);
+      await writer.put(db.syncProbe, id, titled('Back'));
+      final row = (await probe(id))!;
+      expect((row.title, row.deleted), ('Back', false));
+      expect(await outbox(), hasLength(1));
+    });
+
+    test('keeps what the server last confirmed', () async {
+      await writer.insert(db.syncProbe, titled('Old'), id: id);
+      await db.customStatement(
+        "UPDATE sync_probe SET server_updated = '2026-12-04T09:00:00.000Z' WHERE id = '$id'",
+      );
+      final confirmed = (await probe(id))!.serverUpdated;
+      await writer.put(db.syncProbe, id, titled('Replaced'));
+      expect((await probe(id))!.serverUpdated, confirmed);
+      expect(confirmed, isNotNull);
+    });
+
+    test('refuses an invalid id', () {
+      expect(() => writer.put(db.syncProbe, 'bad', titled('x')), throwsArgumentError);
+    });
   });
 
   group('transaction', () {

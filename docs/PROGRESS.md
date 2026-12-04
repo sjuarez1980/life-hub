@@ -84,6 +84,19 @@
 - [x] Debug Tasks screen (Settings › Tasks (debug))
 - [x] Unit, widget, provider, backend access and real-server tests
 
+### Step 1.2 — Calendar event data layer
+
+- [x] Package: timezone 0.11.2 (full IANA database, worked out on the device)
+- [x] Backend migration `1796342405_events.js`: events (every field in the spec, plus series_id and original_date for changed occurrences) and user_settings (one per account) via `createOwnedCollection()`
+- [x] Drift tables (schema version 3, upgrade from 2); reminder_minutes and exception_dates as JSON lists
+- [x] OccurrenceService: expands events, dated tasks and US holidays for any date range; repeats (RRULE), exceptions, changed occurrences, all-day and multi-day events, events past midnight; wall-clock times in each event's zone (DST-safe), shown in the planner's zone
+- [x] Edit and delete a repeating event: this event / this and following / all events (series split with UNTIL or a shared COUNT; ids derived from the series and date so two devices never duplicate)
+- [x] Conflicts: overlapping timed events on the same day (touching ones don't count)
+- [x] US holidays on the device: 11 federal holidays with observed weekdays, plus Valentine's, Easter, Mother's and Father's Day, Halloween, Christmas Eve, New Year's Eve
+- [x] Settings › Calendar: time zone (default America/Denver, searchable list) and "Show US holidays" (off by default), synced with the account; a device-only planner's settings move with it when it connects
+- [x] Debug Calendar screen (Settings › Calendar (debug)): week view, conflicts, add, rename and delete with the scope question
+- [x] Unit (month boundaries, DST in March and November, exceptions, splits, all-day, conflicts, holidays 2026 and 2027), widget, provider, backend access and real-server tests
+
 ## Phase 2 — Family and household
 
 ## Phase 3 — Personal management

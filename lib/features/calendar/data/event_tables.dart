@@ -1,0 +1,122 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:life_hub/core/database/tables.dart';
+import 'package:life_hub/core/dates.dart';
+import 'package:life_hub/features/tasks/data/task_tables.dart';
+
+/// What an event can be tied to. [wire] is the stored value.
+enum LinkedType {
+  task('task'),
+  appointment('appointment'),
+  bill('bill'),
+  meal('meal'),
+  workout('workout'),
+  memory('memory');
+
+  const LinkedType(this.wire);
+
+  final String wire;
+}
+
+String _linkedWire(LinkedType t) => t.wire;
+
+const linkedTypeConverter = WireEnumConverter<LinkedType>(LinkedType.values, _linkedWire);
+
+/// A list of whole numbers stored as a JSON array.
+class IntListConverter extends TypeConverter<List<int>, String> {
+  const IntListConverter();
+
+  @override
+  List<int> fromSql(String fromDb) {
+    final decoded = jsonDecode(fromDb.isEmpty ? '[]' : fromDb);
+    return decoded is List
+        ? [
+            for (final n in decoded)
+              if (n is num) n.toInt(),
+          ]
+        : const [];
+  }
+
+  @override
+  String toSql(List<int> value) => jsonEncode(value);
+}
+
+/// A list of plain dates stored as a JSON array of "YYYY-MM-DD".
+class DateListConverter extends TypeConverter<List<LocalDate>, String> {
+  const DateListConverter();
+
+  @override
+  List<LocalDate> fromSql(String fromDb) {
+    final decoded = jsonDecode(fromDb.isEmpty ? '[]' : fromDb);
+    if (decoded is! List) return const [];
+    final dates = <LocalDate>[];
+    for (final text in decoded) {
+      try {
+        dates.add(LocalDate.parse(text.toString()));
+      } on FormatException {
+        // An unreadable date can't match an occurrence; skip it.
+      }
+    }
+    return dates;
+  }
+
+  @override
+  String toSql(List<LocalDate> value) => jsonEncode([for (final d in value) d.toString()]);
+}
+
+/// Calendar events (the server's `events` collection).
+///
+/// Dates are plain dates and times are wall-clock "HH:MM" in [timeZone].
+/// A repeating event is one row with an RRULE; see OccurrenceService.
+@DataClassName('EventRecord')
+class CalendarEvents extends Table with OwnedRecord {
+  @override
+  String get tableName => 'events';
+
+  TextColumn get title => text().withLength(min: 1, max: 500)();
+  TextColumn get startDate => text().map(const LocalDateConverter())();
+
+  /// The last day (inclusive) of an event spanning days; null for one day.
+  TextColumn get endDate => text().map(const LocalDateConverter()).nullable()();
+
+  TextColumn get startTime => text().nullable()();
+  TextColumn get endTime => text().nullable()();
+  BoolColumn get allDay => boolean().withDefault(const Constant(false))();
+  TextColumn get category => text().nullable()();
+  TextColumn get personId => text().nullable()();
+  TextColumn get location => text().nullable()();
+  TextColumn get notes => text().nullable()();
+
+  /// Minutes before the start, such as [10, 60].
+  TextColumn get reminderMinutes =>
+      text().map(const IntListConverter()).withDefault(const Constant('[]'))();
+
+  TextColumn get recurrence => text().nullable()();
+
+  /// Occurrence dates left out of the repeat.
+  TextColumn get exceptionDates =>
+      text().map(const DateListConverter()).withDefault(const Constant('[]'))();
+
+  TextColumn get linkedType => text().map(linkedTypeConverter).nullable()();
+  TextColumn get linkedId => text().nullable()();
+
+  /// The IANA zone the times are written in, such as "America/Denver".
+  /// Null means the planner's time zone setting.
+  TextColumn get timeZone => text().nullable()();
+
+  /// For a changed occurrence: the repeating event it belongs to...
+  TextColumn get seriesId => text().nullable()();
+
+  /// ...and the occurrence date it replaces.
+  TextColumn get originalDate => text().map(const LocalDateConverter()).nullable()();
+}
+
+/// The planner's settings: one row per owner (see UserSettingsRepository).
+@DataClassName('UserSettingsRecord')
+class UserSettings extends Table with OwnedRecord {
+  /// The IANA zone the calendar shows; null means America/Denver.
+  TextColumn get timeZone => text().nullable()();
+
+  BoolColumn get showUsHolidays => boolean().withDefault(const Constant(false))();
+}

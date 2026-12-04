@@ -5,8 +5,9 @@ import 'package:test/test.dart';
 
 import 'support/pb.dart';
 
-/// Step 1.1 collections: categories, tags and tasks. Each one is private to
-/// its owner, and the server checks the shape of what it stores.
+/// Step 1.1 and 1.2 collections: categories, tags, tasks, events and
+/// user_settings. Each one is private to its owner, and the server checks
+/// the shape of what it stores.
 void main() {
   late Pb superuser;
   late TestUser a;
@@ -32,14 +33,23 @@ void main() {
     ...switch (collection) {
       'categories' => {'name': 'Work', 'color': 'work', 'sort': 0},
       'tags' => {'name': 'Urgent', 'color': 'holidays'},
+      'events' => {'title': 'Soccer practice', 'start_date': '2026-12-05'},
+      'user_settings' => {'time_zone': 'America/Denver', 'show_us_holidays': true},
       _ => {'title': 'Call the dentist', 'priority': 'none', 'status': 'not_started'},
     },
   };
 
-  String nameField(String collection) =>
-      collection == 'tasks' ? 'title' : 'name';
+  String nameField(String collection) => switch (collection) {
+    'tasks' || 'events' => 'title',
+    'user_settings' => 'time_zone',
+    _ => 'name',
+  };
 
-  for (final collection in ['categories', 'tags', 'tasks']) {
+  /// A different valid value for [nameField].
+  String renamed(String collection) =>
+      collection == 'user_settings' ? 'Europe/London' : 'Edited';
+
+  for (final collection in ['categories', 'tags', 'tasks', 'events', 'user_settings']) {
     group(collection, () {
       final records = '/api/collections/$collection/records';
       late String aId;
@@ -58,7 +68,7 @@ void main() {
         expect(list.items.map((r) => r['id']), contains(aId));
         expect((await a.client.get('$records/$aId')).status, 200);
         final edit = await a.client.patch('$records/$aId', {
-          nameField(collection): 'Edited',
+          nameField(collection): renamed(collection),
           'deleted': true,
           'client_updated': now(),
         });
@@ -76,7 +86,7 @@ void main() {
         expect(list.items, isEmpty);
         expect((await b.client.get('$records/$aId')).status, 404);
         expect(
-          (await b.client.patch('$records/$aId', {nameField(collection): 'B'}))
+          (await b.client.patch('$records/$aId', {nameField(collection): 'Asia/Tokyo'}))
               .status,
           404,
         );
@@ -86,7 +96,7 @@ void main() {
         );
         expect((await b.client.delete('$records/$aId')).status, 404);
         expect((await stored())['owner'], a.id);
-        expect((await stored())[nameField(collection)], isNot('B'));
+        expect((await stored())[nameField(collection)], isNot('Asia/Tokyo'));
       });
 
       test("another user cannot create one in A's name", () async {
@@ -186,5 +196,79 @@ void main() {
       });
       expect(res.status, 400, reason: '$res');
     });
+  });
+
+  group('events: what the server accepts', () {
+    const records = '/api/collections/events/records';
+
+    Future<PbResponse> create(Map<String, Object?> fields) => a.client.post(
+      records,
+      {...sample('events', a.id), ...fields},
+    );
+
+    test('a quick event needs only a title and a start date', () async {
+      final res = await create({});
+      expect(res.status, 200, reason: '$res');
+      expect(res.json['all_day'], isFalse);
+      expect(res.json['reminder_minutes'], isNull);
+      expect(res.json['linked_type'], '');
+    });
+
+    test('every field, filled in', () async {
+      final res = await create({
+        'end_date': '2026-12-06',
+        'start_time': '09:00',
+        'end_time': '10:30',
+        'category': 'categoryaaaaaa1',
+        'person_id': 'personaaaaaaaa1',
+        'location': 'Field 3',
+        'notes': 'Bring water',
+        'reminder_minutes': [10, 60],
+        'recurrence': 'RRULE:FREQ=WEEKLY;BYDAY=SA',
+        'exception_dates': ['2026-12-26'],
+        'linked_type': 'task',
+        'linked_id': 'taskaaaaaaaaaa1',
+        'time_zone': 'America/Denver',
+        'series_id': 'eventaaaaaaaaa1',
+        'original_date': '2026-12-12',
+      });
+      expect(res.status, 200, reason: '$res');
+      expect(res.json['reminder_minutes'], [10, 60]);
+      expect(res.json['exception_dates'], ['2026-12-26']);
+    });
+
+    for (final (field, value) in [
+      ('title', ''),
+      ('start_date', ''),
+      ('start_date', '12/05/2026'),
+      ('end_date', '2026-12-6'),
+      ('start_time', '9:00'),
+      ('end_time', '25:00'),
+      ('linked_type', 'note'),
+      ('linked_id', 'short'),
+      ('time_zone', 'Denver time'),
+      ('series_id', 'NOT-AN-ID-AT-AL'),
+      ('original_date', 'tomorrow'),
+    ]) {
+      test('refuses $field = "$value"', () async {
+        final res = await create({field: value});
+        expect(res.status, 400, reason: '$res');
+      });
+    }
+
+    test('every linked type is accepted', () async {
+      for (final type in ['task', 'appointment', 'bill', 'meal', 'workout', 'memory']) {
+        final res = await create({'linked_type': type, 'linked_id': 'linkaaaaaaaaaa1'});
+        expect(res.status, 200, reason: '$type: $res');
+      }
+    });
+  });
+
+  test('user_settings: one per account', () async {
+    final again = await a.client.post(
+      '/api/collections/user_settings/records',
+      sample('user_settings', a.id),
+    );
+    expect(again.ok, isFalse, reason: '$again');
   });
 }

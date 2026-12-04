@@ -20,6 +20,9 @@ import 'package:life_hub/core/sync/planner_setup.dart';
 import 'package:life_hub/core/sync/pocketbase_sync_backend.dart';
 import 'package:life_hub/core/sync/sync_backend.dart';
 import 'package:life_hub/core/sync/sync_service.dart';
+import 'package:life_hub/features/calendar/data/event_repository.dart';
+import 'package:life_hub/features/calendar/domain/occurrence_service.dart';
+import 'package:life_hub/features/settings/data/user_settings_repository.dart';
 import 'package:life_hub/features/tasks/data/default_categories.dart';
 import 'package:life_hub/features/tasks/data/task_repository.dart';
 import 'package:life_hub/features/tasks/domain/recurrence.dart';
@@ -391,6 +394,126 @@ void _serverTests() {
         ).then((l) => l.totalItems),
         10,
       );
+    });
+  });
+
+  group('events and settings (Step 1.2)', () {
+    Future<List<String>> calendar(_Device d) async => [
+      for (final o in OccurrenceService().expand(
+        from: LocalDate(2026, 12, 1),
+        to: LocalDate(2026, 12, 31),
+        events: await d.db.select(d.db.calendarEvents).get(),
+      ))
+        '${o.firstDay} ${o.title} ${o.start?.toIso8601String() ?? 'all day'}',
+    ];
+
+    test('an event with every field, and the settings, match on the other device', () async {
+      final phone = await device();
+      final tablet = await device();
+      final events = EventRepository(phone.db, phone.writer);
+      final id = await events.add(
+        CalendarEventsCompanion(
+          title: const Value('Recital'),
+          startDate: Value(LocalDate(2026, 12, 12)),
+          endDate: Value(LocalDate(2026, 12, 12)),
+          startTime: const Value('18:30'),
+          endTime: const Value('20:00'),
+          category: const Value('categoryaaaaaa1'),
+          personId: const Value('personaaaaaaaa1'),
+          location: const Value('School hall'),
+          notes: const Value('Bring flowers'),
+          reminderMinutes: const Value([30, 1440]),
+          recurrence: const Value('RRULE:FREQ=YEARLY'),
+          exceptionDates: Value([LocalDate(2027, 12, 12)]),
+          linkedType: const Value(LinkedType.memory),
+          linkedId: const Value('memoryaaaaaaaa1'),
+          timeZone: const Value('America/Denver'),
+        ),
+      );
+      final settings = UserSettingsRepository(phone.db, phone.writer);
+      await settings.setTimeZone('America/Chicago');
+      await settings.setShowUsHolidays(true);
+      await phone.sync();
+      await tablet.sync();
+      expect(await phone.outboxSize(), 0, reason: 'the server accepted both');
+
+      final onTablet = (await EventRepository(tablet.db, tablet.writer).find(id))!;
+      final onPhone = (await events.find(id))!;
+      // Every field, the lists included (records compare lists by identity).
+      expect(onTablet.toString(), onPhone.toString());
+      expect(onTablet.reminderMinutes, [30, 1440]);
+      expect(onTablet.exceptionDates, [LocalDate(2027, 12, 12)]);
+      expect(
+        await UserSettingsRepository(tablet.db, tablet.writer).read(),
+        const PlannerSettings(timeZone: 'America/Chicago', showUsHolidays: true),
+      );
+      final stored = await admin.collection('events').getOne(id);
+      expect(stored.data['reminder_minutes'], [30, 1440]);
+      expect(stored.data['exception_dates'], ['2027-12-12']);
+      expect(stored.data['start_time'], '18:30');
+    });
+
+    test('one-day and "this and following" changes show the same on both devices', () async {
+      final phone = await device();
+      final events = EventRepository(phone.db, phone.writer);
+      final id = await events.add(
+        CalendarEventsCompanion(
+          title: const Value('Practice'),
+          startDate: Value(LocalDate(2026, 12, 1)),
+          startTime: const Value('16:00'),
+          endTime: const Value('17:30'),
+          recurrence: const Value('RRULE:FREQ=WEEKLY;BYDAY=TU,TH'),
+        ),
+      );
+      await events.editOccurrence(
+        (await events.find(id))!,
+        LocalDate(2026, 12, 3),
+        const CalendarEventsCompanion(title: Value('Practice (gym)')),
+        EditScope.thisOne,
+      );
+      await events.editOccurrence(
+        (await events.find(id))!,
+        LocalDate(2026, 12, 15),
+        const CalendarEventsCompanion(startTime: Value('17:00'), endTime: Value('18:30')),
+        EditScope.thisAndFollowing,
+      );
+      await events.deleteOccurrence(
+        (await events.find(EventRepository.splitId(id, LocalDate(2026, 12, 15))))!,
+        LocalDate(2026, 12, 24),
+        EditScope.thisOne,
+      );
+      await phone.sync();
+      final tablet = await device();
+      await tablet.sync();
+      expect(await calendar(tablet), await calendar(phone));
+      expect((await calendar(phone)).where((l) => l.contains('2026-12-24')), isEmpty);
+      expect((await calendar(phone)).firstWhere((l) => l.startsWith('2026-12-17')), contains('17:00'));
+      expect(await phone.outboxSize(), 0);
+    });
+
+    test('a changed day deleted and then changed again comes back on the server', () async {
+      final phone = await device();
+      final events = EventRepository(phone.db, phone.writer);
+      final id = await events.add(
+        CalendarEventsCompanion(
+          title: const Value('Lesson'),
+          startDate: Value(LocalDate(2026, 12, 1)),
+          allDay: const Value(true),
+          recurrence: const Value('RRULE:FREQ=DAILY;COUNT=3'),
+        ),
+      );
+      final day = LocalDate(2026, 12, 2);
+      await events.editOccurrence((await events.find(id))!, day, const CalendarEventsCompanion(title: Value('Moved')), EditScope.thisOne);
+      await phone.sync();
+      await events.deleteOccurrence((await events.find(id))!, day, EditScope.thisOne);
+      await phone.sync();
+      await events.editOccurrence((await events.find(id))!, day, const CalendarEventsCompanion(title: Value('Back')), EditScope.thisOne);
+      await phone.sync();
+      final stored = await admin.collection('events').getOne(EventRepository.overrideId(id, day));
+      expect((stored.data['title'], stored.data['deleted']), ('Back', false));
+      final tablet = await device();
+      await tablet.sync();
+      expect(await calendar(tablet), await calendar(phone));
     });
   });
 }

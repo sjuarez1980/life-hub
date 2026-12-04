@@ -50,6 +50,10 @@ class LocalWriter {
 
   static final _batchKey = Object();
 
+  /// The owner of the open planner (for ids worked out from it). Throws
+  /// StateError when no planner is open.
+  String get ownerId => _context.ownerId;
+
   /// Runs [action] in one transaction: every change it makes through this
   /// writer is saved, or none is.
   ///
@@ -111,6 +115,46 @@ class LocalWriter {
     });
     _changed();
     return recordId;
+  }
+
+  /// Saves a record under a known [id]: adds it, or replaces the row
+  /// already there, bringing back a deleted one. [values] should hold every
+  /// column the record needs; columns left out go back to their defaults.
+  /// For records whose id is worked out (see derivedId) and that may have
+  /// been deleted before.
+  Future<void> put<T extends Table, D>(
+    TableInfo<T, D> table,
+    String id,
+    Insertable<D> values, {
+    DateTime? clientUpdated,
+  }) async {
+    if (!isValidId(id)) {
+      throw ArgumentError.value(id, 'id', 'Not a valid record id');
+    }
+    final tracks = _context.tracksChanges;
+    final columns = {
+      ...values.toColumns(false),
+      'id': Variable<String>(id),
+      'owner': Variable<String>(_context.ownerId),
+      'deleted': const Variable<bool>(false),
+      'client_updated': Variable<DateTime>(clientUpdated?.toUtc() ?? _now()),
+      'sync_state': Variable<String>(_stateFor(tracks)),
+    };
+    await transaction(() async {
+      // Keep what the server last confirmed for a row that is already here.
+      final existing = (await _codec.read(table, id))?['server_updated'] as DateTime?;
+      await _db
+          .into(table)
+          .insert(
+            RawValuesInsertable({
+              ...columns,
+              'server_updated': Variable<DateTime>(existing),
+            }),
+            mode: InsertMode.insertOrReplace,
+          );
+      if (tracks) await enqueue(_db, table.actualTableName, id);
+    });
+    _changed();
   }
 
   /// Changes some of a record's own columns. Throws StateError if there is
