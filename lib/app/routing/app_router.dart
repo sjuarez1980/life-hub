@@ -11,6 +11,7 @@ import 'package:life_hub/core/auth/auth_controller.dart';
 import 'package:life_hub/features/auth/set_password_screen.dart';
 import 'package:life_hub/features/auth/sign_in_screen.dart';
 import 'package:life_hub/features/auth/welcome_screen.dart';
+import 'package:life_hub/features/debug/sync_probe_screen.dart';
 import 'package:life_hub/features/settings/account_page.dart';
 import 'package:life_hub/features/settings/change_email_page.dart';
 import 'package:life_hub/features/settings/change_password_page.dart';
@@ -21,14 +22,21 @@ import 'package:material_ui/material_ui.dart';
 /// Debug-only route to the design gallery.
 const String galleryPath = '/gallery';
 
+/// Debug-only route to the Sync Probe screen.
+const String syncProbePath = '/debug/sync-probe';
+
 /// Builds the app router: one shell branch per [AppSection], so each
 /// section keeps its own navigation state when you switch away and back.
 ///
 /// Every navigation passes through [AuthRoutes.redirect], and the router
-/// re-checks whenever [auth] changes (sign in, sign out, session ended).
+/// re-checks whenever [auth] changes (sign in, sign out, session ended) or
+/// [connecting] does (a device-only planner moving to a server stays on the
+/// connect screen until [connectInProgress] is false).
 GoRouter createAppRouter({
   required AuthController auth,
   required SideMenuController sideMenu,
+  Listenable? connecting,
+  bool Function() connectInProgress = _never,
   required bool enableKeyboardShortcuts,
   String initialLocation = '/',
 }) {
@@ -36,8 +44,14 @@ GoRouter createAppRouter({
 
   return GoRouter(
     initialLocation: initialLocation,
-    refreshListenable: auth,
-    redirect: (context, state) => AuthRoutes.redirect(auth.state, state.uri),
+    refreshListenable: connecting == null
+        ? auth
+        : Listenable.merge([auth, connecting]),
+    redirect: (context, state) => AuthRoutes.redirect(
+      auth.state,
+      state.uri,
+      connecting: connectInProgress(),
+    ),
     errorBuilder: (context, state) => const NotFoundPage(),
     routes: [
       GoRoute(
@@ -106,11 +120,18 @@ GoRouter createAppRouter({
             ),
         ],
       ),
-      if (kDebugMode)
+      if (kDebugMode) ...[
         GoRoute(
           path: galleryPath,
           builder: (context, state) => const DesignGalleryScreen(),
         ),
+        GoRoute(
+          path: syncProbePath,
+          builder: (context, state) => const SyncProbeScreen(),
+        ),
+      ],
     ],
   );
 }
+
+bool _never() => false;

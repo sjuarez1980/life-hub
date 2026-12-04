@@ -9,6 +9,9 @@ import 'package:life_hub/core/auth/auth_prefs.dart';
 import 'package:life_hub/core/auth/local_network.dart';
 import 'package:life_hub/core/auth/server_address.dart';
 import 'package:life_hub/core/auth/session_storage.dart';
+import 'package:life_hub/core/database/open_database.dart';
+import 'package:life_hub/core/sync/network_signal.dart';
+import 'package:life_hub/core/sync/sync_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
@@ -19,6 +22,7 @@ Future<void> main() async {
   _registerFontLicenses();
 
   final sideMenuStore = await SharedPrefsSideMenuStore.create();
+  final database = openAppDatabase();
   final auth = AuthController(
     prefs: await SharedPrefsAuthPrefs.create(),
     // Android keeps the session in the Keystore; the web in localStorage,
@@ -32,10 +36,19 @@ Future<void> main() async {
     localNetwork: kIsWeb
         ? const NoLocalNetworkCheck()
         : AndroidLocalNetworkPermission(),
+    localData: database,
   );
   await auth.init();
+  // Picks the sync backend from the sign-in state and keeps it running.
+  final sync = SyncController(
+    db: database,
+    auth: auth,
+    network: ConnectivityNetworkSignal(),
+  );
+  // Resumes a move to a server that was interrupted last time.
+  await sync.connect.init();
 
-  runApp(LifeHubApp(auth: auth, sideMenuStore: sideMenuStore));
+  runApp(LifeHubApp(auth: auth, sync: sync, sideMenuStore: sideMenuStore));
 }
 
 /// Bundled fonts are under the SIL Open Font License, which asks that the

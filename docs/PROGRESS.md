@@ -55,6 +55,20 @@
 - [x] Unit, widget, no-network and integration tests
 - [ ] Set up SMTP mail on the server so reset and email-change links are delivered (Dashboard → Settings → Mail)
 
+### Step 0.6 — Offline-first storage and sync
+
+- [x] Drift database on Android (native SQLite) and web (sqlite3.wasm + worker, checked in; `scripts/build-web-assets.ps1`)
+- [x] Base record columns: id (15 chars, made on the device), owner, deleted, client_updated, server_updated, sync_state
+- [x] Outbox written in the same transaction as the record; one entry per record, sent oldest first
+- [x] SyncBackend interface with PocketBaseSyncBackend and NoSyncBackend; repositories only use LocalWriter
+- [x] SyncService: push the outbox, upload waiting files, pull per collection by (updated, id) cursor in pages of 200
+- [x] Conflict rule: the newer client_updated wins; enforced on the server by a 409 hook
+- [x] Sync triggers: app open, back to foreground, network back, 2 s after a change, live updates, every 5 minutes
+- [x] Connect a device-only planner to a server: re-own, upload with progress, merge-or-cancel when the account has data, resumes safely after an interruption or restart
+- [x] Sync status in the page header (synced, syncing, offline, problem — tap to retry, on this device only)
+- [x] Debug Sync probe screen (add, rename, delete, attach a file, sync now)
+- [x] Unit and widget tests; real-server tests (two devices, offline conflicts, paging, files, live updates, 200-record connect with a dropped connection); emulator sync check
+
 ## Phase 1 — Core planner
 
 ## Phase 2 — Family and household

@@ -41,6 +41,14 @@ void main() {
     expect(field(probe, 'title')?['required'], isTrue);
   });
 
+  test('sync_probe has one optional attachment of at most 5 MB', () {
+    final attachment = field(byName('sync_probe'), 'attachment');
+    expect(attachment?['type'], 'file');
+    expect(attachment?['maxSelect'], 1);
+    expect(attachment?['maxSize'], 5 * 1024 * 1024);
+    expect(attachment?['required'], isFalse);
+  });
+
   test('users: no public sign-up, each user sees only themselves', () {
     final users = byName('users');
     expect(users['createRule'], isNull, reason: 'null = superusers only');

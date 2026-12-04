@@ -102,6 +102,19 @@ server breaks this convention.
 Auto-migrations are off, so don't change collections in the Dashboard: write
 a migration instead. Name it `<unix-seconds>_<what>.js` so it sorts last.
 
+## Hooks
+
+| Hook | What it does |
+| --- | --- |
+| `password_change.pb.js` | Treats a password set by a superuser as temporary |
+| `stale_write.pb.js` | Sync conflict rule: refuses (409) an update whose `client_updated` is older than the stored one, so the newer edit wins. An equal time is accepted (the same change sent again). Superusers are exempt. |
+| `web_headers.pb.js` | Adds the COOP/COEP headers the web app's database wants, on everything except `/api/` and `/_/` |
+
+Sync uses `updated` (the server's time) only as a cursor for "what changed
+since"; `client_updated` (the device's time) decides conflicts. File fields
+(such as `sync_probe.attachment`) change only through file uploads: the app
+never sends a file name inside a record.
+
 ## Backend tests
 
 They need the local server running and a superuser to create and remove

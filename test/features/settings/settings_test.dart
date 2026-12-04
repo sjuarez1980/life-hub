@@ -33,14 +33,14 @@ void main() {
       });
     }
 
-    testWidgets('"Connect to a server later" opens its placeholder', (
+    testWidgets('"Connect to a server later" opens the connect page', (
       tester,
     ) async {
       await pumpApp(tester, location: '/settings');
       await tester.tap(find.text(SettingsPage.connectLabel));
       await tester.pumpAndSettle();
       expect(find.byType(ConnectServerPage), findsOneWidget);
-      expect(find.text(ConnectServerPage.comingSoon), findsOneWidget);
+      expect(find.text(ConnectServerPage.intro), findsOneWidget);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       expect(currentPath(tester), '/settings');

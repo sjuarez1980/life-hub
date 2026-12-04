@@ -1,0 +1,8 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # Timestamps keep milliseconds and their UTC marker (the default
+          # stores whole seconds), so they match the server exactly.
+          store_date_time_values_as_text: true

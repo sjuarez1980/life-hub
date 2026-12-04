@@ -6,7 +6,13 @@ import 'package:life_hub/core/auth/auth_controller.dart';
 import 'package:life_hub/core/auth/auth_prefs.dart';
 import 'package:life_hub/core/auth/server_address.dart';
 import 'package:life_hub/core/auth/session_storage.dart';
+import 'package:life_hub/core/database/app_database.dart';
+import 'package:life_hub/core/sync/connect_controller.dart';
+import 'package:life_hub/core/sync/sync_backend.dart';
+import 'package:life_hub/core/sync/sync_controller.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'fake_sync_backend.dart';
 
 /// Window widths (dp) used to test each layout size.
 abstract final class TestWidths {
@@ -54,21 +60,69 @@ Future<void> pumpApp(
   SideMenuStore? store,
   bool shortcuts = false,
   AuthController? auth,
+  AppDatabase? database,
+  FakeSyncServer? syncServer,
+  ConnectBackendFactory? connectBackendFor,
 }) async {
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final controller = auth ?? await deviceOnlyAuth();
   addTearDown(controller.dispose);
+  final sync = testSyncController(
+    controller,
+    database: database,
+    server: syncServer,
+    connectBackendFor: connectBackendFor,
+  );
+  // Runs before the controller and database are closed (tear-downs run
+  // last-registered first): unmount the app and let drift finish closing
+  // its live queries, or closing the database waits forever.
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
   await tester.pumpWidget(
     LifeHubApp(
       auth: controller,
+      sync: sync,
       sideMenuStore: store ?? InMemorySideMenuStore(),
       initialLocation: location,
       enableKeyboardShortcuts: shortcuts,
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// A [SyncController] for widget tests: an in-memory database (unless
+/// [database] is given) and, when signed in, a [FakeSyncBackend] instead of
+/// a real server. Disposed (and the database closed) when the test ends.
+SyncController testSyncController(
+  AuthController auth, {
+  AppDatabase? database,
+  FakeSyncServer? server,
+  ConnectBackendFactory? connectBackendFor,
+}) {
+  final db = database ?? memoryDatabase();
+  final fakeServer = server ?? FakeSyncServer();
+  final sync = SyncController(
+    db: db,
+    auth: auth,
+    backendFor: (state, auth) {
+      final real = defaultBackendFor(state, auth);
+      return real == null || real is NoSyncBackend
+          ? real
+          : FakeSyncBackend(fakeServer);
+    },
+    connectBackendFor: connectBackendFor ?? (_) => FakeSyncBackend(fakeServer),
+    watchLifecycle: false,
+    log: (_) {},
+  );
+  addTearDown(() async {
+    sync.dispose();
+    if (database == null) await db.close();
+  });
+  return sync;
 }
 
 /// The app's router, for checking or changing the current location.

@@ -43,6 +43,18 @@ void main() {
       expect(go(state, '/settings/account/password'), '/settings');
       expect(go(state, '/settings/connect'), isNull);
     });
+
+    test(
+      'while the planner is moving to a server, stays on the connect page',
+      () {
+        String? moving(String location) =>
+            AuthRoutes.redirect(state, Uri.parse(location), connecting: true);
+        expect(moving('/'), '/settings/connect');
+        expect(moving('/settings'), '/settings/connect');
+        expect(moving('/welcome'), '/settings/connect');
+        expect(moving('/settings/connect'), isNull);
+      },
+    );
   });
 
   group('server users', () {

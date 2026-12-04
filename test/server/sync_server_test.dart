@@ -1,0 +1,421 @@
+@Tags(['server'])
+library;
+
+import 'dart:async';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:life_hub/core/auth/auth_controller.dart';
+import 'package:life_hub/core/auth/auth_prefs.dart';
+import 'package:life_hub/core/auth/auth_state.dart';
+import 'package:life_hub/core/auth/server_address.dart';
+import 'package:life_hub/core/auth/session_storage.dart';
+import 'package:life_hub/core/database/app_database.dart';
+import 'package:life_hub/core/sync/connect_controller.dart';
+import 'package:life_hub/core/sync/local_writer.dart';
+import 'package:life_hub/core/sync/pocketbase_sync_backend.dart';
+import 'package:life_hub/core/sync/sync_backend.dart';
+import 'package:life_hub/core/sync/sync_service.dart';
+import 'package:pocketbase/pocketbase.dart';
+
+import '../helpers/fake_sync_backend.dart';
+
+/// Sync against a real local PocketBase (backend/scripts/run-local.ps1),
+/// with each "device" its own in-memory database. Skipped unless asked for:
+///
+///   flutter test --dart-define=SERVER_TESTS=true test/server
+///
+/// Reads PB_URL and the superuser from the environment or the gitignored
+/// backend/.env.local (as the backend tests do). The superuser only creates
+/// and removes throwaway test users.
+const _enabled = bool.fromEnvironment('SERVER_TESTS');
+
+void main() {
+  group(
+    'sync with a real server',
+    _serverTests,
+    skip: _enabled ? false : 'needs a local server; see the comment at the top',
+  );
+}
+
+void _serverTests() {
+  late _Config config;
+  late PocketBase admin;
+  late _User user;
+  final devices = <_Device>[];
+
+  setUpAll(() async {
+    // Each device has its own in-memory database, on purpose.
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    // flutter_test answers every HTTP request with 400; these need the network.
+    HttpOverrides.global = null;
+    config = _Config.load();
+    admin = PocketBase(config.url);
+    await admin.collection('_superusers').authWithPassword(config.email, config.password);
+  });
+
+  setUp(() async {
+    user = await _User.create(admin, config.url);
+  });
+
+  tearDown(() async {
+    for (final d in devices) {
+      await d.close();
+    }
+    devices.clear();
+    await admin.collection('users').delete(user.id);
+  });
+
+  Future<_Device> device({DateTime Function()? clock, int pageSize = 200}) async {
+    final d = _Device(await user.signIn(), user.id, clock: clock, pageSize: pageSize);
+    devices.add(d);
+    return d;
+  }
+
+  Future<int> onServer() async =>
+      (await admin
+              .collection('sync_probe')
+              .getList(perPage: 1, filter: admin.filter('owner = {:o}', {'o': user.id})))
+          .totalItems;
+
+  test('create, edit and delete while the other device is offline', () async {
+    final one = await device();
+    final two = await device();
+    final keep = await one.add('Keep me');
+    final edit = await one.add('Edit me');
+    final remove = await one.add('Delete me');
+    await one.sync();
+    await two.sync();
+    expect(await two.titles(), await one.titles());
+
+    // Device two is offline from here on: only device one syncs.
+    final added = await one.add('Added later');
+    await one.rename(edit, 'Edited');
+    await one.remove(remove);
+    await one.sync();
+    expect(await two.titles(), {keep: 'Keep me', edit: 'Edit me', remove: 'Delete me'});
+
+    // Back online: device two matches device one exactly.
+    await two.sync();
+    expect(await two.titles(), {keep: 'Keep me', edit: 'Edited', added: 'Added later'});
+    expect(await two.snapshot(), await one.snapshot());
+    expect(await two.outboxSize(), 0);
+    expect((await two.rows()).every((r) => r.syncState == SyncState.synced), isTrue);
+    expect((await two.rows()).map((r) => r.id), isNot(contains(remove)));
+    final gone = await admin.collection('sync_probe').getOne(remove);
+    expect(gone.getBoolValue('deleted'), isTrue, reason: 'soft-deleted on the server');
+  });
+
+  for (final newerSendsFirst in [true, false]) {
+    test('offline edits on both devices: the newer edit wins '
+        '(${newerSendsFirst ? 'newer' : 'older'} one reaches the server first)', () async {
+      var now = DateTime.now().toUtc();
+      DateTime clock() => now;
+      final one = await device(clock: clock);
+      final two = await device(clock: clock);
+      final id = await one.add('Original');
+      await one.sync();
+      await two.sync();
+
+      // Both offline. One edits first, two edits a minute later.
+      now = now.add(const Duration(minutes: 1));
+      await one.rename(id, 'Older edit on one');
+      now = now.add(const Duration(minutes: 1));
+      await two.rename(id, 'Newer edit on two');
+
+      if (newerSendsFirst) {
+        await two.sync();
+        await one.sync();
+      } else {
+        await one.sync();
+        await two.sync();
+      }
+      await one.sync();
+      await two.sync();
+
+      expect((await one.titles())[id], 'Newer edit on two');
+      expect((await two.titles())[id], 'Newer edit on two');
+      final stored = await admin.collection('sync_probe').getOne(id);
+      expect(stored.getStringValue('title'), 'Newer edit on two');
+      expect(await one.snapshot(), await two.snapshot());
+      expect(await one.outboxSize(), 0);
+    });
+  }
+
+  test('paging: 450 records reach a second device in pages of 100', () async {
+    final one = await device();
+    for (var i = 0; i < 450; i++) {
+      await one.add('Record $i');
+    }
+    await one.sync();
+    final two = await device(pageSize: 100);
+    await two.sync();
+    expect((await two.titles()).length, 450);
+    expect(await two.snapshot(), await one.snapshot());
+  });
+
+  test('a file goes up with its record and comes down on the other device', () async {
+    final one = await device();
+    final two = await device();
+    final id = await one.add('With a file');
+    final bytes = Uint8List.fromList(List.generate(3000, (i) => i % 251));
+    await one.writer.attachFile(
+      one.db.syncProbe,
+      id,
+      field: 'attachment',
+      fileName: 'probe.bin',
+      bytes: bytes,
+    );
+    await one.sync();
+    expect(await one.db.pendingFiles.count().getSingle(), 0);
+
+    await two.sync();
+    final row = (await two.rows()).single;
+    expect(row.attachment, startsWith('probe'));
+    expect(await two.backend.downloadFile('sync_probe', id, row.attachment), bytes);
+  });
+
+  test('live updates: the other device hears about a change', () async {
+    final one = await device();
+    final two = await device();
+    final heard = Completer<String>();
+    final sub = two.backend.changes(['sync_probe']).listen((c) {
+      if (!heard.isCompleted) heard.complete(c);
+    });
+    addTearDown(sub.cancel);
+    await Future<void>.delayed(const Duration(seconds: 1)); // let it connect
+
+    await one.add('Ping');
+    await one.sync();
+    expect(await heard.future.timeout(const Duration(seconds: 10)), 'sync_probe');
+  });
+
+  test('a device-only planner with 200 records connects, survives a dropped '
+      'connection, uploads each record once, then syncs to a second device', () async {
+    final db = memoryDatabase();
+    addTearDown(db.close);
+    final prefs = InMemoryAuthPrefs();
+    final sessions = InMemorySessionStorage();
+    const env = AppEnvironment(isWeb: false, isDebug: true);
+    var auth = AuthController(prefs: prefs, sessions: sessions, environment: env, localData: db);
+    await auth.init();
+    await auth.chooseDeviceOnly();
+    final profile = auth.state.ownerId!;
+    final local = LocalWriter(db, TestWriteContext(ownerId: profile, tracksChanges: false));
+    for (var i = 0; i < 200; i++) {
+      await local.insert(db.syncProbe, SyncProbeCompanion(title: Value('Planner item $i')));
+    }
+
+    final pushes = <String, int>{};
+    var made = 0;
+    ConnectController connectFor(AuthController auth, {int? dropAfter}) => ConnectController(
+      db: db,
+      auth: auth,
+      backendFor: (client) {
+        made++;
+        // The second backend (the first upload) drops after [dropAfter].
+        return _CountingBackend(
+          PocketBaseSyncBackend(client),
+          pushes,
+          dropAfter: made == 2 ? dropAfter : null,
+        );
+      },
+      log: (_) {},
+    );
+
+    var connect = connectFor(auth, dropAfter: 87);
+    await connect.init();
+    await connect.signIn(serverUrl: config.url, email: user.email, password: user.password);
+    if (connect.step == ConnectStep.newPassword) {
+      // Users made by a superuser start with a temporary password.
+      user.password = _User.newPassword();
+      await connect.setNewPassword(user.password);
+    }
+    expect(connect.step, ConnectStep.paused);
+    expect(connect.done, 87);
+    expect(await onServer(), 87);
+    expect(auth.state, isA<DeviceOnly>(), reason: 'still on this device until done');
+
+    // The app is closed and opened again: new controllers, same storage.
+    connect.dispose();
+    auth.dispose();
+    auth = AuthController(prefs: prefs, sessions: sessions, environment: env, localData: db);
+    await auth.init();
+    connect = connectFor(auth);
+    await connect.init();
+    expect(connect.step, ConnectStep.paused);
+
+    await connect.resume();
+    expect(connect.step, ConnectStep.done);
+    expect(auth.state, isA<SignedIn>());
+    expect(await onServer(), 200);
+    expect(pushes, hasLength(200));
+    expect(pushes.values.every((n) => n == 1), isTrue, reason: 'each record sent once');
+    final rows = await db.select(db.syncProbe).get();
+    expect(rows.every((r) => r.owner == user.id && r.syncState == SyncState.synced), isTrue);
+    connect.dispose();
+    auth.dispose();
+
+    final second = await device(pageSize: 64);
+    await second.sync();
+    expect((await second.titles()).values.toSet(), {
+      for (var i = 0; i < 200; i++) 'Planner item $i',
+    });
+  });
+}
+
+/// One device: its own database, writer and sync service.
+class _Device {
+  _Device(PocketBase client, String owner, {DateTime Function()? clock, int pageSize = 200})
+    : db = memoryDatabase() {
+    backend = PocketBaseSyncBackend(client);
+    writer = LocalWriter(db, TestWriteContext(ownerId: owner), clock: clock);
+    service = SyncService(db: db, backend: backend, pageSize: pageSize, log: (_) {});
+  }
+
+  final AppDatabase db;
+  late final PocketBaseSyncBackend backend;
+  late final LocalWriter writer;
+  late final SyncService service;
+
+  Future<String> add(String title) =>
+      writer.insert(db.syncProbe, SyncProbeCompanion(title: Value(title)));
+
+  Future<void> rename(String id, String title) =>
+      writer.update(db.syncProbe, id, SyncProbeCompanion(title: Value(title)));
+
+  Future<void> remove(String id) => writer.delete(db.syncProbe, id);
+
+  /// Syncs and fails the test if the run didn't finish cleanly.
+  Future<void> sync() async {
+    await service.sync();
+    expect(service.status.value.message, isNull);
+  }
+
+  Future<List<SyncProbeRecord>> rows() =>
+      (db.select(db.syncProbe)..orderBy([(p) => OrderingTerm.asc(p.id)])).get();
+
+  Future<Map<String, String>> titles() async => {
+    for (final row in await rows())
+      if (!row.deleted) row.id: row.title,
+  };
+
+  /// Everything that must match across devices (all but local bookkeeping).
+  Future<List<String>> snapshot() async => [
+    for (final r in await rows())
+      '${r.id}|${r.owner}|${r.deleted}|${r.clientUpdated.toIso8601String()}|'
+          '${r.title}|${r.attachment}',
+  ];
+
+  Future<int> outboxSize() => db.outbox.count().getSingle();
+
+  Future<void> close() async {
+    await backend.close();
+    await db.close();
+  }
+}
+
+/// Wraps a backend: counts pushes per record, and can drop the connection
+/// after [dropAfter] pushes (before sending the next).
+class _CountingBackend implements SyncBackend {
+  _CountingBackend(this._inner, this._pushes, {int? dropAfter}) : _left = dropAfter;
+
+  final SyncBackend _inner;
+  final Map<String, int> _pushes;
+  int? _left;
+
+  @override
+  bool get tracksChanges => _inner.tracksChanges;
+
+  @override
+  Future<PushResult> push(String collection, ServerRecord record) async {
+    if (_left == 0) throw const SyncOffline('connection dropped (test)');
+    if (_left != null) _left = _left! - 1;
+    final result = await _inner.push(collection, record);
+    final id = record['id']! as String;
+    _pushes[id] = (_pushes[id] ?? 0) + 1;
+    return result;
+  }
+
+  @override
+  Future<PullPage> pull(String collection, SyncCursor? after, {int limit = 200}) =>
+      _inner.pull(collection, after, limit: limit);
+
+  @override
+  Stream<String> changes(List<String> collections) => _inner.changes(collections);
+
+  @override
+  Future<ServerRecord> uploadFile(FileUpload file) => _inner.uploadFile(file);
+
+  @override
+  Future<Uint8List> downloadFile(String collection, String recordId, String fileName) =>
+      _inner.downloadFile(collection, recordId, fileName);
+
+  @override
+  Future<bool> hasAnyData(List<String> collections) => _inner.hasAnyData(collections);
+
+  @override
+  Future<void> close() => _inner.close();
+}
+
+/// A throwaway user, created by the superuser.
+class _User {
+  _User(this.id, this.email, this.password, this.url);
+
+  final String id;
+  final String email;
+  String password;
+  final String url;
+
+  static final _random = Random.secure();
+
+  static String newPassword() =>
+      List.generate(24, (_) => _random.nextInt(36).toRadixString(36)).join();
+
+  static Future<_User> create(PocketBase admin, String url) async {
+    final email = 'test-sync-${DateTime.now().microsecondsSinceEpoch}@lifehub.test';
+    final password = newPassword();
+    final record = await admin.collection('users').create(
+      body: {'email': email, 'password': password, 'passwordConfirm': password},
+    );
+    return _User(record.id, email, password, url);
+  }
+
+  /// A client signed in as this user, as a device would be.
+  Future<PocketBase> signIn() async {
+    final pb = PocketBase(url);
+    await pb.collection('users').authWithPassword(email, password);
+    return pb;
+  }
+}
+
+class _Config {
+  _Config(this.url, this.email, this.password);
+
+  factory _Config.load() {
+    final values = <String, String>{};
+    final file = File('backend/.env.local');
+    if (file.existsSync()) {
+      for (final line in file.readAsLinesSync()) {
+        final eq = line.indexOf('=');
+        if (eq > 0 && !line.trimLeft().startsWith('#')) {
+          values[line.substring(0, eq).trim()] = line.substring(eq + 1).trim();
+        }
+      }
+    }
+    String? read(String key) => Platform.environment[key] ?? values[key];
+    final email = read('PB_SUPERUSER_EMAIL');
+    final password = read('PB_SUPERUSER_PASSWORD');
+    if (email == null || email.isEmpty || password == null || password.isEmpty) {
+      throw StateError('Set PB_SUPERUSER_EMAIL and PB_SUPERUSER_PASSWORD (see backend/README.md).');
+    }
+    final url = ServerAddress.normalize(read('PB_URL') ?? 'http://127.0.0.1:8090', requireHttps: false)!;
+    return _Config(url, email, password);
+  }
+
+  final String url;
+  final String email;
+  final String password;
+}

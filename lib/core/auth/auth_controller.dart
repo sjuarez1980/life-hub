@@ -9,6 +9,7 @@ import 'package:life_hub/core/auth/local_network.dart';
 import 'package:life_hub/core/auth/server_address.dart';
 import 'package:life_hub/core/auth/session_storage.dart';
 import 'package:life_hub/core/database/local_data.dart';
+import 'package:life_hub/core/ids.dart';
 import 'package:pocketbase/pocketbase.dart';
 
 /// Makes the PocketBase client for a server address. Tests swap this out;
@@ -58,6 +59,10 @@ class AuthController extends ChangeNotifier {
   StreamSubscription<AuthStoreEvent>? _storeEvents;
   Timer? _refreshTimer;
 
+  /// Device-only mode, part way through "Connect to a server": signed in to
+  /// this account, but the planner hasn't moved yet (see ConnectController).
+  Account? _connecting;
+
   /// The temporary password from this sign-in, kept in memory only so the
   /// "choose your own password" screen doesn't have to ask for it again.
   String? _temporaryPassword;
@@ -66,8 +71,17 @@ class AuthController extends ChangeNotifier {
   AppEnvironment get environment => _env;
   AuthPrefs get prefs => _prefs;
 
-  /// The signed-in PocketBase client, for the sync service (Step 0.6).
+  /// The signed-in PocketBase client, for the sync service.
   PocketBase? get client => _state is SignedIn ? _pb : null;
+
+  /// While connecting a device-only planner to a server: the account signed
+  /// in to, and its client. Null otherwise.
+  Account? get connectingAccount => _state is DeviceOnly ? _connecting : null;
+  PocketBase? get connectingClient => connectingAccount == null ? null : _pb;
+
+  /// Whether the account being connected must choose a new password first.
+  bool get connectingNeedsNewPassword => _connectingTemporary;
+  bool _connectingTemporary = false;
 
   /// Whether the temporary password is still known from this sign-in.
   bool get knowsTemporaryPassword => _temporaryPassword != null;
@@ -79,6 +93,7 @@ class AuthController extends ChangeNotifier {
     final serverUrl = _prefs.serverUrl;
 
     if (mode == AppMode.deviceOnly && _env.allowsDeviceOnly && profileId != null) {
+      await _restoreConnecting(serverUrl);
       _set(DeviceOnly(profileId));
       return;
     }
@@ -179,10 +194,21 @@ class AuthController extends ChangeNotifier {
           .collection(usersCollection)
           .authWithPassword(account.email, newPassword);
     } catch (_) {
+      if (connectingAccount != null) {
+        await cancelConnect();
+        throw const AuthFailure(passwordChangedSignInAgain);
+      }
       _endSession(passwordChangedSignInAgain);
       return;
     }
-    _set(_stateFor(pb.authStore.record!));
+    final record = pb.authStore.record!;
+    if (connectingAccount != null) {
+      _connecting = _accountFor(record);
+      _connectingTemporary = false;
+      notifyListeners();
+      return;
+    }
+    _set(_stateFor(record));
   }
 
   /// Replaces a temporary password. [currentPassword] is only needed when
@@ -259,6 +285,77 @@ class AuthController extends ChangeNotifier {
     }
   }
 
+  /// "Connect to a server" step 1, from device-only mode: signs in to
+  /// [serverUrl] without changing modes or touching local data. The
+  /// planner moves later (ConnectController), then [finishConnect] switches
+  /// to server mode. Throws [AuthFailure].
+  Future<Account> signInToConnect({
+    required String serverUrl,
+    required String email,
+    required String password,
+  }) async {
+    if (_state is! DeviceOnly) {
+      throw StateError('Only a device-only planner can be connected.');
+    }
+    await _checkLocalNetwork(serverUrl);
+    final pb = _connect(serverUrl);
+    try {
+      await pb
+          .collection(usersCollection)
+          .authWithPassword(email.trim(), password);
+    } catch (error) {
+      throw AuthFailure.from(error, badRequest: AuthFailure.wrongCredentials);
+    }
+    final record = pb.authStore.record!;
+    await _prefs.setServerUrl(serverUrl);
+    _connecting = _accountFor(record);
+    _connectingTemporary = _needsNewPassword(record);
+    _temporaryPassword = _connectingTemporary ? password : null;
+    notifyListeners();
+    return _connecting!;
+  }
+
+  /// "Connect to a server", last step: the planner is on the server, so
+  /// switch to server mode as the connected account.
+  Future<void> finishConnect() async {
+    final account = connectingAccount;
+    if (account == null) throw StateError('Not connecting to a server.');
+    await _prefs.setMode(AppMode.server);
+    await _prefs.setServerUrl(account.serverUrl);
+    await _prefs.setLastUserId(account.id);
+    await _prefs.setLastEmail(account.email);
+    _connecting = null;
+    _connectingTemporary = false;
+    _temporaryPassword = null;
+    _set(SignedIn(account));
+    _startRefreshing();
+  }
+
+  /// Leaves "Connect to a server" before anything moved: forgets the
+  /// session and stays in device-only mode.
+  Future<void> cancelConnect() async {
+    _connecting = null;
+    _connectingTemporary = false;
+    _temporaryPassword = null;
+    _pb?.authStore.clear();
+    await _sessions.clear();
+    await _disconnect();
+    notifyListeners();
+  }
+
+  Future<void> _restoreConnecting(String? serverUrl) async {
+    final saved = await _sessions.read();
+    if (serverUrl == null || saved == null || saved.isEmpty) return;
+    final pb = _connect(serverUrl, initial: saved);
+    final record = pb.authStore.record;
+    if (_tokenIsValid(pb.authStore) && record != null && record.id.isNotEmpty) {
+      _connecting = _accountFor(record);
+      _connectingTemporary = _needsNewPassword(record);
+    } else {
+      await cancelConnect();
+    }
+  }
+
   /// Changes made on this device that haven't reached the server yet, to
   /// warn about before signing out.
   Future<int> unsyncedChangeCount() => _localData.unsyncedChangeCount();
@@ -289,6 +386,7 @@ class AuthController extends ChangeNotifier {
   Account? get _account => switch (_state) {
     SignedIn(:final account) => account,
     PasswordChangeRequired(:final account) => account,
+    DeviceOnly() => _connecting,
     _ => null,
   };
 
@@ -312,7 +410,10 @@ class AuthController extends ChangeNotifier {
     _storeEvents = null;
     _pb = null;
     _pbUrl = null;
-    await events?.cancel();
+    // Not awaited: nothing depends on it, and its done-future can belong to
+    // the root zone, which never completes under a widget test's fake clock.
+    final cancelling = events?.cancel();
+    if (cancelling != null) unawaited(cancelling);
   }
 
   void _onStoreChange(AuthStoreEvent event) {
@@ -337,16 +438,21 @@ class AuthController extends ChangeNotifier {
   }
 
   AuthState _stateFor(RecordModel record) {
-    final account = Account(
-      id: record.id,
-      email: record.get<String>('email', ''),
-      name: record.get<String>('name', ''),
-      serverUrl: _pbUrl ?? '',
-    );
-    return record.get<bool>('password_change_required', false)
+    final account = _accountFor(record);
+    return _needsNewPassword(record)
         ? PasswordChangeRequired(account)
         : SignedIn(account);
   }
+
+  Account _accountFor(RecordModel record) => Account(
+    id: record.id,
+    email: record.get<String>('email', ''),
+    name: record.get<String>('name', ''),
+    serverUrl: _pbUrl ?? '',
+  );
+
+  static bool _needsNewPassword(RecordModel record) =>
+      record.get<bool>('password_change_required', false);
 
   static bool _tokenIsValid(AuthStore store) {
     if (store.token.isEmpty) return false;
@@ -378,12 +484,4 @@ class AuthController extends ChangeNotifier {
     unawaited(_storeEvents?.cancel());
     super.dispose();
   }
-}
-
-/// A new local id in PocketBase's format (15 characters, a–z and 0–9), so
-/// device-only records can later move to a server unchanged.
-String newLocalId([Random? random]) {
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  final r = random ?? Random.secure();
-  return List.generate(15, (_) => chars[r.nextInt(chars.length)]).join();
 }

@@ -40,7 +40,9 @@ abstract final class AuthRoutes {
   /// - A server session that ended: the sign-in screen.
   /// - A temporary password: the "choose your password" screen.
   /// - Signed in or device-only: into the app.
-  static String? redirect(AuthState state, Uri uri) {
+  /// - A device-only planner moving to a server ([connecting]): the connect
+  ///   screen, until it has moved.
+  static String? redirect(AuthState state, Uri uri, {bool connecting = false}) {
     final path = uri.path;
     final from = _entry.contains(path)
         ? uri.queryParameters['from']
@@ -54,6 +56,7 @@ abstract final class AuthRoutes {
       case PasswordChangeRequired():
         return path == setPassword ? null : setPassword;
       case DeviceOnly():
+        if (connecting) return path == connectServer ? null : connectServer;
         if (_entry.contains(path)) return safeFrom(from) ?? '/';
         if (path.startsWith(account)) return settings;
         return null;

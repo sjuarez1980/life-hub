@@ -77,12 +77,22 @@ class SettingsPage extends StatelessWidget {
               },
               if (kDebugMode) ...[
                 const SizedBox(height: AppSpacing.lg),
-                Align(
-                  child: OutlinedButton.icon(
-                    onPressed: () => context.push(galleryPath),
-                    icon: const Icon(Icons.palette_outlined),
-                    label: const Text('Design gallery (debug)'),
-                  ),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => context.push(galleryPath),
+                      icon: const Icon(Icons.palette_outlined),
+                      label: const Text('Design gallery (debug)'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => context.push(syncProbePath),
+                      icon: const Icon(Icons.sync_alt),
+                      label: const Text('Sync probe (debug)'),
+                    ),
+                  ],
                 ),
               ],
             ],

@@ -1,4 +1,5 @@
-// Signs in against a real PocketBase server, on a device or emulator.
+// Signs in against a real PocketBase server, on a device or emulator, and
+// syncs a record from the device's SQLite database to the server.
 //
 // Needs the local server running and a superuser to create a throwaway
 // account. Run it with scripts\run-integration-tests.ps1, which passes:
@@ -8,11 +9,13 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:integration_test/integration_test.dart';
 import 'package:life_hub/app/app.dart';
+import 'package:life_hub/app/routing/app_router.dart';
 import 'package:life_hub/app/shell/app_shell.dart';
 import 'package:life_hub/app/shell/side_menu_controller.dart';
 import 'package:life_hub/core/auth/auth_controller.dart';
@@ -21,6 +24,8 @@ import 'package:life_hub/core/auth/auth_state.dart';
 import 'package:life_hub/core/auth/local_network.dart';
 import 'package:life_hub/core/auth/server_address.dart';
 import 'package:life_hub/core/auth/session_storage.dart';
+import 'package:life_hub/core/database/app_database.dart';
+import 'package:life_hub/core/sync/sync_controller.dart';
 import 'package:life_hub/features/auth/set_password_screen.dart';
 import 'package:life_hub/features/auth/sign_in_screen.dart';
 import 'package:life_hub/features/auth/sign_out_flow.dart';
@@ -69,6 +74,19 @@ class Admin {
     );
     expect(res.statusCode, 200, reason: 'create user: ${res.body}');
     return (jsonDecode(res.body) as Map<String, dynamic>)['id'] as String;
+  }
+
+  /// Titles of the user's sync_probe records, as the server holds them.
+  Future<List<String>> probeTitles(String userId) async {
+    final res = await http.get(
+      Uri.parse('$serverUrl/api/collections/sync_probe/records').replace(
+        queryParameters: {'filter': "owner = '$userId'"},
+      ),
+      headers: {'Authorization': token},
+    );
+    expect(res.statusCode, 200, reason: 'list probes: ${res.body}');
+    final items = (jsonDecode(res.body) as Map<String, dynamic>)['items'] as List<dynamic>;
+    return [for (final item in items) (item as Map<String, dynamic>)['title'] as String];
   }
 
   Future<void> deleteUser(String id) => http.delete(
@@ -145,15 +163,22 @@ void main() {
   ) async {
     final sessions = SecureSessionStorage();
     await sessions.clear();
+    final db = AppDatabase(NativeDatabase.memory());
     final auth = AuthController(
       prefs: InMemoryAuthPrefs(),
       sessions: sessions,
       environment: const AppEnvironment(isWeb: false, isDebug: true),
       localNetwork: AndroidLocalNetworkPermission(),
+      localData: db,
     );
     await auth.init();
+    final sync = SyncController(db: db, auth: auth);
+    addTearDown(() async {
+      sync.dispose();
+      await db.close();
+    });
     await tester.pumpWidget(
-      LifeHubApp(auth: auth, sideMenuStore: InMemorySideMenuStore()),
+      LifeHubApp(auth: auth, sync: sync, sideMenuStore: InMemorySideMenuStore()),
     );
     await tester.pumpAndSettle();
 
@@ -172,7 +197,7 @@ void main() {
     expect(await sessions.read(), contains('"token"'), reason: 'saved in Keystore');
 
     // Settings > Account > Change password.
-    GoRouter.of(tester.element(find.byType(AppShell))).go('/settings/account/password');
+    GoRouter.of(tester.element(find.byType(Navigator).first)).go('/settings/account/password');
     await tester.pumpAndSettle();
     await type(tester, 'Current password', chosen);
     await type(tester, 'New password', changed);
@@ -185,8 +210,16 @@ void main() {
     await auth.refreshSession();
     expect(auth.state, isA<SignedIn>());
 
+    // Sync: a record saved in this device's SQLite database reaches the server.
+    GoRouter.of(tester.element(find.byType(Navigator).first)).go(syncProbePath);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'New record title'), 'From Android');
+    await tapText(tester, 'Add');
+    await waitFor(tester, find.textContaining('· synced'));
+    expect(await admin.probeTitles(userId), ['From Android']);
+
     // Sign out: back to welcome, session gone from the Keystore.
-    GoRouter.of(tester.element(find.byType(AppShell))).go('/settings/account');
+    GoRouter.of(tester.element(find.byType(Navigator).first)).go('/settings/account');
     await tester.pumpAndSettle();
     await tapText(tester, 'Sign out');
     await tapText(tester, SignOutText.confirm);

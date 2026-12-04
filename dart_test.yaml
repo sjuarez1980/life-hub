@@ -2,3 +2,7 @@ tags:
   # Pixel snapshot tests. Images are made on Windows; skip on other OSes
   # with: flutter test --exclude-tags golden
   golden:
+  # Tests against a real local PocketBase. They skip themselves unless run
+  # with --dart-define=SERVER_TESTS=true (see test/server/sync_server_test.dart).
+  server:
+    timeout: 3x
