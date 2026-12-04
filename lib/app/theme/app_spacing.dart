@@ -39,4 +39,8 @@ abstract final class AppSizes {
 
   /// Max width for centered single-column content such as empty states.
   static const double readableWidth = 480;
+
+  /// Dialog width range, from the Material 3 guidelines.
+  static const double dialogMinWidth = 280;
+  static const double dialogMaxWidth = 560;
 }

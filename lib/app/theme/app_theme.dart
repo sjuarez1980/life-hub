@@ -147,6 +147,14 @@ abstract final class AppTheme {
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
       ),
+      // Material's dialog width: without a cap, a dialog with a long
+      // sentence stretches across a wide browser window.
+      dialogTheme: const DialogThemeData(
+        constraints: BoxConstraints(
+          minWidth: AppSizes.dialogMinWidth,
+          maxWidth: AppSizes.dialogMaxWidth,
+        ),
+      ),
     );
   }
 }

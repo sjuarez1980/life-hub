@@ -1,6 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Signing in and syncing with your own server. Device-only mode never
+         uses the network. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Android 17+: needed to reach a server on the local network (a home
+         server, or the PC running the debug server). Asked for only when the
+         chosen server address is local. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK"/>
     <application
         android:label="The Life Hub"
+        android:allowBackup="false"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

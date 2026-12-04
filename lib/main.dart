@@ -1,9 +1,14 @@
 import 'package:flutter/foundation.dart'
-    show LicenseEntryWithLineBreaks, LicenseRegistry;
+    show LicenseEntryWithLineBreaks, LicenseRegistry, kIsWeb;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:life_hub/app/app.dart';
 import 'package:life_hub/app/shell/side_menu_controller.dart';
+import 'package:life_hub/core/auth/auth_controller.dart';
+import 'package:life_hub/core/auth/auth_prefs.dart';
+import 'package:life_hub/core/auth/local_network.dart';
+import 'package:life_hub/core/auth/server_address.dart';
+import 'package:life_hub/core/auth/session_storage.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
@@ -12,8 +17,25 @@ Future<void> main() async {
   // Android.
   usePathUrlStrategy();
   _registerFontLicenses();
+
   final sideMenuStore = await SharedPrefsSideMenuStore.create();
-  runApp(LifeHubApp(sideMenuStore: sideMenuStore));
+  final auth = AuthController(
+    prefs: await SharedPrefsAuthPrefs.create(),
+    // Android keeps the session in the Keystore; the web in localStorage,
+    // as PocketBase's own web client does.
+    sessions: kIsWeb
+        ? await BrowserSessionStorage.create()
+        : SecureSessionStorage(),
+    environment: AppEnvironment.current,
+    // Android 17+ asks before the app may reach a server on the local
+    // network; nothing to ask on the web.
+    localNetwork: kIsWeb
+        ? const NoLocalNetworkCheck()
+        : AndroidLocalNetworkPermission(),
+  );
+  await auth.init();
+
+  runApp(LifeHubApp(auth: auth, sideMenuStore: sideMenuStore));
 }
 
 /// Bundled fonts are under the SIL Open Font License, which asks that the

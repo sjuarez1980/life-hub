@@ -47,6 +47,27 @@ Run these from the repository root.
 4. **Create your app account.** Public sign-up is off, so in the Dashboard open
    *Collections → users → New record* and add yourself (email, password, name).
 
+## Accounts and passwords
+
+Each person owns their password; the admin never needs to know it.
+
+- **New accounts get a temporary password.** Whenever a superuser sets a
+  password (creating an account, or resetting one in the Dashboard), the
+  server marks it temporary (`password_change_required`,
+  `pb_hooks/password_change.pb.js`). At the next sign-in the app asks the
+  person to choose their own before anything else. Hand over temporary
+  passwords privately; they stop working once replaced.
+- **Changing a password** (in the app: Settings → Account → Change password)
+  needs the current one. PocketBase then ends every session for that account,
+  so other phones, tablets and browsers are signed out.
+- **Forgot password** and **Change email** send emails, so they need mail set
+  up: Dashboard → *Settings → Mail settings* (SMTP server, sender address).
+  Also set *Settings → Application → Application URL* to the server's public
+  address: the links in those emails open pages on your server
+  (`/_/#/auth/confirm-password-reset/...`) where the person chooses the new
+  password or confirms the new email. Until mail is set up, the app still
+  says "a link is on its way", but nothing arrives.
+
 ## Schema rules
 
 Every user-data collection is created with `createOwnedCollection()` from

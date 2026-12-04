@@ -47,9 +47,14 @@ void main() {
     expect(users['deleteRule'], isNull);
     expect(users['listRule'], 'id = @request.auth.id');
     expect(users['viewRule'], 'id = @request.auth.id');
-    expect(users['updateRule'], 'id = @request.auth.id');
+    expect(
+      users['updateRule'],
+      'id = @request.auth.id && '
+      '@request.body.password_change_required:isset = false',
+    );
     expect(field(users, 'name')?['type'], 'text');
     expect(field(users, 'avatar')?['type'], 'file');
+    expect(field(users, 'password_change_required')?['type'], 'bool');
   });
 
   test('every user-data collection follows the owned convention', () {

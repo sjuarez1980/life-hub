@@ -2,25 +2,58 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:go_router/go_router.dart';
 import 'package:life_hub/app/gallery/design_gallery_screen.dart';
 import 'package:life_hub/app/routing/app_section.dart';
+import 'package:life_hub/app/routing/auth_routes.dart';
 import 'package:life_hub/app/shell/app_shell.dart';
 import 'package:life_hub/app/shell/not_found_page.dart';
 import 'package:life_hub/app/shell/section_page.dart';
 import 'package:life_hub/app/shell/side_menu_controller.dart';
+import 'package:life_hub/core/auth/auth_controller.dart';
+import 'package:life_hub/features/auth/set_password_screen.dart';
+import 'package:life_hub/features/auth/sign_in_screen.dart';
+import 'package:life_hub/features/auth/welcome_screen.dart';
+import 'package:life_hub/features/settings/account_page.dart';
+import 'package:life_hub/features/settings/change_email_page.dart';
+import 'package:life_hub/features/settings/change_password_page.dart';
+import 'package:life_hub/features/settings/connect_server_page.dart';
+import 'package:life_hub/features/settings/settings_page.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Debug-only route to the design gallery.
 const String galleryPath = '/gallery';
 
 /// Builds the app router: one shell branch per [AppSection], so each
 /// section keeps its own navigation state when you switch away and back.
+///
+/// Every navigation passes through [AuthRoutes.redirect], and the router
+/// re-checks whenever [auth] changes (sign in, sign out, session ended).
 GoRouter createAppRouter({
+  required AuthController auth,
   required SideMenuController sideMenu,
   required bool enableKeyboardShortcuts,
   String initialLocation = '/',
 }) {
+  Page<void> page(Widget child) => NoTransitionPage(child: child);
+
   return GoRouter(
     initialLocation: initialLocation,
+    refreshListenable: auth,
+    redirect: (context, state) => AuthRoutes.redirect(auth.state, state.uri),
     errorBuilder: (context, state) => const NotFoundPage(),
     routes: [
+      GoRoute(
+        path: AuthRoutes.welcome,
+        pageBuilder: (context, state) =>
+            page(WelcomeScreen(from: state.uri.queryParameters['from'])),
+      ),
+      GoRoute(
+        path: AuthRoutes.signIn,
+        pageBuilder: (context, state) =>
+            page(SignInScreen(from: state.uri.queryParameters['from'])),
+      ),
+      GoRoute(
+        path: AuthRoutes.setPassword,
+        pageBuilder: (context, state) => page(const SetPasswordScreen()),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => AppShell(
           navigationShell: navigationShell,
@@ -31,12 +64,44 @@ GoRouter createAppRouter({
           for (final section in AppSection.values)
             StatefulShellBranch(
               routes: [
-                GoRoute(
-                  path: section.path,
-                  name: section.name,
-                  pageBuilder: (context, state) =>
-                      NoTransitionPage(child: SectionPage(section: section)),
-                ),
+                if (section == AppSection.settings)
+                  GoRoute(
+                    path: section.path,
+                    name: section.name,
+                    pageBuilder: (context, state) =>
+                        page(const SettingsPage()),
+                    routes: [
+                      GoRoute(
+                        path: 'account',
+                        pageBuilder: (context, state) =>
+                            page(const AccountPage()),
+                        routes: [
+                          GoRoute(
+                            path: 'password',
+                            pageBuilder: (context, state) =>
+                                page(const ChangePasswordPage()),
+                          ),
+                          GoRoute(
+                            path: 'email',
+                            pageBuilder: (context, state) =>
+                                page(const ChangeEmailPage()),
+                          ),
+                        ],
+                      ),
+                      GoRoute(
+                        path: 'connect',
+                        pageBuilder: (context, state) =>
+                            page(const ConnectServerPage()),
+                      ),
+                    ],
+                  )
+                else
+                  GoRoute(
+                    path: section.path,
+                    name: section.name,
+                    pageBuilder: (context, state) =>
+                        page(SectionPage(section: section)),
+                  ),
               ],
             ),
         ],

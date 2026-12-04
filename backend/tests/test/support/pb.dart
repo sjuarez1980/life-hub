@@ -130,22 +130,25 @@ class Pb {
 
 /// A throwaway test user created by a superuser.
 class TestUser {
-  TestUser(this.id, this.email, this.client);
+  TestUser(this.id, this.email, this.password, this.client);
 
   final String id;
   final String email;
+
+  /// The password the superuser set (temporary, from the server's view).
+  final String password;
   final Pb client;
 
   static final _random = Random.secure();
 
-  static String _password() =>
+  static String newPassword() =>
       List.generate(24, (_) => _random.nextInt(36).toRadixString(36)).join();
 
   /// Creates a user with a unique email and signs in as them.
   static Future<TestUser> create(Pb superuser, String label) async {
     final stamp = DateTime.now().microsecondsSinceEpoch;
     final email = 'test-$label-$stamp@lifehub.test';
-    final password = _password();
+    final password = newPassword();
     final res = await superuser.post('/api/collections/users/records', {
       'email': email,
       'password': password,
@@ -154,7 +157,7 @@ class TestUser {
     });
     if (!res.ok) throw StateError('Could not create test user: $res');
     final client = await superuser.anonymous.signInAsUser(email, password);
-    return TestUser(res.json['id']! as String, email, client);
+    return TestUser(res.json['id']! as String, email, password, client);
   }
 
   /// Deletes the user (their owned records go with them).

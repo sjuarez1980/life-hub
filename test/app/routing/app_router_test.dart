@@ -6,6 +6,7 @@ import 'package:life_hub/app/routing/app_section.dart';
 import 'package:life_hub/app/shell/side_menu.dart';
 import 'package:life_hub/app/widgets/empty_state.dart';
 import 'package:life_hub/app/widgets/script_title.dart';
+import 'package:life_hub/features/settings/settings_page.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -28,8 +29,12 @@ void main() {
       } else {
         expect(find.widgetWithText(ScriptTitle, section.label), findsOneWidget);
       }
-      expect(find.text(section.emptyMessage), findsOneWidget);
-      expect(find.byType(EmptyState), findsOneWidget);
+      if (section == AppSection.settings) {
+        expect(find.byType(SettingsPage), findsOneWidget);
+      } else {
+        expect(find.text(section.emptyMessage), findsOneWidget);
+        expect(find.byType(EmptyState), findsOneWidget);
+      }
 
       final item = find.descendant(
         of: find.byType(SideMenu),
@@ -50,7 +55,12 @@ void main() {
       routerOf(tester).go(section.path);
       await tester.pumpAndSettle();
       expect(currentPath(tester), section.path);
-      expect(find.text(section.emptyMessage), findsOneWidget);
+      expect(
+        section == AppSection.settings
+            ? find.byType(SettingsPage)
+            : find.text(section.emptyMessage),
+        findsOneWidget,
+      );
     }
   });
 

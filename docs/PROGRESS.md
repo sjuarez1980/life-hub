@@ -42,6 +42,19 @@
 - [x] Dart backend tests (two users, anonymous, convention check, version pin check)
 - [x] Dockerfile + compose.yaml (same version, serves build/web as pb_public) — not deployed
 
+### Step 0.5 — Sign-in and the two ways to use the app
+
+- [x] Welcome screen: "Sign in to my server" / "Use on this device only" (web: sign-in only)
+- [x] Sign-in: email + password (show/hide), clear errors, no sign-up, admin note; debug servers (emulator 10.0.2.2, Chrome 127.0.0.1, LAN IP field), release SERVER_URL via --dart-define plus "Advanced: use a different server"
+- [x] Session in flutter_secure_storage (Android) / localStorage auth store (web); refreshed on start and every 6 hours; rejected tokens end the session
+- [x] Sign out clears the session and local data, warning first about unsynced changes
+- [x] Device-only mode: local profile id as owner, no network at all; Settings note; "Connect to a server later" placeholder for Step 0.6
+- [x] Router: first launch → welcome, ended session → sign-in, temporary password → choose password, device-only/signed-in → app
+- [x] Account: change password (signs out other devices), change email, forgot password, temporary passwords from the admin must be replaced
+- [x] Backend: `password_change_required` flag + hook; tests for the password lifecycle
+- [x] Unit, widget, no-network and integration tests
+- [ ] Set up SMTP mail on the server so reset and email-change links are delivered (Dashboard → Settings → Mail)
+
 ## Phase 1 — Core planner
 
 ## Phase 2 — Family and household
