@@ -1,0 +1,4 @@
+tags:
+  # Pixel snapshot tests. Images are made on Windows; skip on other OSes
+  # with: flutter test --exclude-tags golden
+  golden:

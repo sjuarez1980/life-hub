@@ -12,6 +12,15 @@
 - [x] Placeholder "The Life Hub" screen + widget test
 - [x] Runs in Chrome and on the Android emulator
 
+### Step 0.2 — Design system
+
+- [x] Light and dark color tokens, 9 category colors, WCAG AA contrast test
+- [x] Bundled fonts: Great Vibes (script titles, 22sp+) and Nunito (variable), OFL licenses on the license page
+- [x] Spacing, radius (cards 16dp), elevation and size tokens
+- [x] Widgets: PlannerCard, ScriptTitle, StatCard, ChecklistRow, CategoryDot/PriorityDot, ProgressRing, EmptyState, SectionHeader, CowhideAccent
+- [x] Debug-only Design Gallery (light and dark side by side)
+- [x] Widget tests for every component; goldens for PlannerCard, StatCard, EmptyState (light + dark, made on Windows)
+
 ## Phase 1 — Core planner
 
 ## Phase 2 — Family and household

@@ -11,6 +11,7 @@ class LifeHubApp extends StatelessWidget {
       title: 'The Life Hub',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
       home: const PlaceholderScreen(),
     );
   }

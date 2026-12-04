@@ -11,8 +11,9 @@ void main() {
   });
 
   for (final width in [400.0, 700.0, 1000.0, 1920.0]) {
-    testWidgets('renders without overflow at ${width.toInt()}px wide',
-        (tester) async {
+    testWidgets('renders without overflow at ${width.toInt()}px wide', (
+      tester,
+    ) async {
       tester.view.physicalSize = Size(width, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
