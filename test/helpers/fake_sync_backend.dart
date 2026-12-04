@@ -117,7 +117,11 @@ class FakeSyncBackend implements SyncBackend {
 
   int pushes = 0;
   int pulls = 0;
+  final _pullsByCollection = <String, int>{};
   bool closed = false;
+
+  /// Pull requests made for [collection].
+  int pullsOf(String collection) => _pullsByCollection[collection] ?? 0;
 
   void _check() {
     if (offline) throw const SyncOffline('fake offline');
@@ -165,6 +169,7 @@ class FakeSyncBackend implements SyncBackend {
       pullsBeforeOffline = left - 1;
     }
     pulls++;
+    _pullsByCollection.update(collection, (n) => n + 1, ifAbsent: () => 1);
     return server._pull(collection, after, limit);
   }
 

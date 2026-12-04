@@ -1,10 +1,12 @@
 import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/ids.dart';
 import 'package:life_hub/core/sync/local_writer.dart';
 
 import '../../helpers/fake_sync_backend.dart';
+import '../../helpers/transaction_counter.dart';
 
 void main() {
   late AppDatabase db;
@@ -184,4 +186,104 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  group('transaction', () {
+    test('changes inside it are saved together or not at all', () async {
+      await expectLater(
+        writer.transaction(() async {
+          await writer.insert(db.syncProbe, titled('One'));
+          await writer.insert(db.syncProbe, titled('Two'));
+          throw StateError('changed my mind');
+        }),
+        throwsStateError,
+      );
+      expect(await db.select(db.syncProbe).get(), isEmpty);
+      expect(await outbox(), isEmpty);
+
+      await writer.transaction(() async {
+        await writer.insert(db.syncProbe, titled('One'));
+        await writer.insert(db.syncProbe, titled('Two'));
+      });
+      expect(await db.select(db.syncProbe).get(), hasLength(2));
+      expect(await outbox(), hasLength(2));
+    });
+
+    test('opens one database transaction, never nested ones (the web needs this)',
+        () async {
+      final counter = TransactionCounter();
+      final counted = AppDatabase(NativeDatabase.memory().interceptWith(counter));
+      addTearDown(counted.close);
+      final w = LocalWriter(counted, TestWriteContext(), clock: clock.call);
+
+      await w.transaction(() async {
+        final id = await w.insert(counted.syncProbe, titled('A'));
+        await w.update(counted.syncProbe, id, titled('B'));
+        await w.transaction(() => w.insert(counted.syncProbe, titled('C')));
+        await w.delete(counted.syncProbe, id);
+      });
+
+      expect(counter.begun, 1);
+    });
+  });
+
+  group('telling the app about changes', () {
+    test('inside a transaction: once, after it is saved, outside it', () async {
+      // Like SyncController: localChanged starts a timer that later reads
+      // the database. A timer started inside the transaction would run its
+      // reads in the closed transaction.
+      final reads = <Future<int>>[];
+      final ctx = _CallbackContext(
+        () => reads.add(Future(() => db.syncProbe.count().getSingle())),
+      );
+      final w = LocalWriter(db, ctx, clock: clock.call);
+
+      await w.transaction(() async {
+        final id = await w.insert(db.syncProbe, titled('A'));
+        await w.update(db.syncProbe, id, titled('B'));
+        expect(ctx.calls, 0, reason: 'not while the transaction is open');
+      });
+
+      expect(ctx.calls, 1);
+      expect(await Future.wait(reads), [1]);
+    });
+
+    test('a transaction that fails tells nothing', () async {
+      final ctx = _CallbackContext(() {});
+      final w = LocalWriter(db, ctx, clock: clock.call);
+      await expectLater(
+        w.transaction(() async {
+          await w.insert(db.syncProbe, titled('A'));
+          throw StateError('no');
+        }),
+        throwsStateError,
+      );
+      expect(ctx.calls, 0);
+    });
+
+    test('a single change outside a transaction tells at once', () async {
+      final ctx = _CallbackContext(() {});
+      final w = LocalWriter(db, ctx, clock: clock.call);
+      await w.insert(db.syncProbe, titled('A'));
+      expect(ctx.calls, 1);
+    });
+  });
+}
+
+class _CallbackContext implements WriteContext {
+  _CallbackContext(this._onChanged);
+
+  final void Function() _onChanged;
+  int calls = 0;
+
+  @override
+  String get ownerId => 'user00000000001';
+
+  @override
+  bool get tracksChanges => true;
+
+  @override
+  void localChanged() {
+    calls++;
+    _onChanged();
+  }
 }

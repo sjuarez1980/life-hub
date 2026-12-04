@@ -13,11 +13,16 @@ import 'package:life_hub/core/auth/auth_state.dart';
 import 'package:life_hub/core/auth/server_address.dart';
 import 'package:life_hub/core/auth/session_storage.dart';
 import 'package:life_hub/core/database/app_database.dart';
+import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/core/sync/connect_controller.dart';
 import 'package:life_hub/core/sync/local_writer.dart';
+import 'package:life_hub/core/sync/planner_setup.dart';
 import 'package:life_hub/core/sync/pocketbase_sync_backend.dart';
 import 'package:life_hub/core/sync/sync_backend.dart';
 import 'package:life_hub/core/sync/sync_service.dart';
+import 'package:life_hub/features/tasks/data/default_categories.dart';
+import 'package:life_hub/features/tasks/data/task_repository.dart';
+import 'package:life_hub/features/tasks/domain/recurrence.dart';
 import 'package:pocketbase/pocketbase.dart';
 
 import '../helpers/fake_sync_backend.dart';
@@ -262,6 +267,130 @@ void _serverTests() {
     await second.sync();
     expect((await second.titles()).values.toSet(), {
       for (var i = 0; i < 200; i++) 'Planner item $i',
+    });
+  });
+
+  group('tasks (Step 1.1)', () {
+    test('a task with every field, and one with almost none, match on the other device',
+        () async {
+      final phone = await device();
+      final tablet = await device();
+      final repo = TaskRepository(phone.db, phone.writer);
+      final full = await repo.add(
+        TasksCompanion(
+          title: const Value('Dentist'),
+          notes: const Value('Ask about whitening'),
+          dueDate: Value(LocalDate(2026, 12, 10)),
+          dueTime: const Value('09:30'),
+          priority: const Value(TaskPriority.high),
+          status: const Value(TaskStatus.inProgress),
+          category: const Value('categoryaaaaaa1'),
+          tags: const Value(['tagaaaaaaaaaaa1', 'tagbbbbbbbbbbb2']),
+          recurrence: Value(Recurrence.monthlyByWeekday(2, DateTime.thursday)),
+          focusDate: Value(LocalDate(2026, 12, 4)),
+          section: const Value('personal'),
+          projectId: const Value('projectaaaaaaa1'),
+          personId: const Value('personaaaaaaaa1'),
+          estimatedMinutes: const Value(60),
+          completedAt: Value(DateTime.utc(2026, 12, 4, 10, 15)),
+          sortOrder: const Value(2.5),
+          rolledFromDate: Value(LocalDate(2026, 12, 3)),
+        ),
+      );
+      final bare = await repo.add(const TasksCompanion(title: Value('Quick one')));
+      await phone.sync();
+      await tablet.sync();
+      expect(await phone.outboxSize(), 0, reason: 'the server accepted both');
+
+      String describe(TaskRecord t) => [
+        t.id, t.owner, t.clientUpdated.toIso8601String(), t.title, t.notes,
+        t.dueDate, t.dueTime, t.priority, t.status, t.category, t.tags,
+        t.recurrence, t.focusDate, t.section, t.projectId, t.personId,
+        t.estimatedMinutes, t.completedAt?.toIso8601String(), t.sortOrder,
+        t.rolledFromDate,
+      ].join('|');
+      Future<List<String>> tasks(_Device d) async =>
+          [for (final t in await d.db.select(d.db.tasks).get()) describe(t)]..sort();
+
+      expect(await tasks(tablet), await tasks(phone));
+      final onTablet = (await TaskRepository(tablet.db, tablet.writer).find(bare))!;
+      expect(onTablet.notes, isNull);
+      expect(onTablet.dueDate, isNull);
+      expect(onTablet.tags, isEmpty);
+      final stored = await admin.collection('tasks').getOne(full);
+      expect(stored.data['tags'], ['tagaaaaaaaaaaa1', 'tagbbbbbbbbbbb2']);
+      expect(stored.data['due_date'], '2026-12-10');
+    });
+
+    test('two devices completing a repeating task offline make one next task', () async {
+      final phone = await device();
+      final repo = TaskRepository(phone.db, phone.writer, clock: () => DateTime(2026, 12, 4, 12));
+      final id = await repo.add(
+        TasksCompanion(
+          title: const Value('Bins out'),
+          dueDate: Value(LocalDate(2026, 12, 4)),
+          recurrence: Value(Recurrence.weekly({DateTime.friday})),
+        ),
+      );
+      await phone.sync();
+      final tablet = await device(clock: TestClock(DateTime.utc(2026, 12, 4, 11)).call);
+      await tablet.sync();
+
+      await repo.complete(id);
+      await TaskRepository(tablet.db, tablet.writer, clock: () => DateTime(2026, 12, 4, 13))
+          .complete(id);
+      await phone.sync();
+      await tablet.sync();
+      await phone.sync();
+
+      final onServer = await admin.collection('tasks').getFullList(
+        filter: admin.filter('owner = {:o}', {'o': user.id}),
+      );
+      expect(onServer, hasLength(2));
+      final next = onServer.firstWhere((r) => r.id == TaskRepository.nextOccurrenceId(id));
+      expect(next.data['due_date'], '2026-12-11');
+      expect(next.data['status'], 'not_started');
+      expect(onServer.firstWhere((r) => r.id == id).data['status'], 'completed');
+      expect(await phone.outboxSize(), 0);
+      expect(await tablet.outboxSize(), 0);
+    });
+
+    test('two devices setting up one new account make one set of categories', () async {
+      final phone = await device();
+      final tablet = await device();
+      Future<void> open(_Device d) async {
+        await d.sync();
+        await const DefaultCategories().plannerReady(
+          PlannerReady(db: d.db, writer: d.writer, ownerId: user.id, server: true),
+        );
+      }
+
+      await open(phone);
+      await open(tablet); // before the phone has sent its set
+      await phone.sync();
+      await tablet.sync();
+      await phone.sync();
+
+      final onServer = await admin.collection('categories').getFullList(
+        filter: admin.filter('owner = {:o}', {'o': user.id}),
+      );
+      expect(onServer.map((r) => r.data['name']), unorderedEquals([
+        'Work', 'Family', 'Appointments', 'Sports', 'Personal',
+        'School', 'Holidays', 'Health', 'Finance', 'Home',
+      ]));
+      expect(await tablet.db.categories.count().getSingle(), 10);
+
+      // A third device later: the account has categories, so none are added.
+      final laptop = await device();
+      await open(laptop);
+      await laptop.sync();
+      expect(
+        await admin.collection('categories').getList(
+          perPage: 1,
+          filter: admin.filter('owner = {:o}', {'o': user.id}),
+        ).then((l) => l.totalItems),
+        10,
+      );
     });
   });
 }

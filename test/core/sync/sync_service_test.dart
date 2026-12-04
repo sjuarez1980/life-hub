@@ -165,7 +165,7 @@ void main() {
       await Future.wait([first, second, third]);
 
       expect(server.creates, hasLength(1));
-      expect(d.backend.pulls, 2, reason: 'one run, then exactly one more');
+      expect(d.backend.pullsOf('sync_probe'), 2, reason: 'one run, then exactly one more');
     });
 
     test('device-only: the status says so and nothing is sent', () async {
@@ -188,7 +188,7 @@ void main() {
       await d.service.sync();
 
       expect(await d.rows(), hasLength(450));
-      expect(d.backend.pulls, 3, reason: '200 + 200 + 50');
+      expect(d.backend.pullsOf('sync_probe'), 3, reason: '200 + 200 + 50');
       final cursor = await d.service.readCursor('sync_probe');
       expect(cursor!.id, 'r00000000000449');
     });
@@ -199,11 +199,11 @@ void main() {
       await d.service.sync();
       server.put('sync_probe', _record('a00000000000002', 'Two'));
 
-      final pullsBefore = d.backend.pulls;
+      final pullsBefore = d.backend.pullsOf('sync_probe');
       await d.service.sync();
 
       expect((await d.titles()).values, ['One', 'Two']);
-      expect(d.backend.pulls - pullsBefore, 1);
+      expect(d.backend.pullsOf('sync_probe') - pullsBefore, 1);
     });
 
     test('an interrupted pull resumes from the last saved page', () async {

@@ -49,6 +49,40 @@ void main() {
     expect(attachment?['required'], isFalse);
   });
 
+  test('categories, tags and tasks have their fields', () {
+    String? type(String collection, String name) =>
+        field(byName(collection), name)?['type'] as String?;
+
+    expect(
+      {for (final f in ['name', 'color', 'icon', 'section', 'sort']) f: type('categories', f)},
+      {'name': 'text', 'color': 'text', 'icon': 'text', 'section': 'text', 'sort': 'number'},
+    );
+    expect(type('tags', 'name'), 'text');
+    expect(type('tags', 'color'), 'text');
+    expect({
+      for (final f in [
+        'title', 'notes', 'due_date', 'due_time', 'priority', 'status',
+        'category', 'tags', 'recurrence', 'focus_date', 'section',
+        'project_id', 'person_id', 'estimated_minutes', 'completed_at',
+        'sort_order', 'rolled_from_date',
+      ])
+        f: type('tasks', f),
+    }, {
+      'title': 'text', 'notes': 'text', 'due_date': 'text', 'due_time': 'text',
+      'priority': 'select', 'status': 'select', 'category': 'text',
+      'tags': 'json', 'recurrence': 'text', 'focus_date': 'text',
+      'section': 'text', 'project_id': 'text', 'person_id': 'text',
+      'estimated_minutes': 'number', 'completed_at': 'date',
+      'sort_order': 'number', 'rolled_from_date': 'text',
+    });
+    final tasks = byName('tasks');
+    expect(field(tasks, 'title')?['required'], isTrue);
+    expect(field(tasks, 'priority')?['values'], ['none', 'low', 'medium', 'high']);
+    expect(field(tasks, 'status')?['values'], [
+      'not_started', 'in_progress', 'completed', 'postponed', 'archived',
+    ]);
+  });
+
   test('users: no public sign-up, each user sees only themselves', () {
     final users = byName('users');
     expect(users['createRule'], isNull, reason: 'null = superusers only');

@@ -12,6 +12,7 @@ import 'package:life_hub/features/auth/set_password_screen.dart';
 import 'package:life_hub/features/auth/sign_in_screen.dart';
 import 'package:life_hub/features/auth/welcome_screen.dart';
 import 'package:life_hub/features/debug/sync_probe_screen.dart';
+import 'package:life_hub/features/debug/task_debug_screen.dart';
 import 'package:life_hub/features/settings/account_page.dart';
 import 'package:life_hub/features/settings/change_email_page.dart';
 import 'package:life_hub/features/settings/change_password_page.dart';
@@ -24,6 +25,9 @@ const String galleryPath = '/gallery';
 
 /// Debug-only route to the Sync Probe screen.
 const String syncProbePath = '/debug/sync-probe';
+
+/// Debug-only route to the task data layer screen.
+const String taskDebugPath = '/debug/tasks';
 
 /// Builds the app router: one shell branch per [AppSection], so each
 /// section keeps its own navigation state when you switch away and back.
@@ -128,6 +132,10 @@ GoRouter createAppRouter({
         GoRoute(
           path: syncProbePath,
           builder: (context, state) => const SyncProbeScreen(),
+        ),
+        GoRoute(
+          path: taskDebugPath,
+          builder: (context, state) => const TaskDebugScreen(),
         ),
       ],
     ],

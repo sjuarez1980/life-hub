@@ -6,6 +6,7 @@ import 'package:life_hub/core/auth/auth_controller.dart';
 import 'package:life_hub/core/auth/auth_failure.dart';
 import 'package:life_hub/core/auth/auth_state.dart';
 import 'package:life_hub/core/database/app_database.dart';
+import 'package:life_hub/core/sync/planner_setup.dart';
 import 'package:life_hub/core/sync/pocketbase_sync_backend.dart';
 import 'package:life_hub/core/sync/sync_backend.dart';
 import 'package:life_hub/core/sync/sync_service.dart';
@@ -56,6 +57,7 @@ class ConnectController extends ChangeNotifier {
     required this._auth,
     this._backendFor = PocketBaseSyncBackend.new,
     this._pageSize = 200,
+    this._setups = const [],
     this._log = debugSyncLog,
   }) {
     _auth.addListener(_authChanged);
@@ -75,6 +77,7 @@ class ConnectController extends ChangeNotifier {
   final AuthController _auth;
   final ConnectBackendFactory _backendFor;
   final int _pageSize;
+  final List<PlannerSetup> _setups;
   final void Function(String message) _log;
 
   ConnectStep _step = ConnectStep.signIn;
@@ -187,16 +190,25 @@ class ConnectController extends ChangeNotifier {
   Future<void> _start() async {
     final account = _auth.connectingAccount;
     if (account == null) throw StateError('Not signed in to a server.');
+    final profile = _auth.state.ownerId;
     await _db.transaction(() async {
       final now = Variable<DateTime>(DateTime.now().toUtc());
       for (final table in _db.syncedTables) {
-        final name = '"${table.actualTableName}"';
         await _db.customUpdate(
-          "UPDATE $name SET owner = ?, sync_state = 'pending'",
+          'UPDATE "${table.actualTableName}" '
+          "SET owner = ?, sync_state = 'pending'",
           variables: [Variable<String>(account.id)],
           updates: {table},
           updateKind: UpdateKind.update,
         );
+      }
+      if (profile != null) {
+        for (final setup in _setups) {
+          await setup.ownerChanged(_db, from: profile, to: account.id);
+        }
+      }
+      for (final table in _db.syncedTables) {
+        final name = '"${table.actualTableName}"';
         // Oldest first, so related records arrive in the order they were made.
         await _db.customUpdate(
           'INSERT INTO outbox (collection, record_id, queued_at) '

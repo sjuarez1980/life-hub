@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/sync/sync_backend.dart';
@@ -38,23 +40,29 @@ class RecordCodec {
   /// file fields (files go up separately, see SyncBackend.uploadFile).
   ServerRecord toServer(TableInfo<Table, Object?> table, LocalRecord local) {
     final files = AppDatabase.fileFields[table.actualTableName] ?? const {};
+    final json = AppDatabase.jsonFields[table.actualTableName] ?? const {};
     return {
       for (final column in table.$columns)
         if (!localOnlyColumns.contains(column.name) &&
             !files.contains(column.name) &&
             column.type != DriftSqlType.blob)
-          column.name: _toJson(local[column.name]),
+          column.name: json.contains(column.name)
+              ? _decodeJson(local[column.name])
+              : _toJson(local[column.name]),
     };
   }
 
   /// The local values for a server [record], marked as synced.
   LocalRecord fromServer(TableInfo<Table, Object?> table, ServerRecord record) {
     final serverUpdated = parseServerTime(record['updated']);
+    final json = AppDatabase.jsonFields[table.actualTableName] ?? const {};
     final values = <String, Object?>{};
     for (final column in table.$columns) {
       final name = column.name;
       if (localOnlyColumns.contains(name) || !record.containsKey(name)) continue;
-      values[name] = _fromJson(column, record[name]);
+      values[name] = json.contains(name)
+          ? _encodeJson(column, record[name])
+          : _fromJson(column, record[name]);
     }
     // A record made outside the app (for example in the PocketBase
     // dashboard) may have no client_updated; use the server's time.
@@ -123,6 +131,19 @@ class RecordCodec {
     _ => value,
   };
 
+  /// Local JSON text to the value the server expects.
+  static Object? _decodeJson(Object? value) =>
+      value is String && value.isNotEmpty ? jsonDecode(value) : null;
+
+  /// A server JSON value to local JSON text. The server sends null for an
+  /// empty JSON field; a non-null column gets its default instead.
+  static Object? _encodeJson(GeneratedColumn<Object> column, Object? value) {
+    if (value != null) return jsonEncode(value);
+    if (column.$nullable) return null;
+    final fallback = column.defaultValue;
+    return fallback is Constant<String> ? fallback.value : 'null';
+  }
+
   static Object? _fromJson(GeneratedColumn<Object> column, Object? value) {
     switch (column.type) {
       case DriftSqlType.dateTime:
@@ -136,8 +157,12 @@ class RecordCodec {
         return value is num ? value.toDouble() : (column.$nullable ? null : 0.0);
       case DriftSqlType.string:
         // File fields with one file arrive as a name; empty as ''.
-        if (value is List) return value.isEmpty ? '' : value.first.toString();
-        return value?.toString() ?? (column.$nullable ? null : '');
+        final text = value is List
+            ? (value.isEmpty ? '' : value.first.toString())
+            : value?.toString() ?? '';
+        // The server keeps an empty text field as ''; a nullable local
+        // column means "none" with null. (Sent back, null becomes ''.)
+        return column.$nullable && text.isEmpty ? null : text;
       default:
         return value;
     }

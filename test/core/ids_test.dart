@@ -31,4 +31,25 @@ void main() {
       expect(isValidId(id), isFalse, reason: id);
     }
   });
+
+  group('derivedId', () {
+    test('the same seed always gives the same valid id', () {
+      final id = derivedId('default-category:user00000000001:work');
+      expect(isValidId(id), isTrue);
+      expect(derivedId('default-category:user00000000001:work'), id);
+      // Fixed, so every platform (Android, web) must agree with this value.
+      expect(id, derivedIdOfWorkForUser1);
+    });
+
+    test('different seeds give different ids', () {
+      final ids = {
+        for (var i = 0; i < 20000; i++) derivedId('next-occurrence:task$i'),
+      };
+      expect(ids, hasLength(20000));
+      expect(derivedId('a:b'), isNot(derivedId('b:a')));
+    });
+  });
 }
+
+/// derivedId('default-category:user00000000001:work'), computed once.
+const derivedIdOfWorkForUser1 = 'p86q9gafb7bcmo0';

@@ -1,30 +1,59 @@
 import 'package:drift/drift.dart';
 import 'package:life_hub/core/database/local_data.dart';
 import 'package:life_hub/core/database/tables.dart';
+import 'package:life_hub/core/dates.dart';
+import 'package:life_hub/features/tasks/data/task_tables.dart';
 
 export 'package:life_hub/core/database/tables.dart';
+export 'package:life_hub/features/tasks/data/task_tables.dart';
 
 part 'app_database.g.dart';
 
 /// The local database. Screens read only from here; writes go through
 /// LocalWriter (lib/core/sync/local_writer.dart), which also queues them
 /// for the server.
-@DriftDatabase(tables: [SyncProbe, Outbox, SyncCursors, PendingFiles, SyncMeta])
+@DriftDatabase(
+  tables: [
+    SyncProbe,
+    Categories,
+    TaskTags,
+    Tasks,
+    Outbox,
+    SyncCursors,
+    PendingFiles,
+    SyncMeta,
+  ],
+)
 class AppDatabase extends _$AppDatabase implements LocalData {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  /// Version 2 (Step 1.1): categories, tags and tasks.
+  static const _tasksVersion = 2;
 
   /// Every table that syncs with the server. Each table's name is its
   /// server collection's name. Add new synced tables here.
-  List<TableInfo<Table, Object?>> get syncedTables => [syncProbe];
+  /// Listed so that records other records link to come first.
+  List<TableInfo<Table, Object?>> get syncedTables => [
+    syncProbe,
+    categories,
+    taskTags,
+    tasks,
+  ];
 
   /// File fields per collection. They hold the server's file name and
   /// change only through file uploads, never in a pushed record (the
   /// server refuses a file name it didn't store itself).
   static const fileFields = {
     'sync_probe': {'attachment'},
+  };
+
+  /// JSON fields per collection: stored locally as JSON text, sent to the
+  /// server as JSON.
+  static const jsonFields = {
+    'tasks': {'tags'},
   };
 
   /// The synced table for a collection name, or null.
@@ -37,6 +66,13 @@ class AppDatabase extends _$AppDatabase implements LocalData {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < _tasksVersion) {
+        await m.createTable(categories);
+        await m.createTable(taskTags);
+        await m.createTable(tasks);
+      }
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },

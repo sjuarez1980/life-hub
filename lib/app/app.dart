@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:life_hub/app/app_scope.dart';
+import 'package:life_hub/app/providers.dart';
 import 'package:life_hub/app/routing/app_router.dart';
 import 'package:life_hub/app/shell/side_menu_controller.dart';
 import 'package:life_hub/app/sync_scope.dart';
@@ -62,17 +64,20 @@ class _LifeHubAppState extends State<LifeHubApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'The Life Hub',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      routerConfig: _router,
-      builder: (context, child) => AppScope(
-        auth: widget.auth,
-        child: SyncScope(
-          sync: widget.sync,
-          child: child ?? const SizedBox.shrink(),
+    return ProviderScope(
+      overrides: [syncControllerProvider.overrideWithValue(widget.sync)],
+      child: MaterialApp.router(
+        title: 'The Life Hub',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        routerConfig: _router,
+        builder: (context, child) => AppScope(
+          auth: widget.auth,
+          child: SyncScope(
+            sync: widget.sync,
+            child: child ?? const SizedBox.shrink(),
+          ),
         ),
       ),
     );

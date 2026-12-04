@@ -178,7 +178,14 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(syncServer.live('sync_probe'), hasLength(3));
-      expect(syncServer.creates, hasLength(3));
+      expect(syncServer.creates.where((c) => c.$1 == 'sync_probe'), hasLength(3));
+      // The default categories this planner started with moved too.
+      expect(syncServer.live('categories'), hasLength(10));
+      expect(
+        syncServer.creates.toSet(),
+        hasLength(syncServer.creates.length),
+        reason: 'nothing created twice',
+      );
       expect(currentPath(tester), '/settings');
     },
   );

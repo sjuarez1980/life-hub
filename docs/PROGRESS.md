@@ -14,7 +14,7 @@
 
 ### Step 0.2 — Design system
 
-- [x] Light and dark color tokens, 9 category colors, WCAG AA contrast test
+- [x] Light and dark color tokens, 9 category colors (10 since Step 1.1: Home), WCAG AA contrast test
 - [x] Bundled fonts: Great Vibes (script titles, 22sp+) and Nunito (variable), OFL licenses on the license page
 - [x] Spacing, radius (cards 16dp), elevation and size tokens
 - [x] Widgets: PlannerCard, ScriptTitle, StatCard, ChecklistRow, CategoryDot/PriorityDot, ProgressRing, EmptyState, SectionHeader, CowhideAccent
@@ -70,6 +70,19 @@
 - [x] Unit and widget tests; real-server tests (two devices, offline conflicts, paging, files, live updates, 200-record connect with a dropped connection); emulator sync check
 
 ## Phase 1 — Core planner
+
+### Step 1.1 — Task data layer
+
+- [x] Packages: rrule 0.2.18 (repeat rules), flutter_riverpod 3.5.0 (providers)
+- [x] Backend migration `1796342404_tasks.js`: categories, tags, tasks via `createOwnedCollection()`; links as plain ids, plain dates as `YYYY-MM-DD`, priority/status as required selects
+- [x] Drift tables (schema version 2, upgrade from 1), synced by the existing engine; tags as a JSON list; empty server text is "none" locally
+- [x] Repositories (tasks, categories, tags) and Riverpod providers; everything writes through LocalWriter
+- [x] Queries: due on a date, in a range, overdue (open tasks only), today's focus, by section, by project, by person
+- [x] Default categories (Work … Home, theme colors; Home color added) for a new planner only; ids derived from the owner so devices never duplicate them; a device-only planner's defaults take the account's ids when it connects
+- [x] Repeating tasks: completing makes the next occurrence once (id derived from the completed task), RRULE via rrule; COUNT and UNTIL respected
+- [x] LocalWriter.transaction: one transaction for several changes, no nested transactions, and the app is told about changes only after saving (fixes a sync failure found in the browser)
+- [x] Debug Tasks screen (Settings › Tasks (debug))
+- [x] Unit, widget, provider, backend access and real-server tests
 
 ## Phase 2 — Family and household
 

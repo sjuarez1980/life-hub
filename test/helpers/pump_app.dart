@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:life_hub/app/app.dart';
+import 'package:life_hub/app/planner_setups.dart';
 import 'package:life_hub/app/shell/side_menu_controller.dart';
 import 'package:life_hub/core/auth/auth_controller.dart';
 import 'package:life_hub/core/auth/auth_prefs.dart';
@@ -116,6 +117,7 @@ SyncController testSyncController(
     },
     connectBackendFor: connectBackendFor ?? (_) => FakeSyncBackend(fakeServer),
     watchLifecycle: false,
+    setups: plannerSetups,
     log: (_) {},
   );
   addTearDown(() async {

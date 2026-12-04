@@ -7,6 +7,7 @@ import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/sync/connect_controller.dart';
 import 'package:life_hub/core/sync/local_writer.dart';
 import 'package:life_hub/core/sync/network_signal.dart';
+import 'package:life_hub/core/sync/planner_setup.dart';
 import 'package:life_hub/core/sync/pocketbase_sync_backend.dart';
 import 'package:life_hub/core/sync/sync_backend.dart';
 import 'package:life_hub/core/sync/sync_service.dart';
@@ -48,6 +49,7 @@ class SyncController extends ChangeNotifier implements WriteContext {
     this._liveDelay = const Duration(milliseconds: 500),
     bool watchLifecycle = true,
     DateTime Function()? clock,
+    this._setups = const [],
     this._log = debugSyncLog,
   }) {
     writer = LocalWriter(_db, this, clock: clock);
@@ -55,6 +57,7 @@ class SyncController extends ChangeNotifier implements WriteContext {
       db: _db,
       auth: _auth,
       backendFor: connectBackendFor,
+      setups: _setups,
       log: _log,
     );
     if (watchLifecycle) {
@@ -77,6 +80,7 @@ class SyncController extends ChangeNotifier implements WriteContext {
   final Duration _debounce;
   final Duration _interval;
   final Duration _liveDelay;
+  final List<PlannerSetup> _setups;
   final void Function(String message) _log;
 
   /// How repositories change synced data.
@@ -96,6 +100,7 @@ class SyncController extends ChangeNotifier implements WriteContext {
   Object? _sessionKey;
   SyncBackend? _backend;
   SyncService? _service;
+  Future<void>? _setupsRun;
 
   SyncStatus get status => _service?.status.value ?? SyncStatus.idle;
 
@@ -131,6 +136,31 @@ class SyncController extends ChangeNotifier implements WriteContext {
       // Let sign-in decide: a rejected session ends and the router shows
       // the sign-in screen.
       await _auth.refreshSession();
+      return;
+    }
+    if (service == _service && service.pulledEverything) {
+      await (_setupsRun ??= _runSetups(service));
+    }
+  }
+
+  /// Runs every [PlannerSetup] once for this session (see
+  /// PlannerSetup.plannerReady). A failure is logged and tried again after
+  /// the next sync.
+  Future<void> _runSetups(SyncService service) async {
+    final ready = PlannerReady(
+      db: _db,
+      writer: writer,
+      ownerId: ownerId,
+      server: service.backend.tracksChanges,
+    );
+    for (final setup in _setups) {
+      try {
+        await setup.plannerReady(ready);
+      } on Object catch (error, stack) {
+        if (service != _service) return;
+        _log('planner setup failed: $error\n$stack');
+        _setupsRun = null;
+      }
     }
   }
 
@@ -143,6 +173,7 @@ class SyncController extends ChangeNotifier implements WriteContext {
     };
     if (key == _sessionKey) return;
     _sessionKey = key;
+    _setupsRun = null;
     unawaited(_stop());
     final backend = key == null ? null : _backendFor(state, _auth);
     if (backend != null) _start(backend);

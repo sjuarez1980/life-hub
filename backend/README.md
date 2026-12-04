@@ -102,6 +102,33 @@ server breaks this convention.
 Auto-migrations are off, so don't change collections in the Dashboard: write
 a migration instead. Name it `<unix-seconds>_<what>.js` so it sorts last.
 
+### Collections
+
+| Collection | Migration | Fields (besides the base ones) |
+| --- | --- | --- |
+| `sync_probe` | `1796342401`, `1796342403` | title, attachment (debug only) |
+| `categories` | `1796342404_tasks.js` | name, color, icon, section, sort |
+| `tags` | `1796342404_tasks.js` | name, color |
+| `tasks` | `1796342404_tasks.js` | title, notes, due_date, due_time, priority, status, category, tags, recurrence, focus_date, section, project_id, person_id, estimated_minutes, completed_at, sort_order, rolled_from_date |
+
+Conventions in these collections:
+
+- **Links are plain ids, not relation fields** (a task's `category`,
+  `project_id`, `person_id`; `tags` is a JSON list of ids). The app saves
+  changes offline and sends them later, oldest first, so a task can reach
+  the server before a category it was linked to afterwards; a relation
+  field would refuse it. Owner rules keep every record private either way.
+- **Dates without a time** (`due_date`, `focus_date`, `rolled_from_date`)
+  are `YYYY-MM-DD` text; `due_time` is `HH:MM` local time; `completed_at`
+  is a UTC timestamp.
+- **Colors** are theme color names (`work`, `home`, ...), never color values.
+- **priority** is none/low/medium/high and **status** is
+  not_started/in_progress/completed/postponed/archived; both required.
+- **Records the app makes by rule** (default categories, the next repeat of
+  a task) have ids worked out from the owner or the task they follow, and
+  `client_updated` = 2000-01-01. Two devices making the same one make the
+  same record, and any edit a person made wins.
+
 ## Hooks
 
 | Hook | What it does |

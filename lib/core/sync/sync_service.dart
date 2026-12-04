@@ -46,6 +46,11 @@ class SyncService {
 
   SyncBackend get backend => _backend;
 
+  /// True once a run has pulled every collection to the end (or, without a
+  /// server, once a run has happened: there is nothing to pull).
+  bool get pulledEverything => _pulledEverything;
+  bool _pulledEverything = false;
+
   /// Runs a full sync. If one is already running, another follows it and
   /// the returned future completes after both. [retryFailed] also resends
   /// changes the server refused before.
@@ -75,6 +80,7 @@ class SyncService {
   Future<void> _once() async {
     if (!_backend.tracksChanges) {
       status.value = SyncStatus.deviceOnly;
+      _pulledEverything = true;
       return;
     }
     try {
@@ -89,6 +95,7 @@ class SyncService {
         if (_closed) return;
         await pull(table.actualTableName);
       }
+      _pulledEverything = true;
       status.value = await _settledStatus();
     } on SyncOffline catch (error) {
       _log('offline: ${error.cause}');

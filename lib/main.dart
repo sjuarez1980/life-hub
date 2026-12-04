@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:life_hub/app/app.dart';
+import 'package:life_hub/app/planner_setups.dart';
 import 'package:life_hub/app/shell/side_menu_controller.dart';
 import 'package:life_hub/core/auth/auth_controller.dart';
 import 'package:life_hub/core/auth/auth_prefs.dart';
@@ -44,6 +45,8 @@ Future<void> main() async {
     db: database,
     auth: auth,
     network: ConnectivityNetworkSignal(),
+    // Default categories for a new planner, and the like.
+    setups: plannerSetups,
   );
   // Resumes a move to a server that was interrupted last time.
   await sync.connect.init();

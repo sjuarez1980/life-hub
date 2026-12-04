@@ -8,7 +8,8 @@ enum PlannerCategory {
   school('School'),
   holidays('Holidays'),
   health('Health'),
-  finance('Finance');
+  finance('Finance'),
+  home('Home');
 
   const PlannerCategory(this.label);
 

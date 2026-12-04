@@ -46,6 +46,7 @@ abstract final class LightPalette {
     PlannerCategory.holidays: Color(0xFFB8473F),
     PlannerCategory.health: Color(0xFFCC6A48),
     PlannerCategory.finance: Color(0xFF86693A),
+    PlannerCategory.home: Color(0xFF5B7486),
   };
 }
 
@@ -90,5 +91,6 @@ abstract final class DarkPalette {
     PlannerCategory.holidays: Color(0xFFEE8A80),
     PlannerCategory.health: Color(0xFFF2A184),
     PlannerCategory.finance: Color(0xFFCDB083),
+    PlannerCategory.home: Color(0xFF9DB7C9),
   };
 }

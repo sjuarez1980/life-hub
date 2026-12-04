@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
@@ -19,6 +20,14 @@ abstract interface class WriteContext {
   void localChanged();
 }
 
+/// The edit time given to records the app makes by rule rather than by a
+/// person (default categories, the next repeat of a task). Older than any
+/// real edit, so:
+/// - any change a person made to the same record wins the conflict rule;
+/// - two devices that made the same record (same derived id) made the
+///   same edit time too, and the server accepts either copy.
+final generatedRecordTime = DateTime.utc(2000);
+
 /// The only way repositories change synced data.
 ///
 /// Every change writes the record and, when there's a server, its outbox
@@ -39,13 +48,47 @@ class LocalWriter {
   final Random _random;
   final RecordCodec _codec;
 
+  static final _batchKey = Object();
+
+  /// Runs [action] in one transaction: every change it makes through this
+  /// writer is saved, or none is.
+  ///
+  /// Changes made inside join this transaction instead of opening nested
+  /// ones (drift's browser-lock mode on the web breaks with nested
+  /// transactions). The app hears about the changes once, after the
+  /// transaction is saved and outside it: anything started from
+  /// [WriteContext.localChanged] (such as the sync timer) would otherwise
+  /// run inside the closed transaction.
+  Future<T> transaction<T>(Future<T> Function() action) async {
+    if (Zone.current[_batchKey] is _Batch) return action();
+    final batch = _Batch();
+    final result = await _db.transaction(
+      () => runZoned(action, zoneValues: {_batchKey: batch}),
+    );
+    if (batch.changed) _context.localChanged();
+    return result;
+  }
+
+  /// Tells the app about a change: now, or when the writer transaction it
+  /// belongs to has been saved.
+  void _changed() {
+    final batch = Zone.current[_batchKey];
+    if (batch is _Batch) {
+      batch.changed = true;
+    } else {
+      _context.localChanged();
+    }
+  }
+
   /// Adds a record and returns its id. [values] holds the table's own
   /// columns; the base columns (owner, times, sync state) are set here.
-  /// A new id is made unless [id] is given.
+  /// A new id is made unless [id] is given. [clientUpdated] is for records
+  /// made by rule (see [generatedRecordTime]); otherwise it is now.
   Future<String> insert<T extends Table, D>(
     TableInfo<T, D> table,
     Insertable<D> values, {
     String? id,
+    DateTime? clientUpdated,
   }) async {
     final recordId = id ?? newLocalId(_random);
     if (!isValidId(recordId)) {
@@ -58,15 +101,15 @@ class LocalWriter {
       'id': Variable<String>(recordId),
       'owner': Variable<String>(owner),
       'deleted': const Variable<bool>(false),
-      'client_updated': Variable<DateTime>(_now()),
+      'client_updated': Variable<DateTime>(clientUpdated?.toUtc() ?? _now()),
       'server_updated': const Variable<DateTime>(null),
       'sync_state': Variable<String>(_stateFor(tracks)),
     };
-    await _db.transaction(() async {
+    await transaction(() async {
       await _db.into(table).insert(RawValuesInsertable(columns));
       if (tracks) await enqueue(_db, table.actualTableName, recordId);
     });
-    _context.localChanged();
+    _changed();
     return recordId;
   }
 
@@ -83,7 +126,7 @@ class LocalWriter {
       'client_updated': Variable<DateTime>(_now()),
       'sync_state': Variable<String>(_stateFor(tracks)),
     }..removeWhere((key, _) => const {'id', 'owner', 'deleted'}.contains(key));
-    await _db.transaction(() async {
+    await transaction(() async {
       final changed = await (_db.update(table)
             ..where((_) => RecordCodec.idColumn(table).equals(id) &
                 RecordCodec.deletedColumn(table).equals(false)))
@@ -91,7 +134,7 @@ class LocalWriter {
       if (changed == 0) throw StateError('No ${table.actualTableName} record $id.');
       if (tracks) await enqueue(_db, table.actualTableName, id);
     });
-    _context.localChanged();
+    _changed();
   }
 
   /// Deletes a record. With a server it is marked deleted until the
@@ -100,7 +143,7 @@ class LocalWriter {
   Future<void> delete<T extends Table, D>(TableInfo<T, D> table, String id) async {
     final tracks = _context.tracksChanges;
     final name = table.actualTableName;
-    await _db.transaction(() async {
+    await transaction(() async {
       if (tracks) {
         final changed = await _codec.update(table, id, {
           'deleted': true,
@@ -115,7 +158,7 @@ class LocalWriter {
             ..where((f) => f.collection.equals(name) & f.recordId.equals(id)))
           .go();
     });
-    _context.localChanged();
+    _changed();
   }
 
   /// Attaches a file to a record's file [field]. The bytes wait in the
@@ -129,7 +172,7 @@ class LocalWriter {
     required Uint8List bytes,
   }) async {
     final name = table.actualTableName;
-    await _db.transaction(() async {
+    await transaction(() async {
       final changed = await _codec.update(table, id, {
         field: fileName,
         'client_updated': _now(),
@@ -156,7 +199,7 @@ class LocalWriter {
           );
       if (_context.tracksChanges) await enqueue(_db, name, id);
     });
-    _context.localChanged();
+    _changed();
   }
 
   /// Now, in UTC, to the millisecond (the server keeps milliseconds, so
@@ -186,3 +229,8 @@ Future<void> enqueue(AppDatabase db, String collection, String recordId) => db
         target: [db.outbox.collection, db.outbox.recordId],
       ),
     );
+
+/// Changes made inside one writer transaction.
+class _Batch {
+  bool changed = false;
+}

@@ -92,6 +92,11 @@ class SettingsPage extends StatelessWidget {
                       icon: const Icon(Icons.sync_alt),
                       label: const Text('Sync probe (debug)'),
                     ),
+                    OutlinedButton.icon(
+                      onPressed: () => context.push(taskDebugPath),
+                      icon: const Icon(Icons.checklist),
+                      label: const Text('Tasks (debug)'),
+                    ),
                   ],
                 ),
               ],

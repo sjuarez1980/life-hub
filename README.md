@@ -40,7 +40,8 @@ Without `SERVER_URL`, the sign-in screen asks for the address. Either way,
 ## Tests
 
 - `flutter analyze` and `flutter test`: the app's unit and widget tests.
-- `cd backend\tests; dart test`: server access rules and the sync conflict
+- `cd backend\tests; dart test`: server access rules (every collection,
+  including categories, tags and tasks), field checks and the sync conflict
   rule (needs the local server).
 - `flutter test --dart-define=SERVER_TESTS=true test/server`: sync between
   pretend devices against the real local server, including connecting a
