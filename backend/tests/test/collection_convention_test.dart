@@ -1,0 +1,106 @@
+@Tags(['server'])
+library;
+
+import 'package:test/test.dart';
+
+import 'support/pb.dart';
+
+/// Guards the base convention: every user-data collection on the server must
+/// have been built with createOwnedCollection() (pb_hooks/lib/owned_collection.js).
+/// A collection added any other way fails here.
+void main() {
+  const ownerRule = 'owner = @request.auth.id';
+  const createRule =
+      '@request.auth.id != "" && @request.body.owner = @request.auth.id';
+  const updateRule =
+      'owner = @request.auth.id && '
+      '(@request.body.owner:isset = false || '
+      '@request.body.owner = @request.auth.id)';
+
+  late List<Map<String, Object?>> collections;
+
+  setUpAll(() async {
+    final superuser = await Pb.superuser(PbConfig.load());
+    final res = await superuser.get('/api/collections', {'perPage': '500'});
+    expect(res.status, 200, reason: '$res');
+    collections = res.items;
+  });
+
+  Map<String, Object?> byName(String name) =>
+      collections.firstWhere((c) => c['name'] == name);
+
+  Map<String, Object?>? field(Map<String, Object?> collection, String name) =>
+      (collection['fields']! as List<Object?>)
+          .cast<Map<String, Object?>>()
+          .where((f) => f['name'] == name)
+          .firstOrNull;
+
+  test('sync_probe exists with a title field', () {
+    final probe = byName('sync_probe');
+    expect(field(probe, 'title')?['type'], 'text');
+    expect(field(probe, 'title')?['required'], isTrue);
+  });
+
+  test('users: no public sign-up, each user sees only themselves', () {
+    final users = byName('users');
+    expect(users['createRule'], isNull, reason: 'null = superusers only');
+    expect(users['deleteRule'], isNull);
+    expect(users['listRule'], 'id = @request.auth.id');
+    expect(users['viewRule'], 'id = @request.auth.id');
+    expect(users['updateRule'], 'id = @request.auth.id');
+    expect(field(users, 'name')?['type'], 'text');
+    expect(field(users, 'avatar')?['type'], 'file');
+  });
+
+  test('every user-data collection follows the owned convention', () {
+    final usersId = byName('users')['id'];
+    final owned = collections
+        .where((c) => c['type'] == 'base' && c['system'] != true)
+        .toList();
+    expect(owned, isNotEmpty);
+
+    for (final c in owned) {
+      final name = c['name'];
+      final reason = 'collection "$name"';
+
+      final owner = field(c, 'owner');
+      expect(owner?['type'], 'relation', reason: reason);
+      expect(owner?['collectionId'], usersId, reason: reason);
+      expect(owner?['required'], isTrue, reason: reason);
+      expect(owner?['maxSelect'], 1, reason: reason);
+
+      expect(field(c, 'deleted')?['type'], 'bool', reason: reason);
+      expect(field(c, 'client_updated')?['type'], 'date', reason: reason);
+      final created = field(c, 'created');
+      final updated = field(c, 'updated');
+      expect(created?['type'], 'autodate', reason: reason);
+      expect(created?['onCreate'], isTrue, reason: reason);
+      expect(updated?['type'], 'autodate', reason: reason);
+      expect(updated?['onUpdate'], isTrue, reason: reason);
+
+      expect(c['listRule'], ownerRule, reason: reason);
+      expect(c['viewRule'], ownerRule, reason: reason);
+      expect(c['deleteRule'], ownerRule, reason: reason);
+      expect(c['createRule'], createRule, reason: reason);
+      expect(c['updateRule'], updateRule, reason: reason);
+    }
+  });
+
+  test('no view collections or extra auth collections slip past the rules',
+      () {
+    final unexpected = collections
+        .where(
+          (c) =>
+              c['system'] != true &&
+              c['type'] != 'base' &&
+              c['name'] != 'users',
+        )
+        .map((c) => c['name'])
+        .toList();
+    expect(
+      unexpected,
+      isEmpty,
+      reason: 'view or auth collections need their own privacy review',
+    );
+  });
+}

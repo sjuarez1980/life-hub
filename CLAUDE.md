@@ -21,6 +21,10 @@ Progress is tracked in `docs/PROGRESS.md`.
    has an `owner` field, and every PocketBase collection rule requires
    `owner = @request.auth.id`. One account's data must never be visible to
    another. There is no sharing between accounts in this version.
+   Every user-data collection is created in a migration with
+   `createOwnedCollection()` from `backend/pb_hooks/lib/owned_collection.js`,
+   never with `new Collection(...)`; the schema changes only through
+   migrations in `backend/pb_migrations` (see `backend/README.md`).
 2. **One source of truth.** A task, event, recipe or grocery item is stored
    once. Other places link to it by id; never copy it.
 3. **No fake data.** Screens with nothing saved show a friendly empty state.

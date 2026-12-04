@@ -30,7 +30,17 @@
 - [x] Expanded: decorative side menu (W badge, cowhide, tagline, desert art), collapses to a rail; choice saved per device
 - [x] Page header with script title, Dashboard greeting + date, global Add button (stub)
 - [x] Web shortcuts: Ctrl/Cmd+K search (stub), N new item (stub, ignored while typing)
-- [ ] Deployment note: the web host must serve index.html for unknown paths (SPA fallback) so typed URLs work in production
+- [x] Deployment note: the web host must serve index.html for unknown paths (SPA fallback) so typed URLs work in production — handled by PocketBase's `--indexFallback` (Step 0.4 Docker setup)
+
+### Step 0.4 — PocketBase backend (local)
+
+- [x] PocketBase 0.40.6 pinned; `get-pocketbase.ps1` (checksum-verified download) and `run-local.ps1`
+- [x] Schema as JS migrations in backend/pb_migrations (auto-migrate off)
+- [x] Users: public sign-up off, view/update only themselves, name + avatar
+- [x] Owned-collection convention via `createOwnedCollection()` (owner, deleted, client_updated, autodates, owner-only rules, owner can't be reassigned)
+- [x] sync_probe collection for Step 0.6
+- [x] Dart backend tests (two users, anonymous, convention check, version pin check)
+- [x] Dockerfile + compose.yaml (same version, serves build/web as pb_public) — not deployed
 
 ## Phase 1 — Core planner
 

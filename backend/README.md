@@ -1,0 +1,102 @@
+# The Life Hub — backend
+
+Self-hosted [PocketBase](https://pocketbase.io) **0.40.6**. The schema lives in
+git as JS migrations; the server applies them on start.
+
+| Folder | What it holds |
+| --- | --- |
+| `pb_migrations/` | Schema migrations (applied in filename order) |
+| `pb_hooks/` | Server hooks (`*.pb.js`) and shared JS in `lib/` |
+| `scripts/` | Download and run PocketBase on Windows |
+| `tests/` | Dart access-rule tests against the running local server |
+| `docker/` | Dockerfile and compose file for deployment (later) |
+| `bin/`, `pb_data/` | The PocketBase binary and local database — gitignored |
+
+## Local development
+
+Run these from the repository root.
+
+1. **Download PocketBase** (once, or after the version changes). This fetches
+   the pinned release from GitHub, checks its checksum and puts
+   `pocketbase.exe` in `backend/bin/`:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File backend\scripts\get-pocketbase.ps1
+   ```
+
+2. **Start the server.** It stays running in that window; stop it with Ctrl+C.
+   Data goes to `backend/pb_data/`. Delete that folder to start from scratch.
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File backend\scripts\run-local.ps1
+   ```
+
+   Dashboard: <http://127.0.0.1:8090/_/> · API: <http://127.0.0.1:8090/api/>
+
+3. **Create your superuser** (first time only, while the server is running).
+   Either open the one-time setup link the server prints on start
+   (`.../_/#/pbinstall/...`) and fill in the form, or run this, which creates
+   or updates a superuser directly in the local database:
+
+   ```powershell
+   backend\bin\pocketbase.exe superuser upsert you@example.com "a-long-password" --dir backend\pb_data
+   ```
+
+   This account is local only; it never leaves your machine.
+
+4. **Create your app account.** Public sign-up is off, so in the Dashboard open
+   *Collections → users → New record* and add yourself (email, password, name).
+
+## Schema rules
+
+Every user-data collection is created with `createOwnedCollection()` from
+`pb_hooks/lib/owned_collection.js`, never with `new Collection(...)`:
+
+```js
+migrate((app) => {
+  const { createOwnedCollection } = require(`${__hooks}/lib/owned_collection.js`);
+  createOwnedCollection(app, {
+    name: "tasks",
+    fields: [new TextField({ name: "title", required: true })],
+  });
+}, (app) => {
+  const { dropCollection } = require(`${__hooks}/lib/owned_collection.js`);
+  dropCollection(app, "tasks");
+});
+```
+
+That adds `owner` (required relation to users), `deleted`, `client_updated`,
+`created`/`updated`, an `(owner, updated)` index, and these API rules:
+
+| Rule | Value |
+| --- | --- |
+| list / view / delete | `owner = @request.auth.id` |
+| create | `@request.auth.id != "" && @request.body.owner = @request.auth.id` |
+| update | `owner = @request.auth.id && (@request.body.owner:isset = false \|\| @request.body.owner = @request.auth.id)` |
+
+The update rule also stops an owner handing a record to another account.
+`tests/test/collection_convention_test.dart` fails if any collection on the
+server breaks this convention.
+
+Auto-migrations are off, so don't change collections in the Dashboard: write
+a migration instead. Name it `<unix-seconds>_<what>.js` so it sorts last.
+
+## Backend tests
+
+They need the local server running and a superuser to create and remove
+throwaway test users. Copy `backend/.env.example` to `backend/.env.local`
+(gitignored) and fill in a local superuser, or set the same names as
+environment variables. Then:
+
+```powershell
+cd backend\tests
+dart pub get
+dart test
+```
+
+## Deployment (later)
+
+`docker/compose.yaml` builds an image with the same PocketBase version, our
+migrations and hooks. It serves the Flutter web build (`build/web`) as
+`pb_public`, with `index.html` fallback so typed URLs like `/weekly` work.
+See the comments at the top of `docker/compose.yaml`.

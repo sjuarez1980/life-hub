@@ -1,0 +1,10 @@
+name: life_hub_backend_tests
+description: Access-rule tests for The Life Hub's PocketBase backend.
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+dev_dependencies:
+  http: ^1.6.0
+  test: ^1.33.0

@@ -1,0 +1,8 @@
+# Tests tagged `server` need the local PocketBase running
+# (backend\scripts\run-local.ps1). They share one server, so run files
+# one at a time.
+concurrency: 1
+
+tags:
+  server:
+    timeout: 60s

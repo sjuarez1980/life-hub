@@ -4,8 +4,8 @@
     {
       "name": "web-build",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8090", "--directory", "build/web"],
-      "port": 8090
+      "runtimeArgs": ["-m", "http.server", "8092", "--directory", "build/web"],
+      "port": 8092
     }
   ]
 }

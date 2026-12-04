@@ -1,0 +1,32 @@
+# The Life Hub backend for deployment (not used for local development;
+# use backend/scripts/run-local.ps1 for that).
+#
+#   cd backend/docker
+#   copy .env.example .env      # then fill in PB_ENCRYPTION_KEY
+#   flutter build web           # from the repo root, fills build/web
+#   docker compose up -d --build
+#
+# Put a reverse proxy with HTTPS (Caddy, Traefik, nginx...) in front of it.
+
+name: life-hub
+
+services:
+  pocketbase:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: life-hub-pocketbase:0.40.6
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: true
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      # Database and uploaded files. Back this volume up.
+      - pb_data:/pb/pb_data
+      # The Flutter web app, served at / (read-only).
+      - ../../build/web:/pb/pb_public:ro
+
+volumes:
+  pb_data:
