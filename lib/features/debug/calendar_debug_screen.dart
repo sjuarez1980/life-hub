@@ -11,6 +11,8 @@ import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/features/calendar/calendar_providers.dart';
 import 'package:life_hub/features/calendar/data/event_repository.dart';
 import 'package:life_hub/features/calendar/domain/occurrence_service.dart';
+import 'package:life_hub/features/capture/event_editor.dart';
+import 'package:life_hub/features/capture/widgets/edit_scope_dialog.dart';
 import 'package:life_hub/features/settings/data/user_settings_repository.dart';
 import 'package:life_hub/features/tasks/task_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,25 +29,6 @@ enum DebugEventRepeat {
   final String label;
   final String? rule;
 }
-
-/// Asks which occurrences of a repeating event a change applies to.
-Future<EditScope?> askEditScope(BuildContext context, {required String action}) =>
-    showDialog<EditScope>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text('$action a repeating event'),
-        children: [
-          for (final scope in EditScope.values)
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(context).pop(scope),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                child: Text(scope.label),
-              ),
-            ),
-        ],
-      ),
-    );
 
 /// Debug only: the calendar data layer through its providers. A week of
 /// occurrences (events, dated tasks, holidays), conflicts, and adding,
@@ -313,6 +296,15 @@ class _OccurrenceTile extends ConsumerWidget {
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                IconButton(
+                  tooltip: 'Edit ${occurrence.title} on $day',
+                  onPressed: () => showEventEditor(
+                    context,
+                    event: event,
+                    occurrenceDate: occurrence.occurrenceDate,
+                  ),
+                  icon: const Icon(Icons.edit_note),
+                ),
                 IconButton(
                   tooltip: 'Rename ${occurrence.title} on $day',
                   onPressed: () => _rename(context, ref, event),

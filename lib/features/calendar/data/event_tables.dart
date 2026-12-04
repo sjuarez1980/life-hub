@@ -23,25 +23,6 @@ String _linkedWire(LinkedType t) => t.wire;
 
 const linkedTypeConverter = WireEnumConverter<LinkedType>(LinkedType.values, _linkedWire);
 
-/// A list of whole numbers stored as a JSON array.
-class IntListConverter extends TypeConverter<List<int>, String> {
-  const IntListConverter();
-
-  @override
-  List<int> fromSql(String fromDb) {
-    final decoded = jsonDecode(fromDb.isEmpty ? '[]' : fromDb);
-    return decoded is List
-        ? [
-            for (final n in decoded)
-              if (n is num) n.toInt(),
-          ]
-        : const [];
-  }
-
-  @override
-  String toSql(List<int> value) => jsonEncode(value);
-}
-
 /// A list of plain dates stored as a JSON array of "YYYY-MM-DD".
 class DateListConverter extends TypeConverter<List<LocalDate>, String> {
   const DateListConverter();

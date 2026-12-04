@@ -3,10 +3,14 @@ import 'package:life_hub/core/database/local_data.dart';
 import 'package:life_hub/core/database/tables.dart';
 import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/features/calendar/data/event_tables.dart';
+import 'package:life_hub/features/lists/data/list_tables.dart';
+import 'package:life_hub/features/notes/data/note_tables.dart';
 import 'package:life_hub/features/tasks/data/task_tables.dart';
 
 export 'package:life_hub/core/database/tables.dart';
 export 'package:life_hub/features/calendar/data/event_tables.dart';
+export 'package:life_hub/features/lists/data/list_tables.dart';
+export 'package:life_hub/features/notes/data/note_tables.dart';
 export 'package:life_hub/features/tasks/data/task_tables.dart';
 
 part 'app_database.g.dart';
@@ -22,6 +26,9 @@ part 'app_database.g.dart';
     Tasks,
     CalendarEvents,
     UserSettings,
+    Notes,
+    PlannerLists,
+    ListItems,
     Outbox,
     SyncCursors,
     PendingFiles,
@@ -32,13 +39,16 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   /// Version 2 (Step 1.1): categories, tags and tasks.
   static const _tasksVersion = 2;
 
   /// Version 3 (Step 1.2): events and user settings.
   static const _eventsVersion = 3;
+
+  /// Version 4 (Step 1.3): notes, lists, list items, task reminders.
+  static const _notesVersion = 4;
 
   /// Every table that syncs with the server. Each table's name is its
   /// server collection's name. Add new synced tables here.
@@ -50,6 +60,9 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     tasks,
     calendarEvents,
     userSettings,
+    notes,
+    plannerLists,
+    listItems,
   ];
 
   /// File fields per collection. They hold the server's file name and
@@ -62,8 +75,9 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   /// JSON fields per collection: stored locally as JSON text, sent to the
   /// server as JSON.
   static const jsonFields = {
-    'tasks': {'tags'},
+    'tasks': {'tags', 'reminder_minutes'},
     'events': {'reminder_minutes', 'exception_dates'},
+    'notes': {'tags'},
   };
 
   /// The synced table for a collection name, or null.
@@ -85,6 +99,14 @@ class AppDatabase extends _$AppDatabase implements LocalData {
       if (from < _eventsVersion) {
         await m.createTable(calendarEvents);
         await m.createTable(userSettings);
+      }
+      if (from < _notesVersion) {
+        // Tasks made at version 2 or later lack the new column; tasks
+        // created just above already have it.
+        if (from >= _tasksVersion) await m.addColumn(tasks, tasks.reminderMinutes);
+        await m.createTable(notes);
+        await m.createTable(plannerLists);
+        await m.createTable(listItems);
       }
     },
     beforeOpen: (details) async {

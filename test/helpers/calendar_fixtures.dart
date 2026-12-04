@@ -56,4 +56,5 @@ TaskRecord testTask({
   tags: const [],
   estimatedMinutes: 0,
   sortOrder: 0,
+  reminderMinutes: const [],
 );

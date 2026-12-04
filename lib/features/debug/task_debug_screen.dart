@@ -10,6 +10,7 @@ import 'package:life_hub/app/widgets/category_dot.dart';
 import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/core/domain/planner_category.dart';
+import 'package:life_hub/features/capture/task_editor.dart';
 import 'package:life_hub/features/tasks/domain/recurrence.dart';
 import 'package:life_hub/features/tasks/task_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -251,6 +252,7 @@ class _TaskTile extends ConsumerWidget {
         semanticLabel: done ? 'Reopen ${task.title}' : 'Complete ${task.title}',
         onChanged: (_) => done ? repo.reopen(task.id) : repo.complete(task.id),
       ),
+      onTap: () => showTaskEditor(context, task: task),
       title: Text(
         task.title,
         style: done ? const TextStyle(decoration: TextDecoration.lineThrough) : null,

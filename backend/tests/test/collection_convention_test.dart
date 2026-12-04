@@ -109,6 +109,29 @@ void main() {
     expect(type('user_settings', 'show_us_holidays'), 'bool');
   });
 
+  test('notes, lists, list_items and the task reminder have their fields', () {
+    String? type(String collection, String name) =>
+        field(byName(collection), name)?['type'] as String?;
+    expect({
+      for (final f in ['title', 'content', 'category', 'tags', 'pinned', 'archived'])
+        f: type('notes', f),
+    }, {
+      'title': 'text', 'content': 'text', 'category': 'text', 'tags': 'json',
+      'pinned': 'bool', 'archived': 'bool',
+    });
+    expect({
+      for (final f in ['name', 'list_type', 'archived', 'sort_order']) f: type('lists', f),
+    }, {'name': 'text', 'list_type': 'select', 'archived': 'bool', 'sort_order': 'number'});
+    expect({
+      for (final f in ['list_id', 'name', 'quantity', 'checked', 'notes', 'sort_order'])
+        f: type('list_items', f),
+    }, {
+      'list_id': 'text', 'name': 'text', 'quantity': 'text', 'checked': 'bool',
+      'notes': 'text', 'sort_order': 'number',
+    });
+    expect(type('tasks', 'reminder_minutes'), 'json');
+  });
+
   test('users: no public sign-up, each user sees only themselves', () {
     final users = byName('users');
     expect(users['createRule'], isNull, reason: 'null = superusers only');

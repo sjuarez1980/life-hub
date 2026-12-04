@@ -22,6 +22,8 @@ import 'package:life_hub/core/sync/sync_backend.dart';
 import 'package:life_hub/core/sync/sync_service.dart';
 import 'package:life_hub/features/calendar/data/event_repository.dart';
 import 'package:life_hub/features/calendar/domain/occurrence_service.dart';
+import 'package:life_hub/features/lists/data/list_repository.dart';
+import 'package:life_hub/features/notes/data/note_repository.dart';
 import 'package:life_hub/features/settings/data/user_settings_repository.dart';
 import 'package:life_hub/features/tasks/data/default_categories.dart';
 import 'package:life_hub/features/tasks/data/task_repository.dart';
@@ -514,6 +516,57 @@ void _serverTests() {
       final tablet = await device();
       await tablet.sync();
       expect(await calendar(tablet), await calendar(phone));
+    });
+  });
+
+  group('notes, lists and reminders (Step 1.3)', () {
+    test('a note, a quick-add list item and a reminder match on the other device', () async {
+      final phone = await device();
+      final tablet = await device();
+      final notes = NoteRepository(phone.db, phone.writer);
+      final noteId = await notes.add(
+        const NotesCompanion(
+          title: Value('Gate code'),
+          content: Value('4321'),
+          tags: Value(['tagaaaaaaaaaaa1']),
+          pinned: Value(true),
+        ),
+      );
+      final lists = ListRepository(phone.db, phone.writer);
+      await lists.addItem('Milk', quantity: '2');
+      final tabletLists = ListRepository(tablet.db, tablet.writer);
+      await tabletLists.addItem('Eggs');
+      final reminderId = await TaskRepository(phone.db, phone.writer).add(
+        TasksCompanion(
+          title: const Value('Take out the bins'),
+          dueDate: Value(LocalDate(2026, 12, 4)),
+          reminderMinutes: const Value([0]),
+        ),
+      );
+      await phone.sync();
+      await tablet.sync();
+      await phone.sync();
+      expect(await phone.outboxSize(), 0, reason: 'the server accepted everything');
+      expect(await tablet.outboxSize(), 0);
+
+      final onTablet = (await NoteRepository(tablet.db, tablet.writer).find(noteId))!;
+      expect(onTablet.toString(), (await notes.find(noteId))!.toString());
+      expect(onTablet.tags, ['tagaaaaaaaaaaa1']);
+
+      final quickId = ListRepository.quickListId(user.id);
+      for (final d in [phone, tablet]) {
+        expect((await d.db.select(d.db.plannerLists).get()).map((l) => l.id), [quickId]);
+        final items = await ListRepository(d.db, d.writer).watchItems(quickId).first;
+        expect(items.map((i) => (i.name, i.quantity)).toSet(), {('Milk', '2'), ('Eggs', null)});
+      }
+      final reminder = (await TaskRepository(tablet.db, tablet.writer).find(reminderId))!;
+      expect(reminder.reminderMinutes, [0]);
+      final stored = await admin.collection('tasks').getOne(reminderId);
+      expect(stored.data['reminder_minutes'], [0]);
+      final storedLists = await admin
+          .collection('lists')
+          .getFullList(filter: admin.filter('owner = {:o}', {'o': user.id}));
+      expect(storedLists.map((l) => l.data['list_type']), ['todo']);
     });
   });
 }

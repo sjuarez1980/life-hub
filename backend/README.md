@@ -109,9 +109,12 @@ a migration instead. Name it `<unix-seconds>_<what>.js` so it sorts last.
 | `sync_probe` | `1796342401`, `1796342403` | title, attachment (debug only) |
 | `categories` | `1796342404_tasks.js` | name, color, icon, section, sort |
 | `tags` | `1796342404_tasks.js` | name, color |
-| `tasks` | `1796342404_tasks.js` | title, notes, due_date, due_time, priority, status, category, tags, recurrence, focus_date, section, project_id, person_id, estimated_minutes, completed_at, sort_order, rolled_from_date |
+| `tasks` | `1796342404_tasks.js`, `1796342406_notes_lists.js` | title, notes, due_date, due_time, priority, status, category, tags, recurrence, focus_date, section, project_id, person_id, estimated_minutes, completed_at, sort_order, rolled_from_date, reminder_minutes |
 | `events` | `1796342405_events.js` | title, start_date, end_date, start_time, end_time, all_day, category, person_id, location, notes, reminder_minutes, recurrence, exception_dates, linked_type, linked_id, time_zone, series_id, original_date |
 | `user_settings` | `1796342405_events.js` | time_zone, show_us_holidays (one record per account) |
+| `notes` | `1796342406_notes_lists.js` | title, content, category, tags, pinned, archived |
+| `lists` | `1796342406_notes_lists.js` | name, list_type, archived, sort_order |
+| `list_items` | `1796342406_notes_lists.js` | list_id, name, quantity, checked, notes, sort_order |
 
 Conventions in these collections:
 
@@ -134,8 +137,14 @@ Conventions in these collections:
   (the repeating event) and `original_date` (the date it replaces).
   `linked_type` is task/appointment/bill/meal/workout/memory, with the
   record's id in `linked_id`.
-- **Records the app makes by rule** (default categories, the next repeat of
-  a task) have ids worked out from the owner or the task they follow, and
+- **Reminders** (`reminder_minutes` on tasks and events) are a JSON list of
+  minutes before the due or start time; `[0]` means at the time.
+- **Lists**: `list_type` is grocery/todo/packing/shopping/gift_ideas/
+  school_supplies/home_projects/travel/errands/custom; an item's list is
+  the plain id in `list_id`.
+- **Records the app makes by rule** (default categories, the quick-add
+  To-do list, the next repeat of a task) have ids worked out from the owner
+  or the task they follow, and
   `client_updated` = 2000-01-01. Two devices making the same one make the
   same record, and any edit a person made wins.
 

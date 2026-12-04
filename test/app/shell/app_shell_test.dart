@@ -5,6 +5,7 @@ import 'package:life_hub/app/shell/quick_actions.dart';
 import 'package:life_hub/app/shell/section_rail.dart';
 import 'package:life_hub/app/shell/side_menu.dart';
 import 'package:life_hub/app/shell/side_menu_controller.dart';
+import 'package:life_hub/features/capture/quick_add.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/pump_app.dart';
@@ -76,11 +77,11 @@ void main() {
       expect(bar.selectedIndex, 4);
     });
 
-    testWidgets('FAB triggers the add stub', (tester) async {
+    testWidgets('FAB opens Quick Add', (tester) async {
       await pumpApp(tester, width: TestWidths.compact);
       await tester.tap(find.byType(FloatingActionButton));
-      await tester.pump();
-      expect(find.text(QuickActions.addComingSoon), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.byType(QuickAdd), findsOneWidget);
     });
   });
 
@@ -197,8 +198,8 @@ void main() {
       expect(find.text(QuickActions.searchComingSoon), findsOneWidget);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
-      await tester.pump();
-      expect(find.text(QuickActions.addComingSoon), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.byType(QuickAdd), findsOneWidget);
     });
 
     // In a real browser, focus often sits at the root, above the shell.
@@ -210,15 +211,15 @@ void main() {
       await tester.pump();
 
       await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
-      await tester.pump();
-      expect(find.text(QuickActions.addComingSoon), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.byType(QuickAdd), findsOneWidget);
     });
 
     testWidgets('shortcuts are off when disabled', (tester) async {
       await pumpApp(tester);
       await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
-      await tester.pump();
-      expect(find.text(QuickActions.addComingSoon), findsNothing);
+      await tester.pumpAndSettle();
+      expect(find.byType(QuickAdd), findsNothing);
     });
   });
 }

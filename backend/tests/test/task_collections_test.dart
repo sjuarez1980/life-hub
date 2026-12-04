@@ -5,8 +5,8 @@ import 'package:test/test.dart';
 
 import 'support/pb.dart';
 
-/// Step 1.1 and 1.2 collections: categories, tags, tasks, events and
-/// user_settings. Each one is private to its owner, and the server checks
+/// Step 1.1–1.3 collections: categories, tags, tasks, events,
+/// user_settings, notes, lists and list_items. Each one is private to its owner, and the server checks
 /// the shape of what it stores.
 void main() {
   late Pb superuser;
@@ -35,12 +35,15 @@ void main() {
       'tags' => {'name': 'Urgent', 'color': 'holidays'},
       'events' => {'title': 'Soccer practice', 'start_date': '2026-12-05'},
       'user_settings' => {'time_zone': 'America/Denver', 'show_us_holidays': true},
+      'notes' => {'title': 'Gate code', 'content': '4321'},
+      'lists' => {'name': 'Groceries', 'list_type': 'grocery'},
+      'list_items' => {'list_id': 'listaaaaaaaaaa1', 'name': 'Milk'},
       _ => {'title': 'Call the dentist', 'priority': 'none', 'status': 'not_started'},
     },
   };
 
   String nameField(String collection) => switch (collection) {
-    'tasks' || 'events' => 'title',
+    'tasks' || 'events' || 'notes' => 'title',
     'user_settings' => 'time_zone',
     _ => 'name',
   };
@@ -49,7 +52,16 @@ void main() {
   String renamed(String collection) =>
       collection == 'user_settings' ? 'Europe/London' : 'Edited';
 
-  for (final collection in ['categories', 'tags', 'tasks', 'events', 'user_settings']) {
+  for (final collection in [
+    'categories',
+    'tags',
+    'tasks',
+    'events',
+    'user_settings',
+    'notes',
+    'lists',
+    'list_items',
+  ]) {
     group(collection, () {
       final records = '/api/collections/$collection/records';
       late String aId;
@@ -270,5 +282,73 @@ void main() {
       sample('user_settings', a.id),
     );
     expect(again.ok, isFalse, reason: '$again');
+  });
+
+  group('notes, lists and reminders: what the server accepts', () {
+    test('a note with every field, and pinned/archived flags', () async {
+      final res = await a.client.post('/api/collections/notes/records', {
+        ...sample('notes', a.id),
+        'category': 'categoryaaaaaa1',
+        'tags': ['tagaaaaaaaaaaa1'],
+        'pinned': true,
+        'archived': false,
+      });
+      expect(res.status, 200, reason: '$res');
+      expect(res.json['tags'], ['tagaaaaaaaaaaa1']);
+    });
+
+    test('a note needs a title; a list needs a known type', () async {
+      final noTitle = await a.client.post('/api/collections/notes/records', {
+        ...sample('notes', a.id),
+        'title': '',
+      });
+      expect(noTitle.status, 400, reason: '$noTitle');
+      final badType = await a.client.post('/api/collections/lists/records', {
+        ...sample('lists', a.id),
+        'list_type': 'wishlist',
+      });
+      expect(badType.status, 400, reason: '$badType');
+      for (final type in [
+        'grocery', 'todo', 'packing', 'shopping', 'gift_ideas',
+        'school_supplies', 'home_projects', 'travel', 'errands', 'custom',
+      ]) {
+        final ok = await a.client.post('/api/collections/lists/records', {
+          ...sample('lists', a.id),
+          'list_type': type,
+        });
+        expect(ok.status, 200, reason: '$type: $ok');
+      }
+    });
+
+    test('a list item needs a valid list id and a name', () async {
+      for (final fields in [
+        {'list_id': ''},
+        {'list_id': 'NOT-AN-ID'},
+        {'name': ''},
+      ]) {
+        final res = await a.client.post('/api/collections/list_items/records', {
+          ...sample('list_items', a.id),
+          ...fields,
+        });
+        expect(res.status, 400, reason: '$fields: $res');
+      }
+      final full = await a.client.post('/api/collections/list_items/records', {
+        ...sample('list_items', a.id),
+        'quantity': '2 gallons',
+        'checked': true,
+        'notes': 'Whole',
+        'sort_order': 1.5,
+      });
+      expect(full.status, 200, reason: '$full');
+    });
+
+    test('a task can carry reminder minutes', () async {
+      final res = await a.client.post('/api/collections/tasks/records', {
+        ...sample('tasks', a.id),
+        'reminder_minutes': [0, 15],
+      });
+      expect(res.status, 200, reason: '$res');
+      expect(res.json['reminder_minutes'], [0, 15]);
+    });
   });
 }

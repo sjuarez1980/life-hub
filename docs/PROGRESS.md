@@ -97,6 +97,18 @@
 - [x] Debug Calendar screen (Settings › Calendar (debug)): week view, conflicts, add, rename and delete with the scope question
 - [x] Unit (month boundaries, DST in March and November, exceptions, splits, all-day, conflicts, holidays 2026 and 2027), widget, provider, backend access and real-server tests
 
+### Step 1.3 — Quick capture and the task and event editors
+
+- [x] Quick Add from the global + (FAB on compact, header Add button otherwise, N shortcut): Task, Event, Note, List item, Reminder; only the title is required, one tap or Enter saves; dates start as today with no time; "More details" opens the full editor with what was typed
+- [x] Minimal storage for the new types (backend migration `1796342406_notes_lists.js`, Drift schema version 4, upgrade from 3): notes, lists and list_items via `createOwnedCollection()`; tasks gain `reminder_minutes`. A Reminder is a task due today that reminds at its time; list items with no list go to a "To-do" list made on first use (id derived from the owner, so two devices make one list)
+- [x] Task editor: every Step 1.1 field (projects and people get pickers once those sections exist) plus the reminder
+- [x] Event editor: every Step 1.2 field (linked items limited to tasks for now); moving the start keeps the length; changing a repeating event asks this event / this and following / all and sends only the fields that changed
+- [x] Repeat picker: Never, Daily, Weekdays, Weekly on chosen days, Monthly (on the date or the weekday), Yearly, Custom (every N days/weeks/months/years, ending never, on a date or after N times); writes RRULE text and reads existing rules back
+- [x] Compact screens: full-height bottom sheet; medium/expanded: centered dialog; unsaved-changes warning on Close and Back
+- [x] Category picker with theme colors; tag picker creates tags inline (reuses a tag with the same name)
+- [x] Debug screens open the editors (tap a task; "Edit … on day" for events)
+- [x] Unit, widget (minimal save, full save, validation, repeat picker output, compact/medium/expanded/1920), backend access and real-server tests
+
 ## Phase 2 — Family and household
 
 ## Phase 3 — Personal management

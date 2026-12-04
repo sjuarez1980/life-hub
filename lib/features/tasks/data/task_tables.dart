@@ -87,6 +87,25 @@ class IdListConverter extends TypeConverter<List<String>, String> {
   String toSql(List<String> value) => jsonEncode(value);
 }
 
+/// A list of whole numbers stored as a JSON array.
+class IntListConverter extends TypeConverter<List<int>, String> {
+  const IntListConverter();
+
+  @override
+  List<int> fromSql(String fromDb) {
+    final decoded = jsonDecode(fromDb.isEmpty ? '[]' : fromDb);
+    return decoded is List
+        ? [
+            for (final n in decoded)
+              if (n is num) n.toInt(),
+          ]
+        : const [];
+  }
+
+  @override
+  String toSql(List<int> value) => jsonEncode(value);
+}
+
 /// Task categories (Work, Family, ...). Default ones are added for a new
 /// planner; see DefaultCategories.
 @DataClassName('CategoryRecord')
@@ -170,4 +189,10 @@ class Tasks extends Table with OwnedRecord {
   /// The date it was carried forward from, when unfinished work rolled over.
   TextColumn get rolledFromDate =>
       text().map(const LocalDateConverter()).nullable()();
+
+  /// Reminders: minutes before the due time (0 = at the time), such as
+  /// [0, 15]. Empty for no reminder. A quick-add Reminder is a task with
+  /// [0].
+  TextColumn get reminderMinutes =>
+      text().map(const IntListConverter()).withDefault(const Constant('[]'))();
 }

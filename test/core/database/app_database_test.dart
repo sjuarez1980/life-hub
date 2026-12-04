@@ -26,7 +26,16 @@ void main() {
       'INSERT INTO sync_probe (id, owner, client_updated, title) VALUES '
       "('probeaaaaaaaaa1', 'user00000000001', '2026-12-01T09:00:00.000Z', 'Kept')",
     );
-    for (final table in ['tasks', 'tags', 'categories']) {
+    for (final table in [
+      'tasks',
+      'tags',
+      'categories',
+      'events',
+      'user_settings',
+      'notes',
+      'lists',
+      'list_items',
+    ]) {
       await db.customStatement('DROP TABLE $table');
     }
     await db.customStatement('PRAGMA user_version = 1');
@@ -72,9 +81,10 @@ void main() {
         title: 'Kept',
       ),
     );
-    for (final table in ['events', 'user_settings']) {
+    for (final table in ['events', 'user_settings', 'notes', 'lists', 'list_items']) {
       await db.customStatement('DROP TABLE $table');
     }
+    await db.customStatement('ALTER TABLE tasks DROP COLUMN reminder_minutes');
     await db.customStatement('PRAGMA user_version = 2');
     await db.close();
 
@@ -106,12 +116,72 @@ void main() {
     expect((await db.select(db.userSettings).getSingle()).showUsHolidays, isFalse);
   });
 
+  test('a version 3 database (before notes) gains notes, lists and task reminders',
+      () async {
+    final dir = await Directory.systemTemp.createTemp('life_hub_db');
+    addTearDown(() async {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // Left for the system to clean up.
+      }
+    });
+    final file = File('${dir.path}/app.sqlite');
+
+    var db = AppDatabase(NativeDatabase(file));
+    for (final table in ['notes', 'lists', 'list_items']) {
+      await db.customStatement('DROP TABLE $table');
+    }
+    await db.customStatement('ALTER TABLE tasks DROP COLUMN reminder_minutes');
+    await db.customStatement(
+      'INSERT INTO tasks (id, owner, client_updated, title) VALUES '
+      "('taskaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Kept')",
+    );
+    await db.customStatement('PRAGMA user_version = 3');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    final task = await db.select(db.tasks).getSingle();
+    expect(task.title, 'Kept');
+    expect(task.reminderMinutes, isEmpty);
+    await db.into(db.notes).insert(
+      NotesCompanion.insert(
+        id: 'noteaaaaaaaaaa1',
+        owner: 'user00000000001',
+        clientUpdated: DateTime.utc(2026, 12, 4),
+        title: 'Gate code',
+      ),
+    );
+    await db.into(db.listItems).insert(
+      ListItemsCompanion.insert(
+        id: 'itemaaaaaaaaaa1',
+        owner: 'user00000000001',
+        clientUpdated: DateTime.utc(2026, 12, 4),
+        listId: 'listaaaaaaaaaa1',
+        name: 'Milk',
+      ),
+    );
+    expect(await db.select(db.notes).get(), hasLength(1));
+    expect(await db.select(db.listItems).get(), hasLength(1));
+  });
+
   test('categories, tags and tasks sync, and are cleared on sign-out', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     expect(
       db.syncedTables.map((t) => t.actualTableName),
-      ['sync_probe', 'categories', 'tags', 'tasks', 'events', 'user_settings'],
+      [
+        'sync_probe',
+        'categories',
+        'tags',
+        'tasks',
+        'events',
+        'user_settings',
+        'notes',
+        'lists',
+        'list_items',
+      ],
     );
     await db.into(db.taskTags).insert(
       TaskTagsCompanion.insert(

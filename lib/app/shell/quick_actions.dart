@@ -1,15 +1,15 @@
+import 'package:life_hub/features/capture/quick_add.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Global actions reachable from anywhere: quick add and search.
-/// Both are stubs until those features are built.
+/// Global actions reachable from anywhere: quick add and search. Search is
+/// a stub until that feature is built.
 abstract final class QuickActions {
-  static const String addComingSoon = 'Quick add is coming soon.';
   static const String searchComingSoon = 'Search is coming soon.';
 
-  static void openAdd(BuildContext context) => _show(context, addComingSoon);
+  /// Opens Quick Add (task, event, note, list item or reminder).
+  static Future<void> openAdd(BuildContext context) => openQuickAdd(context);
 
-  static void openSearch(BuildContext context) =>
-      _show(context, searchComingSoon);
+  static void openSearch(BuildContext context) => _show(context, searchComingSoon);
 
   static void _show(BuildContext context, String message) {
     ScaffoldMessenger.of(context)
