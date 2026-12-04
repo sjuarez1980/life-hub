@@ -1,0 +1,58 @@
+# ---- OS / editors ----
+.DS_Store
+Thumbs.db
+*.swp
+*.log
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.history/
+
+# ---- Flutter / Dart ----
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+coverage/
+**/doc/api/
+*.g.dart.tmp
+migrate_working_dir/
+
+# ---- Android ----
+android/.gradle/
+android/.kotlin/
+android/captures/
+android/gradlew
+android/gradlew.bat
+android/gradle/wrapper/gradle-wrapper.jar
+android/local.properties
+android/key.properties
+android/app/debug/
+android/app/profile/
+android/app/release/
+android/**/GeneratedPluginRegistrant.java
+android/app/.cxx/
+**/*.jks
+**/*.keystore
+*.apk
+*.aab
+
+# ---- Web ----
+web/.dart_tool/
+
+# ---- Secrets / environment ----
+.env
+.env*
+!.env.example
+
+# ---- Backend (PocketBase) ----
+backend/pb_data/
+backend/bin/
+
+# ---- Claude Code local settings ----
+.claude/settings.local.json
