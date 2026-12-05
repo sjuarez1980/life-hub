@@ -6,6 +6,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/dates.dart';
 
+/// Takes away the list columns added at version 9 (Step 1.8).
+Future<void> dropListColumns(AppDatabase db) async {
+  for (final column in ['is_template', 'is_active_grocery']) {
+    await db.customStatement('ALTER TABLE lists DROP COLUMN $column');
+  }
+  for (final column in [
+    'unit',
+    'category',
+    'priority',
+    'due_date',
+    'assigned_person_id',
+    'source_type',
+    'source_id',
+  ]) {
+    await db.customStatement('ALTER TABLE list_items DROP COLUMN $column');
+  }
+}
+
 void main() {
   test('a version 1 database (before tasks) gains the task tables and keeps its data',
       () async {
@@ -205,6 +223,7 @@ void main() {
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_start');
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_end');
     await db.customStatement('ALTER TABLE notes DROP COLUMN links');
+    await dropListColumns(db);
     await db.customStatement('PRAGMA user_version = 4');
     await db.close();
 
@@ -237,6 +256,7 @@ void main() {
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_start');
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_end');
     await db.customStatement('ALTER TABLE notes DROP COLUMN links');
+    await dropListColumns(db);
     await db.customStatement('PRAGMA user_version = 5');
     await db.close();
 
@@ -279,6 +299,7 @@ void main() {
       "('settingsaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'monday')",
     );
     await db.customStatement('ALTER TABLE notes DROP COLUMN links');
+    await dropListColumns(db);
     await db.customStatement('PRAGMA user_version = 6');
     await db.close();
 
@@ -322,6 +343,7 @@ void main() {
       'INSERT INTO notes (id, owner, client_updated, title) VALUES '
       "('noteaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Gate code')",
     );
+    await dropListColumns(db);
     await db.customStatement('PRAGMA user_version = 7');
     await db.close();
 
@@ -340,6 +362,39 @@ void main() {
       ),
     );
     expect((await db.select(db.noteAttachments).getSingle()).file, '');
+  });
+
+  test('a version 8 database (before the Lists page) keeps its lists and items', () async {
+    final dir = await Directory.systemTemp.createTemp('life_hub_db');
+    addTearDown(() async {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // Left for the system to clean up.
+      }
+    });
+    final file = File('${dir.path}/app.sqlite');
+
+    var db = AppDatabase(NativeDatabase(file));
+    await dropListColumns(db);
+    await db.customStatement(
+      'INSERT INTO lists (id, owner, client_updated, name, list_type) VALUES '
+      "('listaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Groceries', 'grocery')",
+    );
+    await db.customStatement(
+      'INSERT INTO list_items (id, owner, client_updated, list_id, name, quantity) VALUES '
+      "('itemaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'listaaaaaaaaaa1', 'Milk', '2')",
+    );
+    await db.customStatement('PRAGMA user_version = 8');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    final list = await db.select(db.plannerLists).getSingle();
+    expect((list.name, list.isTemplate, list.isActiveGrocery), ('Groceries', false, false));
+    final item = await db.select(db.listItems).getSingle();
+    expect((item.name, item.quantity, item.priority), ('Milk', '2', TaskPriority.none));
+    expect((item.unit, item.category, item.dueDate, item.sourceType), (null, null, null, null));
   });
 
   test('categories, tags and tasks sync, and are cleared on sign-out', () async {

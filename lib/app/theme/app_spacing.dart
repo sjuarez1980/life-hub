@@ -83,4 +83,9 @@ abstract final class AppSizes {
   static const double noteEditorMaxWidth = 760;
   static const double attachmentTile = 140;
   static const double attachmentPreview = 96;
+
+  /// Lists: the lists beside the open list on expanded windows, and the
+  /// widest an open list gets.
+  static const double listsHomeWidth = 360;
+  static const double listDetailMaxWidth = 760;
 }

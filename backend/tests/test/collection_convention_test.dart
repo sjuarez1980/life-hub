@@ -164,6 +164,34 @@ void main() {
     expect(file['maxSize'], 20 * 1024 * 1024);
   });
 
+  test('lists have template and active-grocery flags; items the Lists fields', () {
+    String? type(String collection, String name) =>
+        field(byName(collection), name)?['type'] as String?;
+    expect(type('lists', 'is_template'), 'bool');
+    expect(type('lists', 'is_active_grocery'), 'bool');
+    expect(
+      (byName('lists')['indexes']! as List).any(
+        (i) => '$i'.contains('UNIQUE') && '$i'.contains('is_active_grocery'),
+      ),
+      isTrue,
+      reason: 'one active grocery list per account',
+    );
+    expect({
+      for (final f in [
+        'unit', 'category', 'priority', 'due_date', 'assigned_person_id',
+        'source_type', 'source_id',
+      ])
+        f: type('list_items', f),
+    }, {
+      'unit': 'text', 'category': 'text', 'priority': 'select', 'due_date': 'text',
+      'assigned_person_id': 'text', 'source_type': 'select', 'source_id': 'text',
+    });
+    expect(field(byName('list_items'), 'priority')?['values'], [
+      'none', 'low', 'medium', 'high',
+    ]);
+    expect(field(byName('list_items'), 'source_type')?['values'], ['recipe', 'project']);
+  });
+
   test('weekly_plans has its fields', () {
     String? type(String name) => field(byName('weekly_plans'), name)?['type'] as String?;
     expect({

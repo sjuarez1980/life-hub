@@ -113,8 +113,8 @@ a migration instead. Name it `<unix-seconds>_<what>.js` so it sorts last.
 | `events` | `1796342405_events.js` | title, start_date, end_date, start_time, end_time, all_day, category, person_id, location, notes, reminder_minutes, recurrence, exception_dates, linked_type, linked_id, time_zone, series_id, original_date |
 | `user_settings` | `1796342405_events.js`, `1796342407_week_start.js`, `1796342409_daily_notes.js` | time_zone, show_us_holidays, week_start, day_start, day_end ("HH:00"; one record per account) |
 | `notes` | `1796342406_notes_lists.js`, `1796342410_notes_page.js` | title, content (markdown), category, tags, pinned, archived, links (JSON list of {type, id}: task, event, project or recipe) |
-| `lists` | `1796342406_notes_lists.js` | name, list_type, archived, sort_order |
-| `list_items` | `1796342406_notes_lists.js` | list_id, name, quantity, checked, notes, sort_order |
+| `lists` | `1796342406_notes_lists.js`, `1796342411_lists_page.js` | name, list_type, archived, sort_order, is_template, is_active_grocery (unique per account among records not deleted: one active grocery list) |
+| `list_items` | `1796342406_notes_lists.js`, `1796342411_lists_page.js` | list_id, name, quantity, checked, notes, sort_order, unit, category, priority (none/low/medium/high), due_date, assigned_person_id, source_type (recipe or project), source_id |
 | `weekly_plans` | `1796342408_weekly_plans.js` | week_start, top_priorities (JSON, up to three {title, done}), focus, notes, reflection (one record per week) |
 | `daily_notes` | `1796342409_daily_notes.js` | date, intention, notes, tomorrow_reminders (JSON list of text; one record per day) |
 | `note_attachments` | `1796342410_notes_page.js` | note_id, name, mime_type, size, file (protected, up to 20 MB: downloads need the owner's file token; the file is removed when the record is deleted) |

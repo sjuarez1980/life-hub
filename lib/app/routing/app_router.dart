@@ -16,6 +16,7 @@ import 'package:life_hub/features/daily/daily_page.dart';
 import 'package:life_hub/features/debug/calendar_debug_screen.dart';
 import 'package:life_hub/features/debug/sync_probe_screen.dart';
 import 'package:life_hub/features/debug/task_debug_screen.dart';
+import 'package:life_hub/features/lists/lists_page.dart';
 import 'package:life_hub/features/notes/notes_page.dart';
 import 'package:life_hub/features/settings/account_page.dart';
 import 'package:life_hub/features/settings/change_email_page.dart';
@@ -131,6 +132,20 @@ GoRouter createAppRouter({
                         path: ':id',
                         pageBuilder: (context, state) => page(
                           NotesPage(noteId: state.pathParameters['id']),
+                        ),
+                      ),
+                    ],
+                  )
+                else if (section == AppSection.lists)
+                  GoRoute(
+                    path: section.path,
+                    name: section.name,
+                    pageBuilder: (context, state) => page(const ListsPage()),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        pageBuilder: (context, state) => page(
+                          ListsPage(listId: state.pathParameters['id']),
                         ),
                       ),
                     ],

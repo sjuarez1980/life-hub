@@ -6151,6 +6151,36 @@ class $PlannerListsTable extends PlannerLists
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _isTemplateMeta = const VerificationMeta(
+    'isTemplate',
+  );
+  @override
+  late final GeneratedColumn<bool> isTemplate = GeneratedColumn<bool>(
+    'is_template',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_template" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isActiveGroceryMeta = const VerificationMeta(
+    'isActiveGrocery',
+  );
+  @override
+  late final GeneratedColumn<bool> isActiveGrocery = GeneratedColumn<bool>(
+    'is_active_grocery',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active_grocery" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -6163,6 +6193,8 @@ class $PlannerListsTable extends PlannerLists
     listType,
     archived,
     sortOrder,
+    isTemplate,
+    isActiveGrocery,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6235,6 +6267,21 @@ class $PlannerListsTable extends PlannerLists
         sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
       );
     }
+    if (data.containsKey('is_template')) {
+      context.handle(
+        _isTemplateMeta,
+        isTemplate.isAcceptableOrUnknown(data['is_template']!, _isTemplateMeta),
+      );
+    }
+    if (data.containsKey('is_active_grocery')) {
+      context.handle(
+        _isActiveGroceryMeta,
+        isActiveGrocery.isAcceptableOrUnknown(
+          data['is_active_grocery']!,
+          _isActiveGroceryMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -6288,6 +6335,14 @@ class $PlannerListsTable extends PlannerLists
         DriftSqlType.double,
         data['${effectivePrefix}sort_order'],
       )!,
+      isTemplate: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_template'],
+      )!,
+      isActiveGrocery: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active_grocery'],
+      )!,
     );
   }
 
@@ -6324,6 +6379,13 @@ class ListRecord extends DataClass implements Insertable<ListRecord> {
   final ListType listType;
   final bool archived;
   final double sortOrder;
+
+  /// Kept to start new lists from; not shown with the everyday lists.
+  final bool isTemplate;
+
+  /// The account's one grocery list, the one the dashboard and Recipes add
+  /// to (see `ListRepository.activeGroceryList`).
+  final bool isActiveGrocery;
   const ListRecord({
     required this.id,
     required this.owner,
@@ -6335,6 +6397,8 @@ class ListRecord extends DataClass implements Insertable<ListRecord> {
     required this.listType,
     required this.archived,
     required this.sortOrder,
+    required this.isTemplate,
+    required this.isActiveGrocery,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -6359,6 +6423,8 @@ class ListRecord extends DataClass implements Insertable<ListRecord> {
     }
     map['archived'] = Variable<bool>(archived);
     map['sort_order'] = Variable<double>(sortOrder);
+    map['is_template'] = Variable<bool>(isTemplate);
+    map['is_active_grocery'] = Variable<bool>(isActiveGrocery);
     return map;
   }
 
@@ -6376,6 +6442,8 @@ class ListRecord extends DataClass implements Insertable<ListRecord> {
       listType: Value(listType),
       archived: Value(archived),
       sortOrder: Value(sortOrder),
+      isTemplate: Value(isTemplate),
+      isActiveGrocery: Value(isActiveGrocery),
     );
   }
 
@@ -6397,6 +6465,8 @@ class ListRecord extends DataClass implements Insertable<ListRecord> {
       listType: serializer.fromJson<ListType>(json['listType']),
       archived: serializer.fromJson<bool>(json['archived']),
       sortOrder: serializer.fromJson<double>(json['sortOrder']),
+      isTemplate: serializer.fromJson<bool>(json['isTemplate']),
+      isActiveGrocery: serializer.fromJson<bool>(json['isActiveGrocery']),
     );
   }
   @override
@@ -6415,6 +6485,8 @@ class ListRecord extends DataClass implements Insertable<ListRecord> {
       'listType': serializer.toJson<ListType>(listType),
       'archived': serializer.toJson<bool>(archived),
       'sortOrder': serializer.toJson<double>(sortOrder),
+      'isTemplate': serializer.toJson<bool>(isTemplate),
+      'isActiveGrocery': serializer.toJson<bool>(isActiveGrocery),
     };
   }
 
@@ -6429,6 +6501,8 @@ class ListRecord extends DataClass implements Insertable<ListRecord> {
     ListType? listType,
     bool? archived,
     double? sortOrder,
+    bool? isTemplate,
+    bool? isActiveGrocery,
   }) => ListRecord(
     id: id ?? this.id,
     owner: owner ?? this.owner,
@@ -6442,6 +6516,8 @@ class ListRecord extends DataClass implements Insertable<ListRecord> {
     listType: listType ?? this.listType,
     archived: archived ?? this.archived,
     sortOrder: sortOrder ?? this.sortOrder,
+    isTemplate: isTemplate ?? this.isTemplate,
+    isActiveGrocery: isActiveGrocery ?? this.isActiveGrocery,
   );
   ListRecord copyWithCompanion(PlannerListsCompanion data) {
     return ListRecord(
@@ -6459,6 +6535,12 @@ class ListRecord extends DataClass implements Insertable<ListRecord> {
       listType: data.listType.present ? data.listType.value : this.listType,
       archived: data.archived.present ? data.archived.value : this.archived,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      isTemplate: data.isTemplate.present
+          ? data.isTemplate.value
+          : this.isTemplate,
+      isActiveGrocery: data.isActiveGrocery.present
+          ? data.isActiveGrocery.value
+          : this.isActiveGrocery,
     );
   }
 
@@ -6474,7 +6556,9 @@ class ListRecord extends DataClass implements Insertable<ListRecord> {
           ..write('name: $name, ')
           ..write('listType: $listType, ')
           ..write('archived: $archived, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isTemplate: $isTemplate, ')
+          ..write('isActiveGrocery: $isActiveGrocery')
           ..write(')'))
         .toString();
   }
@@ -6491,6 +6575,8 @@ class ListRecord extends DataClass implements Insertable<ListRecord> {
     listType,
     archived,
     sortOrder,
+    isTemplate,
+    isActiveGrocery,
   );
   @override
   bool operator ==(Object other) =>
@@ -6505,7 +6591,9 @@ class ListRecord extends DataClass implements Insertable<ListRecord> {
           other.name == this.name &&
           other.listType == this.listType &&
           other.archived == this.archived &&
-          other.sortOrder == this.sortOrder);
+          other.sortOrder == this.sortOrder &&
+          other.isTemplate == this.isTemplate &&
+          other.isActiveGrocery == this.isActiveGrocery);
 }
 
 class PlannerListsCompanion extends UpdateCompanion<ListRecord> {
@@ -6519,6 +6607,8 @@ class PlannerListsCompanion extends UpdateCompanion<ListRecord> {
   final Value<ListType> listType;
   final Value<bool> archived;
   final Value<double> sortOrder;
+  final Value<bool> isTemplate;
+  final Value<bool> isActiveGrocery;
   final Value<int> rowid;
   const PlannerListsCompanion({
     this.id = const Value.absent(),
@@ -6531,6 +6621,8 @@ class PlannerListsCompanion extends UpdateCompanion<ListRecord> {
     this.listType = const Value.absent(),
     this.archived = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.isTemplate = const Value.absent(),
+    this.isActiveGrocery = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PlannerListsCompanion.insert({
@@ -6544,6 +6636,8 @@ class PlannerListsCompanion extends UpdateCompanion<ListRecord> {
     this.listType = const Value.absent(),
     this.archived = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.isTemplate = const Value.absent(),
+    this.isActiveGrocery = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        owner = Value(owner),
@@ -6560,6 +6654,8 @@ class PlannerListsCompanion extends UpdateCompanion<ListRecord> {
     Expression<String>? listType,
     Expression<bool>? archived,
     Expression<double>? sortOrder,
+    Expression<bool>? isTemplate,
+    Expression<bool>? isActiveGrocery,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -6573,6 +6669,8 @@ class PlannerListsCompanion extends UpdateCompanion<ListRecord> {
       if (listType != null) 'list_type': listType,
       if (archived != null) 'archived': archived,
       if (sortOrder != null) 'sort_order': sortOrder,
+      if (isTemplate != null) 'is_template': isTemplate,
+      if (isActiveGrocery != null) 'is_active_grocery': isActiveGrocery,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -6588,6 +6686,8 @@ class PlannerListsCompanion extends UpdateCompanion<ListRecord> {
     Value<ListType>? listType,
     Value<bool>? archived,
     Value<double>? sortOrder,
+    Value<bool>? isTemplate,
+    Value<bool>? isActiveGrocery,
     Value<int>? rowid,
   }) {
     return PlannerListsCompanion(
@@ -6601,6 +6701,8 @@ class PlannerListsCompanion extends UpdateCompanion<ListRecord> {
       listType: listType ?? this.listType,
       archived: archived ?? this.archived,
       sortOrder: sortOrder ?? this.sortOrder,
+      isTemplate: isTemplate ?? this.isTemplate,
+      isActiveGrocery: isActiveGrocery ?? this.isActiveGrocery,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6642,6 +6744,12 @@ class PlannerListsCompanion extends UpdateCompanion<ListRecord> {
     if (sortOrder.present) {
       map['sort_order'] = Variable<double>(sortOrder.value);
     }
+    if (isTemplate.present) {
+      map['is_template'] = Variable<bool>(isTemplate.value);
+    }
+    if (isActiveGrocery.present) {
+      map['is_active_grocery'] = Variable<bool>(isActiveGrocery.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6661,6 +6769,8 @@ class PlannerListsCompanion extends UpdateCompanion<ListRecord> {
           ..write('listType: $listType, ')
           ..write('archived: $archived, ')
           ..write('sortOrder: $sortOrder, ')
+          ..write('isTemplate: $isTemplate, ')
+          ..write('isActiveGrocery: $isActiveGrocery, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6813,6 +6923,76 @@ class $ListItemsTable extends ListItems
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
+  @override
+  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<TaskPriority, String> priority =
+      GeneratedColumn<String>(
+        'priority',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(TaskPriority.none.wire),
+      ).withConverter<TaskPriority>($ListItemsTable.$converterpriority);
+  @override
+  late final GeneratedColumnWithTypeConverter<LocalDate?, String> dueDate =
+      GeneratedColumn<String>(
+        'due_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<LocalDate?>($ListItemsTable.$converterdueDaten);
+  static const VerificationMeta _assignedPersonIdMeta = const VerificationMeta(
+    'assignedPersonId',
+  );
+  @override
+  late final GeneratedColumn<String> assignedPersonId = GeneratedColumn<String>(
+    'assigned_person_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<ListItemSource?, String>
+  sourceType = GeneratedColumn<String>(
+    'source_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<ListItemSource?>($ListItemsTable.$convertersourceTypen);
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -6827,6 +7007,13 @@ class $ListItemsTable extends ListItems
     checked,
     notes,
     sortOrder,
+    unit,
+    category,
+    priority,
+    dueDate,
+    assignedPersonId,
+    sourceType,
+    sourceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6919,6 +7106,33 @@ class $ListItemsTable extends ListItems
         sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
       );
     }
+    if (data.containsKey('unit')) {
+      context.handle(
+        _unitMeta,
+        unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
+      );
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    }
+    if (data.containsKey('assigned_person_id')) {
+      context.handle(
+        _assignedPersonIdMeta,
+        assignedPersonId.isAcceptableOrUnknown(
+          data['assigned_person_id']!,
+          _assignedPersonIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    }
     return context;
   }
 
@@ -6978,6 +7192,40 @@ class $ListItemsTable extends ListItems
         DriftSqlType.double,
         data['${effectivePrefix}sort_order'],
       )!,
+      unit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit'],
+      ),
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      ),
+      priority: $ListItemsTable.$converterpriority.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}priority'],
+        )!,
+      ),
+      dueDate: $ListItemsTable.$converterdueDaten.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}due_date'],
+        ),
+      ),
+      assignedPersonId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}assigned_person_id'],
+      ),
+      sourceType: $ListItemsTable.$convertersourceTypen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}source_type'],
+        ),
+      ),
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      ),
     );
   }
 
@@ -6988,6 +7236,16 @@ class $ListItemsTable extends ListItems
 
   static JsonTypeConverter2<SyncState, String, String> $convertersyncState =
       const EnumNameConverter<SyncState>(SyncState.values);
+  static TypeConverter<TaskPriority, String> $converterpriority =
+      priorityConverter;
+  static TypeConverter<LocalDate, String> $converterdueDate =
+      const LocalDateConverter();
+  static TypeConverter<LocalDate?, String?> $converterdueDaten =
+      NullAwareTypeConverter.wrap($converterdueDate);
+  static TypeConverter<ListItemSource, String> $convertersourceType =
+      listItemSourceConverter;
+  static TypeConverter<ListItemSource?, String?> $convertersourceTypen =
+      NullAwareTypeConverter.wrap($convertersourceType);
 }
 
 class ListItemRecord extends DataClass implements Insertable<ListItemRecord> {
@@ -7015,6 +7273,22 @@ class ListItemRecord extends DataClass implements Insertable<ListItemRecord> {
   final bool checked;
   final String? notes;
   final double sortOrder;
+
+  /// "lb", "cans".
+  final String? unit;
+
+  /// A grocery aisle ("Produce") or any group name. Null: not grouped.
+  final String? category;
+  final TaskPriority priority;
+  final LocalDate? dueDate;
+
+  /// A person's id, for when People exist.
+  final String? assignedPersonId;
+
+  /// What added the item (a recipe or a project) and its id; null when it
+  /// was typed in.
+  final ListItemSource? sourceType;
+  final String? sourceId;
   const ListItemRecord({
     required this.id,
     required this.owner,
@@ -7028,6 +7302,13 @@ class ListItemRecord extends DataClass implements Insertable<ListItemRecord> {
     required this.checked,
     this.notes,
     required this.sortOrder,
+    this.unit,
+    this.category,
+    required this.priority,
+    this.dueDate,
+    this.assignedPersonId,
+    this.sourceType,
+    this.sourceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -7054,6 +7335,33 @@ class ListItemRecord extends DataClass implements Insertable<ListItemRecord> {
       map['notes'] = Variable<String>(notes);
     }
     map['sort_order'] = Variable<double>(sortOrder);
+    if (!nullToAbsent || unit != null) {
+      map['unit'] = Variable<String>(unit);
+    }
+    if (!nullToAbsent || category != null) {
+      map['category'] = Variable<String>(category);
+    }
+    {
+      map['priority'] = Variable<String>(
+        $ListItemsTable.$converterpriority.toSql(priority),
+      );
+    }
+    if (!nullToAbsent || dueDate != null) {
+      map['due_date'] = Variable<String>(
+        $ListItemsTable.$converterdueDaten.toSql(dueDate),
+      );
+    }
+    if (!nullToAbsent || assignedPersonId != null) {
+      map['assigned_person_id'] = Variable<String>(assignedPersonId);
+    }
+    if (!nullToAbsent || sourceType != null) {
+      map['source_type'] = Variable<String>(
+        $ListItemsTable.$convertersourceTypen.toSql(sourceType),
+      );
+    }
+    if (!nullToAbsent || sourceId != null) {
+      map['source_id'] = Variable<String>(sourceId);
+    }
     return map;
   }
 
@@ -7077,6 +7385,23 @@ class ListItemRecord extends DataClass implements Insertable<ListItemRecord> {
           ? const Value.absent()
           : Value(notes),
       sortOrder: Value(sortOrder),
+      unit: unit == null && nullToAbsent ? const Value.absent() : Value(unit),
+      category: category == null && nullToAbsent
+          ? const Value.absent()
+          : Value(category),
+      priority: Value(priority),
+      dueDate: dueDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDate),
+      assignedPersonId: assignedPersonId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(assignedPersonId),
+      sourceType: sourceType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceType),
+      sourceId: sourceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceId),
     );
   }
 
@@ -7100,6 +7425,13 @@ class ListItemRecord extends DataClass implements Insertable<ListItemRecord> {
       checked: serializer.fromJson<bool>(json['checked']),
       notes: serializer.fromJson<String?>(json['notes']),
       sortOrder: serializer.fromJson<double>(json['sortOrder']),
+      unit: serializer.fromJson<String?>(json['unit']),
+      category: serializer.fromJson<String?>(json['category']),
+      priority: serializer.fromJson<TaskPriority>(json['priority']),
+      dueDate: serializer.fromJson<LocalDate?>(json['dueDate']),
+      assignedPersonId: serializer.fromJson<String?>(json['assignedPersonId']),
+      sourceType: serializer.fromJson<ListItemSource?>(json['sourceType']),
+      sourceId: serializer.fromJson<String?>(json['sourceId']),
     );
   }
   @override
@@ -7120,6 +7452,13 @@ class ListItemRecord extends DataClass implements Insertable<ListItemRecord> {
       'checked': serializer.toJson<bool>(checked),
       'notes': serializer.toJson<String?>(notes),
       'sortOrder': serializer.toJson<double>(sortOrder),
+      'unit': serializer.toJson<String?>(unit),
+      'category': serializer.toJson<String?>(category),
+      'priority': serializer.toJson<TaskPriority>(priority),
+      'dueDate': serializer.toJson<LocalDate?>(dueDate),
+      'assignedPersonId': serializer.toJson<String?>(assignedPersonId),
+      'sourceType': serializer.toJson<ListItemSource?>(sourceType),
+      'sourceId': serializer.toJson<String?>(sourceId),
     };
   }
 
@@ -7136,6 +7475,13 @@ class ListItemRecord extends DataClass implements Insertable<ListItemRecord> {
     bool? checked,
     Value<String?> notes = const Value.absent(),
     double? sortOrder,
+    Value<String?> unit = const Value.absent(),
+    Value<String?> category = const Value.absent(),
+    TaskPriority? priority,
+    Value<LocalDate?> dueDate = const Value.absent(),
+    Value<String?> assignedPersonId = const Value.absent(),
+    Value<ListItemSource?> sourceType = const Value.absent(),
+    Value<String?> sourceId = const Value.absent(),
   }) => ListItemRecord(
     id: id ?? this.id,
     owner: owner ?? this.owner,
@@ -7151,6 +7497,15 @@ class ListItemRecord extends DataClass implements Insertable<ListItemRecord> {
     checked: checked ?? this.checked,
     notes: notes.present ? notes.value : this.notes,
     sortOrder: sortOrder ?? this.sortOrder,
+    unit: unit.present ? unit.value : this.unit,
+    category: category.present ? category.value : this.category,
+    priority: priority ?? this.priority,
+    dueDate: dueDate.present ? dueDate.value : this.dueDate,
+    assignedPersonId: assignedPersonId.present
+        ? assignedPersonId.value
+        : this.assignedPersonId,
+    sourceType: sourceType.present ? sourceType.value : this.sourceType,
+    sourceId: sourceId.present ? sourceId.value : this.sourceId,
   );
   ListItemRecord copyWithCompanion(ListItemsCompanion data) {
     return ListItemRecord(
@@ -7170,6 +7525,17 @@ class ListItemRecord extends DataClass implements Insertable<ListItemRecord> {
       checked: data.checked.present ? data.checked.value : this.checked,
       notes: data.notes.present ? data.notes.value : this.notes,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      unit: data.unit.present ? data.unit.value : this.unit,
+      category: data.category.present ? data.category.value : this.category,
+      priority: data.priority.present ? data.priority.value : this.priority,
+      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      assignedPersonId: data.assignedPersonId.present
+          ? data.assignedPersonId.value
+          : this.assignedPersonId,
+      sourceType: data.sourceType.present
+          ? data.sourceType.value
+          : this.sourceType,
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
     );
   }
 
@@ -7187,7 +7553,14 @@ class ListItemRecord extends DataClass implements Insertable<ListItemRecord> {
           ..write('quantity: $quantity, ')
           ..write('checked: $checked, ')
           ..write('notes: $notes, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('unit: $unit, ')
+          ..write('category: $category, ')
+          ..write('priority: $priority, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('assignedPersonId: $assignedPersonId, ')
+          ..write('sourceType: $sourceType, ')
+          ..write('sourceId: $sourceId')
           ..write(')'))
         .toString();
   }
@@ -7206,6 +7579,13 @@ class ListItemRecord extends DataClass implements Insertable<ListItemRecord> {
     checked,
     notes,
     sortOrder,
+    unit,
+    category,
+    priority,
+    dueDate,
+    assignedPersonId,
+    sourceType,
+    sourceId,
   );
   @override
   bool operator ==(Object other) =>
@@ -7222,7 +7602,14 @@ class ListItemRecord extends DataClass implements Insertable<ListItemRecord> {
           other.quantity == this.quantity &&
           other.checked == this.checked &&
           other.notes == this.notes &&
-          other.sortOrder == this.sortOrder);
+          other.sortOrder == this.sortOrder &&
+          other.unit == this.unit &&
+          other.category == this.category &&
+          other.priority == this.priority &&
+          other.dueDate == this.dueDate &&
+          other.assignedPersonId == this.assignedPersonId &&
+          other.sourceType == this.sourceType &&
+          other.sourceId == this.sourceId);
 }
 
 class ListItemsCompanion extends UpdateCompanion<ListItemRecord> {
@@ -7238,6 +7625,13 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRecord> {
   final Value<bool> checked;
   final Value<String?> notes;
   final Value<double> sortOrder;
+  final Value<String?> unit;
+  final Value<String?> category;
+  final Value<TaskPriority> priority;
+  final Value<LocalDate?> dueDate;
+  final Value<String?> assignedPersonId;
+  final Value<ListItemSource?> sourceType;
+  final Value<String?> sourceId;
   final Value<int> rowid;
   const ListItemsCompanion({
     this.id = const Value.absent(),
@@ -7252,6 +7646,13 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRecord> {
     this.checked = const Value.absent(),
     this.notes = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.category = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.assignedPersonId = const Value.absent(),
+    this.sourceType = const Value.absent(),
+    this.sourceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ListItemsCompanion.insert({
@@ -7267,6 +7668,13 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRecord> {
     this.checked = const Value.absent(),
     this.notes = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.category = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.assignedPersonId = const Value.absent(),
+    this.sourceType = const Value.absent(),
+    this.sourceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        owner = Value(owner),
@@ -7286,6 +7694,13 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRecord> {
     Expression<bool>? checked,
     Expression<String>? notes,
     Expression<double>? sortOrder,
+    Expression<String>? unit,
+    Expression<String>? category,
+    Expression<String>? priority,
+    Expression<String>? dueDate,
+    Expression<String>? assignedPersonId,
+    Expression<String>? sourceType,
+    Expression<String>? sourceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -7301,6 +7716,13 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRecord> {
       if (checked != null) 'checked': checked,
       if (notes != null) 'notes': notes,
       if (sortOrder != null) 'sort_order': sortOrder,
+      if (unit != null) 'unit': unit,
+      if (category != null) 'category': category,
+      if (priority != null) 'priority': priority,
+      if (dueDate != null) 'due_date': dueDate,
+      if (assignedPersonId != null) 'assigned_person_id': assignedPersonId,
+      if (sourceType != null) 'source_type': sourceType,
+      if (sourceId != null) 'source_id': sourceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -7318,6 +7740,13 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRecord> {
     Value<bool>? checked,
     Value<String?>? notes,
     Value<double>? sortOrder,
+    Value<String?>? unit,
+    Value<String?>? category,
+    Value<TaskPriority>? priority,
+    Value<LocalDate?>? dueDate,
+    Value<String?>? assignedPersonId,
+    Value<ListItemSource?>? sourceType,
+    Value<String?>? sourceId,
     Value<int>? rowid,
   }) {
     return ListItemsCompanion(
@@ -7333,6 +7762,13 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRecord> {
       checked: checked ?? this.checked,
       notes: notes ?? this.notes,
       sortOrder: sortOrder ?? this.sortOrder,
+      unit: unit ?? this.unit,
+      category: category ?? this.category,
+      priority: priority ?? this.priority,
+      dueDate: dueDate ?? this.dueDate,
+      assignedPersonId: assignedPersonId ?? this.assignedPersonId,
+      sourceType: sourceType ?? this.sourceType,
+      sourceId: sourceId ?? this.sourceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -7378,6 +7814,33 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRecord> {
     if (sortOrder.present) {
       map['sort_order'] = Variable<double>(sortOrder.value);
     }
+    if (unit.present) {
+      map['unit'] = Variable<String>(unit.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (priority.present) {
+      map['priority'] = Variable<String>(
+        $ListItemsTable.$converterpriority.toSql(priority.value),
+      );
+    }
+    if (dueDate.present) {
+      map['due_date'] = Variable<String>(
+        $ListItemsTable.$converterdueDaten.toSql(dueDate.value),
+      );
+    }
+    if (assignedPersonId.present) {
+      map['assigned_person_id'] = Variable<String>(assignedPersonId.value);
+    }
+    if (sourceType.present) {
+      map['source_type'] = Variable<String>(
+        $ListItemsTable.$convertersourceTypen.toSql(sourceType.value),
+      );
+    }
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -7399,6 +7862,13 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRecord> {
           ..write('checked: $checked, ')
           ..write('notes: $notes, ')
           ..write('sortOrder: $sortOrder, ')
+          ..write('unit: $unit, ')
+          ..write('category: $category, ')
+          ..write('priority: $priority, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('assignedPersonId: $assignedPersonId, ')
+          ..write('sourceType: $sourceType, ')
+          ..write('sourceId: $sourceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -13948,6 +14418,8 @@ typedef $$PlannerListsTableCreateCompanionBuilder =
       Value<ListType> listType,
       Value<bool> archived,
       Value<double> sortOrder,
+      Value<bool> isTemplate,
+      Value<bool> isActiveGrocery,
       Value<int> rowid,
     });
 typedef $$PlannerListsTableUpdateCompanionBuilder =
@@ -13962,6 +14434,8 @@ typedef $$PlannerListsTableUpdateCompanionBuilder =
       Value<ListType> listType,
       Value<bool> archived,
       Value<double> sortOrder,
+      Value<bool> isTemplate,
+      Value<bool> isActiveGrocery,
       Value<int> rowid,
     });
 
@@ -14025,6 +14499,16 @@ class $$PlannerListsTableFilterComposer
     column: $table.sortOrder,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<bool> get isTemplate => $composableBuilder(
+    column: $table.isTemplate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActiveGrocery => $composableBuilder(
+    column: $table.isActiveGrocery,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$PlannerListsTableOrderingComposer
@@ -14085,6 +14569,16 @@ class $$PlannerListsTableOrderingComposer
     column: $table.sortOrder,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get isTemplate => $composableBuilder(
+    column: $table.isTemplate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActiveGrocery => $composableBuilder(
+    column: $table.isActiveGrocery,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PlannerListsTableAnnotationComposer
@@ -14129,6 +14623,16 @@ class $$PlannerListsTableAnnotationComposer
 
   GeneratedColumn<double> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<bool> get isTemplate => $composableBuilder(
+    column: $table.isTemplate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isActiveGrocery => $composableBuilder(
+    column: $table.isActiveGrocery,
+    builder: (column) => column,
+  );
 }
 
 class $$PlannerListsTableTableManager
@@ -14172,6 +14676,8 @@ class $$PlannerListsTableTableManager
                 Value<ListType> listType = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
                 Value<double> sortOrder = const Value.absent(),
+                Value<bool> isTemplate = const Value.absent(),
+                Value<bool> isActiveGrocery = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PlannerListsCompanion(
                 id: id,
@@ -14184,6 +14690,8 @@ class $$PlannerListsTableTableManager
                 listType: listType,
                 archived: archived,
                 sortOrder: sortOrder,
+                isTemplate: isTemplate,
+                isActiveGrocery: isActiveGrocery,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -14198,6 +14706,8 @@ class $$PlannerListsTableTableManager
                 Value<ListType> listType = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
                 Value<double> sortOrder = const Value.absent(),
+                Value<bool> isTemplate = const Value.absent(),
+                Value<bool> isActiveGrocery = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PlannerListsCompanion.insert(
                 id: id,
@@ -14210,6 +14720,8 @@ class $$PlannerListsTableTableManager
                 listType: listType,
                 archived: archived,
                 sortOrder: sortOrder,
+                isTemplate: isTemplate,
+                isActiveGrocery: isActiveGrocery,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -14259,6 +14771,13 @@ typedef $$ListItemsTableCreateCompanionBuilder = ListItemsCompanion Function({
   Value<bool> checked,
   Value<String?> notes,
   Value<double> sortOrder,
+  Value<String?> unit,
+  Value<String?> category,
+  Value<TaskPriority> priority,
+  Value<LocalDate?> dueDate,
+  Value<String?> assignedPersonId,
+  Value<ListItemSource?> sourceType,
+  Value<String?> sourceId,
   Value<int> rowid,
 });
 typedef $$ListItemsTableUpdateCompanionBuilder = ListItemsCompanion Function({
@@ -14274,6 +14793,13 @@ typedef $$ListItemsTableUpdateCompanionBuilder = ListItemsCompanion Function({
   Value<bool> checked,
   Value<String?> notes,
   Value<double> sortOrder,
+  Value<String?> unit,
+  Value<String?> category,
+  Value<TaskPriority> priority,
+  Value<LocalDate?> dueDate,
+  Value<String?> assignedPersonId,
+  Value<ListItemSource?> sourceType,
+  Value<String?> sourceId,
   Value<int> rowid,
 });
 
@@ -14346,6 +14872,44 @@ class $$ListItemsTableFilterComposer
     column: $table.sortOrder,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TaskPriority, TaskPriority, String>
+  get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<LocalDate?, LocalDate, String> get dueDate =>
+      $composableBuilder(
+        column: $table.dueDate,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get assignedPersonId => $composableBuilder(
+    column: $table.assignedPersonId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ListItemSource?, ListItemSource, String>
+  get sourceType => $composableBuilder(
+    column: $table.sourceType,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$ListItemsTableOrderingComposer
@@ -14416,6 +14980,41 @@ class $$ListItemsTableOrderingComposer
     column: $table.sortOrder,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dueDate => $composableBuilder(
+    column: $table.dueDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get assignedPersonId => $composableBuilder(
+    column: $table.assignedPersonId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceType => $composableBuilder(
+    column: $table.sourceType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ListItemsTableAnnotationComposer
@@ -14466,6 +15065,32 @@ class $$ListItemsTableAnnotationComposer
 
   GeneratedColumn<double> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TaskPriority, String> get priority =>
+      $composableBuilder(column: $table.priority, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<LocalDate?, String> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => column);
+
+  GeneratedColumn<String> get assignedPersonId => $composableBuilder(
+    column: $table.assignedPersonId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<ListItemSource?, String> get sourceType =>
+      $composableBuilder(
+        column: $table.sourceType,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
 }
 
 class $$ListItemsTableTableManager
@@ -14511,6 +15136,13 @@ class $$ListItemsTableTableManager
                 Value<bool> checked = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<double> sortOrder = const Value.absent(),
+                Value<String?> unit = const Value.absent(),
+                Value<String?> category = const Value.absent(),
+                Value<TaskPriority> priority = const Value.absent(),
+                Value<LocalDate?> dueDate = const Value.absent(),
+                Value<String?> assignedPersonId = const Value.absent(),
+                Value<ListItemSource?> sourceType = const Value.absent(),
+                Value<String?> sourceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ListItemsCompanion(
                 id: id,
@@ -14525,6 +15157,13 @@ class $$ListItemsTableTableManager
                 checked: checked,
                 notes: notes,
                 sortOrder: sortOrder,
+                unit: unit,
+                category: category,
+                priority: priority,
+                dueDate: dueDate,
+                assignedPersonId: assignedPersonId,
+                sourceType: sourceType,
+                sourceId: sourceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -14541,6 +15180,13 @@ class $$ListItemsTableTableManager
                 Value<bool> checked = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<double> sortOrder = const Value.absent(),
+                Value<String?> unit = const Value.absent(),
+                Value<String?> category = const Value.absent(),
+                Value<TaskPriority> priority = const Value.absent(),
+                Value<LocalDate?> dueDate = const Value.absent(),
+                Value<String?> assignedPersonId = const Value.absent(),
+                Value<ListItemSource?> sourceType = const Value.absent(),
+                Value<String?> sourceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ListItemsCompanion.insert(
                 id: id,
@@ -14555,6 +15201,13 @@ class $$ListItemsTableTableManager
                 checked: checked,
                 notes: notes,
                 sortOrder: sortOrder,
+                unit: unit,
+                category: category,
+                priority: priority,
+                dueDate: dueDate,
+                assignedPersonId: assignedPersonId,
+                sourceType: sourceType,
+                sourceId: sourceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

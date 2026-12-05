@@ -729,6 +729,57 @@ void _serverTests() {
       expect(plain.statusCode, isNot(200), reason: 'protected: no token, no file');
     });
   });
+
+  group('lists (Step 1.8)', () {
+    test('both devices make the one grocery list; check-offs on each reach the other', () async {
+      final phone = await device();
+      final tablet = await device();
+      final phoneLists = ListRepository(phone.db, phone.writer);
+      final tabletLists = ListRepository(tablet.db, tablet.writer);
+      // Both open Lists before either has synced: each makes the grocery list.
+      final grocery = await phoneLists.activeGroceryList();
+      expect(await tabletLists.activeGroceryList(), grocery);
+      final milk = await phoneLists.quickAdd(grocery, '2 gal milk');
+      final eggs = await tabletLists.quickAdd(grocery, 'Eggs');
+      final packing = await phoneLists.addList('Beach', type: ListType.packing);
+      await phoneLists.addItem('Towels', listId: packing, category: 'Bath');
+      await phoneLists.saveAsTemplate(packing, name: 'Beach packing');
+      await phone.sync();
+      await tablet.sync();
+      await phone.sync();
+      expect(await phone.outboxSize(), 0, reason: 'the server accepted everything');
+      expect(await tablet.outboxSize(), 0);
+
+      final active = await admin
+          .collection('lists')
+          .getFullList(
+            filter: admin.filter('owner = {:o} && is_active_grocery = true', {'o': user.id}),
+          );
+      expect(active.map((l) => l.id), [grocery], reason: 'one active grocery list');
+
+      // Each checks off a different item.
+      await phoneLists.setChecked(milk, true);
+      await tabletLists.setChecked(eggs, true);
+      await phone.sync();
+      await tablet.sync();
+      await phone.sync();
+      for (final lists in [phoneLists, tabletLists]) {
+        final items = await lists.watchItems(grocery).first;
+        expect(
+          {for (final i in items) i.name: (i.checked, i.quantity, i.unit, i.category)},
+          {'milk': (true, '2', 'gal', 'Dairy'), 'Eggs': (true, null, null, 'Dairy')},
+        );
+        final templates = await lists.watchSummaries(ListShelf.templates).first;
+        expect(templates.map((t) => (t.list.name, t.itemCount)), [('Beach packing', 1)]);
+      }
+
+      // Clearing them on the tablet clears them on the phone too.
+      await tabletLists.clearChecked(grocery);
+      await tablet.sync();
+      await phone.sync();
+      expect(await phoneLists.watchItems(grocery).first, isEmpty);
+    });
+  });
 }
 
 /// One device: its own database, writer and sync service.

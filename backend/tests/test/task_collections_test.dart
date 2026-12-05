@@ -364,6 +364,79 @@ void main() {
       expect(full.status, 200, reason: '$full');
     });
 
+    test('a list item can carry every Lists field', () async {
+      final res = await a.client.post('/api/collections/list_items/records', {
+        ...sample('list_items', a.id),
+        'quantity': '2',
+        'unit': 'lb',
+        'category': 'Produce',
+        'priority': 'high',
+        'due_date': '2026-12-24',
+        'assigned_person_id': 'personaaaaaaaa1',
+        'source_type': 'recipe',
+        'source_id': 'recipeaaaaaaaa1',
+      });
+      expect(res.status, 200, reason: '$res');
+      expect((res.json['category'], res.json['source_type']), ('Produce', 'recipe'));
+      for (final bad in [
+        {'due_date': '2026-12-24T00:00:00Z'},
+        {'priority': 'urgent'},
+        {'source_type': 'event'},
+        {'source_id': 'NOT-AN-ID'},
+        {'assigned_person_id': 'x'},
+      ]) {
+        final r = await a.client.post('/api/collections/list_items/records', {
+          ...sample('list_items', a.id),
+          ...bad,
+        });
+        expect(r.status, 400, reason: '$bad: $r');
+      }
+    });
+
+    test('an account has at most one active grocery list', () async {
+      const records = '/api/collections/lists/records';
+      final c = await TestUser.create(superuser, 'grocery-c');
+      final d = await TestUser.create(superuser, 'grocery-d');
+      addTearDown(() => c.delete(superuser));
+      addTearDown(() => d.delete(superuser));
+      final first = await c.client.post(records, {
+        ...sample('lists', c.id),
+        'is_active_grocery': true,
+      });
+      expect(first.status, 200, reason: '$first');
+      final second = await c.client.post(records, {
+        ...sample('lists', c.id),
+        'name': 'Costco',
+        'is_active_grocery': true,
+      });
+      expect(second.status, 400, reason: '$second');
+      // Other grocery lists are fine, and so is another account's own.
+      final plain = await c.client.post(records, {...sample('lists', c.id), 'name': 'Costco'});
+      expect(plain.status, 200, reason: '$plain');
+      final other = await d.client.post(records, {
+        ...sample('lists', d.id),
+        'is_active_grocery': true,
+      });
+      expect(other.status, 200, reason: '$other');
+      // Once the first is deleted, another may take its place.
+      final gone = await c.client.patch('$records/${first.json['id']}', {'deleted': true});
+      expect(gone.status, 200, reason: '$gone');
+      final again = await c.client.patch('$records/${plain.json['id']}', {
+        'is_active_grocery': true,
+      });
+      expect(again.status, 200, reason: '$again');
+    });
+
+    test('a list can be a template', () async {
+      final res = await a.client.post('/api/collections/lists/records', {
+        ...sample('lists', a.id),
+        'list_type': 'packing',
+        'is_template': true,
+      });
+      expect(res.status, 200, reason: '$res');
+      expect(res.json['is_template'], isTrue);
+    });
+
     test('a task can carry reminder minutes', () async {
       final res = await a.client.post('/api/collections/tasks/records', {
         ...sample('tasks', a.id),

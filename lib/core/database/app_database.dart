@@ -47,7 +47,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   /// Version 2 (Step 1.1): categories, tags and tasks.
   static const _tasksVersion = 2;
@@ -69,6 +69,11 @@ class AppDatabase extends _$AppDatabase implements LocalData {
 
   /// Version 8 (Step 1.7): note links, note attachments and the file cache.
   static const _noteAttachmentsVersion = 8;
+
+  /// Version 9 (Step 1.8): list templates, the active grocery list, and
+  /// the list item fields (unit, category, priority, due date, person,
+  /// source).
+  static const _listsVersion = 9;
 
   /// Every table that syncs with the server. Each table's name is its
   /// server collection's name. Add new synced tables here.
@@ -153,6 +158,18 @@ class AppDatabase extends _$AppDatabase implements LocalData {
         if (from >= _notesVersion) await m.addColumn(notes, notes.links);
         await m.createTable(noteAttachments);
         await m.createTable(fileCache);
+      }
+      if (from < _listsVersion && from >= _notesVersion) {
+        // Lists tables created above already have the columns.
+        await m.addColumn(plannerLists, plannerLists.isTemplate);
+        await m.addColumn(plannerLists, plannerLists.isActiveGrocery);
+        await m.addColumn(listItems, listItems.unit);
+        await m.addColumn(listItems, listItems.category);
+        await m.addColumn(listItems, listItems.priority);
+        await m.addColumn(listItems, listItems.dueDate);
+        await m.addColumn(listItems, listItems.assignedPersonId);
+        await m.addColumn(listItems, listItems.sourceType);
+        await m.addColumn(listItems, listItems.sourceId);
       }
     },
     beforeOpen: (details) async {

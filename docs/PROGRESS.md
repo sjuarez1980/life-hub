@@ -153,6 +153,17 @@
 - [x] Unit, widget, backend access and real-server tests: autosave timing and flushing, formatting, search, pin, sort, archive, links, attachments (kept, uploaded, downloaded once, too large refused), layouts at 320/400/700/1280/1920, and protected files (another account can't fetch one, even with its URL)
 - [ ] Opening non-image attachments (PDFs and other files) in another app, and a formatted preview of the markdown, not part of this step
 
+### Step 1.8 — Lists
+
+- [x] Backend migration `1796342411_lists_page.js`: lists gain is_template and is_active_grocery, with a unique index so an account has at most one active grocery list; list_items gain unit, category, priority, due_date (plain date), assigned_person_id, and source_type/source_id (recipe or project; the recipe or project is never copied). Drift schema version 9, upgrade from 8
+- [x] Lists home grouped by type, with Lists / Templates / Archived shelves and item counts; friendly empty states
+- [x] Expanded: the lists beside the open list; compact and medium: the lists, and a list opens as its own screen (`/lists/<id>`)
+- [x] List detail: fast add (Enter adds and keeps the keyboard open; "2 lb chicken" reads quantity and unit; grocery items go to their aisle when the name gives it away), check off (checked items gather at the bottom), drag to reorder (only the moved item changes, so it syncs cleanly), group by category (grocery aisles in store order: Produce, Dairy, Meat, Pantry, Frozen, Household, Other), clear checked, and an item editor (quantity, unit, aisle or category, priority, due date, notes, delete)
+- [x] Duplicate a list, save as template, start from a template (in the new-list dialog or from the template itself), archive and unarchive, rename, delete
+- [x] Exactly one active grocery list per account, made on first visit to Lists with an id worked out from the account, so two devices make the same list; it can't be archived, deleted or changed to another type
+- [x] Unit, widget, backend and real-server tests: reorder (including renumbering when there is no room), grouping, fast-add parsing, aisle guesses, templates, the single-active-grocery rule (app and server), two-device check-off, and layouts at 320/400/700/1280/1920
+- [ ] Assigning an item to a person and showing which recipe or project added it wait for People, Recipes and Projects (the fields are stored now)
+
 ## Phase 2 — Family and household
 
 ## Phase 3 — Personal management
