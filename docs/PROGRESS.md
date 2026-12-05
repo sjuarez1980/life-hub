@@ -109,6 +109,17 @@
 - [x] Debug screens open the editors (tap a task; "Edit … on day" for events)
 - [x] Unit, widget (minimal save, full save, validation, repeat picker output, compact/medium/expanded/1920), backend access and real-server tests
 
+### Step 1.4 — The Monthly page
+
+- [x] Month grid with whole weeks from the week start in settings (Sunday by default; Settings › Calendar › Week starts on: Sunday, Monday or Saturday). Previous/next, Today, and a Month / Week / Agenda switch; days outside the month dimmed, today circled
+- [x] Week start stored per account: backend migration `1796342407_week_start.js` (select on `user_settings`), Drift schema version 5, upgrade from 4
+- [x] Each day shows up to three items (category dot and short label, as many as fit the cell) then "+N more"; compact shows dots only with the selected day's list below the grid
+- [x] Tapping a day opens its agenda (side panel when the page is wide enough, bottom sheet otherwise) with events and tasks, overlap warnings, and Add event / Add task prefilled with that day
+- [x] Drag and drop to another day on medium/expanded (long-press on touch): tasks move their due date, events keep their times and length, repeating events ask this event / this and following / all; holidays don't move
+- [x] Filter chips: All, Family, Work, School, Sports, Appointments, Personal, Holidays, Tasks
+- [x] Unit, widget and golden tests: grid at three sizes, overflow, week start, filters, agenda, drag and drop, rescheduling
+- [ ] The dashboard's calendar card reuses `MonthGrid` once the dashboard is built
+
 ## Phase 2 — Family and household
 
 ## Phase 3 — Personal management

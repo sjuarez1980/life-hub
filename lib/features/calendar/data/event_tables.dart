@@ -100,4 +100,7 @@ class UserSettings extends Table with OwnedRecord {
   TextColumn get timeZone => text().nullable()();
 
   BoolColumn get showUsHolidays => boolean().withDefault(const Constant(false))();
+
+  /// "sunday", "monday" or "saturday"; null means Sunday.
+  TextColumn get weekStart => text().nullable()();
 }

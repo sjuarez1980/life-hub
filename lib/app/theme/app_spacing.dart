@@ -43,4 +43,22 @@ abstract final class AppSizes {
   /// Dialog width range, from the Material 3 guidelines.
   static const double dialogMinWidth = 280;
   static const double dialogMaxWidth = 560;
+
+  /// Calendar: the smallest month-grid row on compact screens (day number
+  /// and dots) and on wider ones (day number and a few labels).
+  static const double calendarRowCompact = 52;
+  static const double calendarRowMin = 84;
+
+  /// Calendar: the narrowest day column that still fits labels; below
+  /// it the grid shows dots.
+  static const double calendarCellMinWidth = 80;
+
+  /// Calendar: the circle behind a day number.
+  static const double calendarDayNumber = 24;
+
+  /// Calendar: the selected day's agenda panel beside the grid.
+  static const double agendaPanelWidth = 340;
+
+  /// Calendar: the preview that follows the pointer while dragging.
+  static const double dragPreviewWidth = 160;
 }

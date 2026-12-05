@@ -11,6 +11,7 @@ import 'package:life_hub/core/auth/auth_controller.dart';
 import 'package:life_hub/features/auth/set_password_screen.dart';
 import 'package:life_hub/features/auth/sign_in_screen.dart';
 import 'package:life_hub/features/auth/welcome_screen.dart';
+import 'package:life_hub/features/calendar/monthly/monthly_page.dart';
 import 'package:life_hub/features/debug/calendar_debug_screen.dart';
 import 'package:life_hub/features/debug/sync_probe_screen.dart';
 import 'package:life_hub/features/debug/task_debug_screen.dart';
@@ -121,8 +122,11 @@ GoRouter createAppRouter({
                   GoRoute(
                     path: section.path,
                     name: section.name,
-                    pageBuilder: (context, state) =>
-                        page(SectionPage(section: section)),
+                    pageBuilder: (context, state) => page(
+                      section == AppSection.monthly
+                          ? const MonthlyPage()
+                          : SectionPage(section: section),
+                    ),
                   ),
               ],
             ),

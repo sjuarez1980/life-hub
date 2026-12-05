@@ -284,6 +284,19 @@ void main() {
     expect(again.ok, isFalse, reason: '$again');
   });
 
+  test('user_settings: the week starts on Sunday, Monday or Saturday', () async {
+    const records = '/api/collections/user_settings/records';
+    final mine = (await a.client.get(records)).json['items'] as List<Object?>;
+    final id = (mine.single! as Map<String, Object?>)['id']! as String;
+    expect((mine.single! as Map<String, Object?>)['week_start'], '', reason: 'unset is Sunday');
+    for (final day in ['monday', 'saturday', 'sunday']) {
+      final res = await a.client.patch('$records/$id', {'week_start': day});
+      expect(res.status, 200, reason: '$day: $res');
+    }
+    final bad = await a.client.patch('$records/$id', {'week_start': 'tuesday'});
+    expect(bad.status, 400, reason: '$bad');
+  });
+
   group('notes, lists and reminders: what the server accepts', () {
     test('a note with every field, and pinned/archived flags', () async {
       final res = await a.client.post('/api/collections/notes/records', {

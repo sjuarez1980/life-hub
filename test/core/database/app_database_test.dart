@@ -133,6 +133,7 @@ void main() {
       await db.customStatement('DROP TABLE $table');
     }
     await db.customStatement('ALTER TABLE tasks DROP COLUMN reminder_minutes');
+    await db.customStatement('ALTER TABLE user_settings DROP COLUMN week_start');
     await db.customStatement(
       'INSERT INTO tasks (id, owner, client_updated, title) VALUES '
       "('taskaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Kept')",
@@ -164,6 +165,32 @@ void main() {
     );
     expect(await db.select(db.notes).get(), hasLength(1));
     expect(await db.select(db.listItems).get(), hasLength(1));
+  });
+
+  test('a version 4 database (before the week start) keeps its settings', () async {
+    final dir = await Directory.systemTemp.createTemp('life_hub_db');
+    addTearDown(() async {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // Left for the system to clean up.
+      }
+    });
+    final file = File('${dir.path}/app.sqlite');
+
+    var db = AppDatabase(NativeDatabase(file));
+    await db.customStatement('ALTER TABLE user_settings DROP COLUMN week_start');
+    await db.customStatement(
+      'INSERT INTO user_settings (id, owner, client_updated, time_zone) VALUES '
+      "('settingsaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Europe/London')",
+    );
+    await db.customStatement('PRAGMA user_version = 4');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    final settings = await db.select(db.userSettings).getSingle();
+    expect((settings.timeZone, settings.weekStart), ('Europe/London', null));
   });
 
   test('categories, tags and tasks sync, and are cleared on sign-out', () async {

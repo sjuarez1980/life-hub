@@ -39,7 +39,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   /// Version 2 (Step 1.1): categories, tags and tasks.
   static const _tasksVersion = 2;
@@ -49,6 +49,9 @@ class AppDatabase extends _$AppDatabase implements LocalData {
 
   /// Version 4 (Step 1.3): notes, lists, list items, task reminders.
   static const _notesVersion = 4;
+
+  /// Version 5 (Step 1.4): the week-start setting.
+  static const _weekStartVersion = 5;
 
   /// Every table that syncs with the server. Each table's name is its
   /// server collection's name. Add new synced tables here.
@@ -107,6 +110,10 @@ class AppDatabase extends _$AppDatabase implements LocalData {
         await m.createTable(notes);
         await m.createTable(plannerLists);
         await m.createTable(listItems);
+      }
+      if (from < _weekStartVersion && from >= _eventsVersion) {
+        // Settings tables created above already have the column.
+        await m.addColumn(userSettings, userSettings.weekStart);
       }
     },
     beforeOpen: (details) async {

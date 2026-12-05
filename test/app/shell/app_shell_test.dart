@@ -40,7 +40,13 @@ void main() {
         ('Lists', '/lists'),
         ('Dashboard', '/'),
       ]) {
-        await tester.tap(find.text(label));
+        // The bar's own label: the Monthly page has a Today button too.
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text(label),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(currentPath(tester), path);
       }

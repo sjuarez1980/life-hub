@@ -107,6 +107,10 @@ void main() {
     ]);
     expect(type('user_settings', 'time_zone'), 'text');
     expect(type('user_settings', 'show_us_holidays'), 'bool');
+    expect(type('user_settings', 'week_start'), 'select');
+    expect(field(byName('user_settings'), 'week_start')?['values'], [
+      'sunday', 'monday', 'saturday',
+    ]);
   });
 
   test('notes, lists, list_items and the task reminder have their fields', () {

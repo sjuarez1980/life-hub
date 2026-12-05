@@ -4628,6 +4628,17 @@ class $UserSettingsTable extends UserSettings
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _weekStartMeta = const VerificationMeta(
+    'weekStart',
+  );
+  @override
+  late final GeneratedColumn<String> weekStart = GeneratedColumn<String>(
+    'week_start',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4638,6 +4649,7 @@ class $UserSettingsTable extends UserSettings
     syncState,
     timeZone,
     showUsHolidays,
+    weekStart,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4705,6 +4717,12 @@ class $UserSettingsTable extends UserSettings
         ),
       );
     }
+    if (data.containsKey('week_start')) {
+      context.handle(
+        _weekStartMeta,
+        weekStart.isAcceptableOrUnknown(data['week_start']!, _weekStartMeta),
+      );
+    }
     return context;
   }
 
@@ -4748,6 +4766,10 @@ class $UserSettingsTable extends UserSettings
         DriftSqlType.bool,
         data['${effectivePrefix}show_us_holidays'],
       )!,
+      weekStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}week_start'],
+      ),
     );
   }
 
@@ -4784,6 +4806,9 @@ class UserSettingsRecord extends DataClass
   /// The IANA zone the calendar shows; null means America/Denver.
   final String? timeZone;
   final bool showUsHolidays;
+
+  /// "sunday", "monday" or "saturday"; null means Sunday.
+  final String? weekStart;
   const UserSettingsRecord({
     required this.id,
     required this.owner,
@@ -4793,6 +4818,7 @@ class UserSettingsRecord extends DataClass
     required this.syncState,
     this.timeZone,
     required this.showUsHolidays,
+    this.weekStart,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4813,6 +4839,9 @@ class UserSettingsRecord extends DataClass
       map['time_zone'] = Variable<String>(timeZone);
     }
     map['show_us_holidays'] = Variable<bool>(showUsHolidays);
+    if (!nullToAbsent || weekStart != null) {
+      map['week_start'] = Variable<String>(weekStart);
+    }
     return map;
   }
 
@@ -4830,6 +4859,9 @@ class UserSettingsRecord extends DataClass
           ? const Value.absent()
           : Value(timeZone),
       showUsHolidays: Value(showUsHolidays),
+      weekStart: weekStart == null && nullToAbsent
+          ? const Value.absent()
+          : Value(weekStart),
     );
   }
 
@@ -4849,6 +4881,7 @@ class UserSettingsRecord extends DataClass
       ),
       timeZone: serializer.fromJson<String?>(json['timeZone']),
       showUsHolidays: serializer.fromJson<bool>(json['showUsHolidays']),
+      weekStart: serializer.fromJson<String?>(json['weekStart']),
     );
   }
   @override
@@ -4865,6 +4898,7 @@ class UserSettingsRecord extends DataClass
       ),
       'timeZone': serializer.toJson<String?>(timeZone),
       'showUsHolidays': serializer.toJson<bool>(showUsHolidays),
+      'weekStart': serializer.toJson<String?>(weekStart),
     };
   }
 
@@ -4877,6 +4911,7 @@ class UserSettingsRecord extends DataClass
     SyncState? syncState,
     Value<String?> timeZone = const Value.absent(),
     bool? showUsHolidays,
+    Value<String?> weekStart = const Value.absent(),
   }) => UserSettingsRecord(
     id: id ?? this.id,
     owner: owner ?? this.owner,
@@ -4888,6 +4923,7 @@ class UserSettingsRecord extends DataClass
     syncState: syncState ?? this.syncState,
     timeZone: timeZone.present ? timeZone.value : this.timeZone,
     showUsHolidays: showUsHolidays ?? this.showUsHolidays,
+    weekStart: weekStart.present ? weekStart.value : this.weekStart,
   );
   UserSettingsRecord copyWithCompanion(UserSettingsCompanion data) {
     return UserSettingsRecord(
@@ -4905,6 +4941,7 @@ class UserSettingsRecord extends DataClass
       showUsHolidays: data.showUsHolidays.present
           ? data.showUsHolidays.value
           : this.showUsHolidays,
+      weekStart: data.weekStart.present ? data.weekStart.value : this.weekStart,
     );
   }
 
@@ -4918,7 +4955,8 @@ class UserSettingsRecord extends DataClass
           ..write('serverUpdated: $serverUpdated, ')
           ..write('syncState: $syncState, ')
           ..write('timeZone: $timeZone, ')
-          ..write('showUsHolidays: $showUsHolidays')
+          ..write('showUsHolidays: $showUsHolidays, ')
+          ..write('weekStart: $weekStart')
           ..write(')'))
         .toString();
   }
@@ -4933,6 +4971,7 @@ class UserSettingsRecord extends DataClass
     syncState,
     timeZone,
     showUsHolidays,
+    weekStart,
   );
   @override
   bool operator ==(Object other) =>
@@ -4945,7 +4984,8 @@ class UserSettingsRecord extends DataClass
           other.serverUpdated == this.serverUpdated &&
           other.syncState == this.syncState &&
           other.timeZone == this.timeZone &&
-          other.showUsHolidays == this.showUsHolidays);
+          other.showUsHolidays == this.showUsHolidays &&
+          other.weekStart == this.weekStart);
 }
 
 class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
@@ -4957,6 +4997,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
   final Value<SyncState> syncState;
   final Value<String?> timeZone;
   final Value<bool> showUsHolidays;
+  final Value<String?> weekStart;
   final Value<int> rowid;
   const UserSettingsCompanion({
     this.id = const Value.absent(),
@@ -4967,6 +5008,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     this.syncState = const Value.absent(),
     this.timeZone = const Value.absent(),
     this.showUsHolidays = const Value.absent(),
+    this.weekStart = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   UserSettingsCompanion.insert({
@@ -4978,6 +5020,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     this.syncState = const Value.absent(),
     this.timeZone = const Value.absent(),
     this.showUsHolidays = const Value.absent(),
+    this.weekStart = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        owner = Value(owner),
@@ -4991,6 +5034,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     Expression<String>? syncState,
     Expression<String>? timeZone,
     Expression<bool>? showUsHolidays,
+    Expression<String>? weekStart,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5002,6 +5046,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
       if (syncState != null) 'sync_state': syncState,
       if (timeZone != null) 'time_zone': timeZone,
       if (showUsHolidays != null) 'show_us_holidays': showUsHolidays,
+      if (weekStart != null) 'week_start': weekStart,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5015,6 +5060,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     Value<SyncState>? syncState,
     Value<String?>? timeZone,
     Value<bool>? showUsHolidays,
+    Value<String?>? weekStart,
     Value<int>? rowid,
   }) {
     return UserSettingsCompanion(
@@ -5026,6 +5072,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
       syncState: syncState ?? this.syncState,
       timeZone: timeZone ?? this.timeZone,
       showUsHolidays: showUsHolidays ?? this.showUsHolidays,
+      weekStart: weekStart ?? this.weekStart,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5059,6 +5106,9 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     if (showUsHolidays.present) {
       map['show_us_holidays'] = Variable<bool>(showUsHolidays.value);
     }
+    if (weekStart.present) {
+      map['week_start'] = Variable<String>(weekStart.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5076,6 +5126,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
           ..write('syncState: $syncState, ')
           ..write('timeZone: $timeZone, ')
           ..write('showUsHolidays: $showUsHolidays, ')
+          ..write('weekStart: $weekStart, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10685,6 +10736,7 @@ typedef $$UserSettingsTableCreateCompanionBuilder =
       Value<SyncState> syncState,
       Value<String?> timeZone,
       Value<bool> showUsHolidays,
+      Value<String?> weekStart,
       Value<int> rowid,
     });
 typedef $$UserSettingsTableUpdateCompanionBuilder =
@@ -10697,6 +10749,7 @@ typedef $$UserSettingsTableUpdateCompanionBuilder =
       Value<SyncState> syncState,
       Value<String?> timeZone,
       Value<bool> showUsHolidays,
+      Value<String?> weekStart,
       Value<int> rowid,
     });
 
@@ -10749,6 +10802,11 @@ class $$UserSettingsTableFilterComposer
     column: $table.showUsHolidays,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get weekStart => $composableBuilder(
+    column: $table.weekStart,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$UserSettingsTableOrderingComposer
@@ -10799,6 +10857,11 @@ class $$UserSettingsTableOrderingComposer
     column: $table.showUsHolidays,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get weekStart => $composableBuilder(
+    column: $table.weekStart,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UserSettingsTableAnnotationComposer
@@ -10839,6 +10902,9 @@ class $$UserSettingsTableAnnotationComposer
     column: $table.showUsHolidays,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get weekStart =>
+      $composableBuilder(column: $table.weekStart, builder: (column) => column);
 }
 
 class $$UserSettingsTableTableManager
@@ -10884,6 +10950,7 @@ class $$UserSettingsTableTableManager
                 Value<SyncState> syncState = const Value.absent(),
                 Value<String?> timeZone = const Value.absent(),
                 Value<bool> showUsHolidays = const Value.absent(),
+                Value<String?> weekStart = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserSettingsCompanion(
                 id: id,
@@ -10894,6 +10961,7 @@ class $$UserSettingsTableTableManager
                 syncState: syncState,
                 timeZone: timeZone,
                 showUsHolidays: showUsHolidays,
+                weekStart: weekStart,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -10906,6 +10974,7 @@ class $$UserSettingsTableTableManager
                 Value<SyncState> syncState = const Value.absent(),
                 Value<String?> timeZone = const Value.absent(),
                 Value<bool> showUsHolidays = const Value.absent(),
+                Value<String?> weekStart = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserSettingsCompanion.insert(
                 id: id,
@@ -10916,6 +10985,7 @@ class $$UserSettingsTableTableManager
                 syncState: syncState,
                 timeZone: timeZone,
                 showUsHolidays: showUsHolidays,
+                weekStart: weekStart,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

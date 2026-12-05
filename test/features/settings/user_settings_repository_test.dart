@@ -61,6 +61,19 @@ void main() {
     expect((await repo.read()).timeZone, 'America/Denver');
   });
 
+  test('the week starts on Sunday until another day is chosen', () async {
+    expect((await repo.read()).weekStart, WeekStart.sunday);
+    await repo.setWeekStart(WeekStart.monday);
+    await repo.setShowUsHolidays(true);
+    expect(
+      await repo.read(),
+      const PlannerSettings(showUsHolidays: true, weekStart: WeekStart.monday),
+    );
+    expect((await db.select(db.userSettings).getSingle()).weekStart, 'monday');
+    await db.customStatement("UPDATE user_settings SET week_start = 'tuesday'");
+    expect((await repo.read()).weekStart, WeekStart.sunday, reason: 'unknown reads as Sunday');
+  });
+
   test('two devices of one account share one settings record', () async {
     final server = FakeSyncServer();
     final other = memoryDatabase();

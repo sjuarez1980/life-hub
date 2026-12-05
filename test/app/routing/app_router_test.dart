@@ -6,9 +6,18 @@ import 'package:life_hub/app/routing/app_section.dart';
 import 'package:life_hub/app/shell/side_menu.dart';
 import 'package:life_hub/app/widgets/empty_state.dart';
 import 'package:life_hub/app/widgets/script_title.dart';
+import 'package:life_hub/features/calendar/monthly/monthly_page.dart';
 import 'package:life_hub/features/settings/settings_page.dart';
 
 import '../../helpers/pump_app.dart';
+
+/// What each section shows: its own page where one is built, otherwise
+/// its empty state.
+Finder pageOf(AppSection section) => switch (section) {
+  AppSection.settings => find.byType(SettingsPage),
+  AppSection.monthly => find.byType(MonthlyPage),
+  _ => find.text(section.emptyMessage),
+};
 
 void main() {
   test('every section has a unique path', () {
@@ -29,10 +38,8 @@ void main() {
       } else {
         expect(find.widgetWithText(ScriptTitle, section.label), findsOneWidget);
       }
-      if (section == AppSection.settings) {
-        expect(find.byType(SettingsPage), findsOneWidget);
-      } else {
-        expect(find.text(section.emptyMessage), findsOneWidget);
+      expect(pageOf(section), findsOneWidget);
+      if (section != AppSection.settings && section != AppSection.monthly) {
         expect(find.byType(EmptyState), findsOneWidget);
       }
 
@@ -55,12 +62,7 @@ void main() {
       routerOf(tester).go(section.path);
       await tester.pumpAndSettle();
       expect(currentPath(tester), section.path);
-      expect(
-        section == AppSection.settings
-            ? find.byType(SettingsPage)
-            : find.text(section.emptyMessage),
-        findsOneWidget,
-      );
+      expect(pageOf(section), findsOneWidget);
     }
   });
 

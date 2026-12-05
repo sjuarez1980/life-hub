@@ -6,12 +6,14 @@ import 'package:life_hub/features/calendar/calendar_providers.dart';
 import 'package:life_hub/features/settings/data/user_settings_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings → Calendar: the time zone and whether US holidays show.
+/// Settings → Calendar: the time zone, the first day of the week and
+/// whether US holidays show.
 class CalendarSettingsCard extends ConsumerWidget {
   const CalendarSettingsCard({super.key});
 
   static const holidaysLabel = 'Show US holidays';
   static const timeZoneLabel = 'Time zone';
+  static const weekStartLabel = 'Week starts on';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,6 +40,24 @@ class CalendarSettingsCard extends ConsumerWidget {
                 await repository.setTimeZone(zone);
               }
             },
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.view_week_outlined),
+            title: const Text(weekStartLabel),
+            trailing: DropdownButton<WeekStart>(
+              value: settings.weekStart,
+              underline: const SizedBox.shrink(),
+              onChanged: (start) {
+                if (start != null && start != settings.weekStart) {
+                  repository.setWeekStart(start);
+                }
+              },
+              items: [
+                for (final start in WeekStart.values)
+                  DropdownMenuItem(value: start, child: Text(start.label)),
+              ],
+            ),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
