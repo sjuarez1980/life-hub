@@ -24,6 +24,27 @@ Future<void> dropListColumns(AppDatabase db) async {
   }
 }
 
+/// Takes away the settings columns added at version 10 (Step 1.9).
+Future<void> dropSettingsColumns(AppDatabase db) async {
+  for (final column in [
+    'display_name',
+    'avatar',
+    'date_format',
+    'default_calendar_view',
+    'default_reminder_minutes',
+    'theme_mode',
+    'font_size',
+    'weather_city',
+    'weather_lat',
+    'weather_lon',
+    'notifications',
+    'dashboard_layout',
+    'privacy_mode',
+  ]) {
+    await db.customStatement('ALTER TABLE user_settings DROP COLUMN $column');
+  }
+}
+
 void main() {
   test('a version 1 database (before tasks) gains the task tables and keeps its data',
       () async {
@@ -170,6 +191,7 @@ void main() {
     await db.customStatement('DROP TABLE file_cache');
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_start');
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_end');
+    await dropSettingsColumns(db);
     await db.customStatement('PRAGMA user_version = 3');
     await db.close();
 
@@ -224,6 +246,7 @@ void main() {
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_end');
     await db.customStatement('ALTER TABLE notes DROP COLUMN links');
     await dropListColumns(db);
+    await dropSettingsColumns(db);
     await db.customStatement('PRAGMA user_version = 4');
     await db.close();
 
@@ -257,6 +280,7 @@ void main() {
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_end');
     await db.customStatement('ALTER TABLE notes DROP COLUMN links');
     await dropListColumns(db);
+    await dropSettingsColumns(db);
     await db.customStatement('PRAGMA user_version = 5');
     await db.close();
 
@@ -300,6 +324,7 @@ void main() {
     );
     await db.customStatement('ALTER TABLE notes DROP COLUMN links');
     await dropListColumns(db);
+    await dropSettingsColumns(db);
     await db.customStatement('PRAGMA user_version = 6');
     await db.close();
 
@@ -344,6 +369,7 @@ void main() {
       "('noteaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Gate code')",
     );
     await dropListColumns(db);
+    await dropSettingsColumns(db);
     await db.customStatement('PRAGMA user_version = 7');
     await db.close();
 
@@ -385,6 +411,7 @@ void main() {
       'INSERT INTO list_items (id, owner, client_updated, list_id, name, quantity) VALUES '
       "('itemaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'listaaaaaaaaaa1', 'Milk', '2')",
     );
+    await dropSettingsColumns(db);
     await db.customStatement('PRAGMA user_version = 8');
     await db.close();
 
@@ -395,6 +422,34 @@ void main() {
     final item = await db.select(db.listItems).getSingle();
     expect((item.name, item.quantity, item.priority), ('Milk', '2', TaskPriority.none));
     expect((item.unit, item.category, item.dueDate, item.sourceType), (null, null, null, null));
+  });
+
+  test('a version 9 database (before Settings) keeps its settings', () async {
+    final dir = await Directory.systemTemp.createTemp('life_hub_db');
+    addTearDown(() async {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // Left for the system to clean up.
+      }
+    });
+    final file = File('${dir.path}/app.sqlite');
+
+    var db = AppDatabase(NativeDatabase(file));
+    await dropSettingsColumns(db);
+    await db.customStatement(
+      'INSERT INTO user_settings (id, owner, client_updated, time_zone, week_start) VALUES '
+      "('settingsaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Europe/London', 'monday')",
+    );
+    await db.customStatement('PRAGMA user_version = 9');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    final row = await db.select(db.userSettings).getSingle();
+    expect((row.timeZone, row.weekStart, row.displayName), ('Europe/London', 'monday', null));
+    expect((row.avatar, row.notifications, row.privacyMode), ('', '{}', false));
+    expect(row.defaultReminderMinutes, isEmpty);
   });
 
   test('categories, tags and tasks sync, and are cleared on sign-out', () async {

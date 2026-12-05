@@ -11,9 +11,12 @@ import 'package:life_hub/app/widgets/planner_card.dart';
 import 'package:life_hub/core/auth/auth_state.dart';
 import 'package:life_hub/core/auth/server_address.dart';
 import 'package:life_hub/features/settings/calendar_settings_card.dart';
+import 'package:life_hub/features/settings/settings_sections.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings: the account (server mode) or the device-only storage note.
+/// Settings: the account (server mode) or the device-only storage note,
+/// then Profile, Appearance, Calendar, Notifications, Data and privacy,
+/// and About.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
@@ -76,10 +79,15 @@ class SettingsPage extends StatelessWidget {
                 ),
                 _ => const SizedBox.shrink(),
               },
-              if (state is SignedIn || state is DeviceOnly) ...[
-                const SizedBox(height: AppSpacing.lg),
-                const CalendarSettingsCard(),
-              ],
+              if (state is SignedIn || state is DeviceOnly)
+                for (final card in const [
+                  ProfileCard(),
+                  AppearanceCard(),
+                  CalendarSettingsCard(),
+                  NotificationsCard(),
+                  DataPrivacyCard(),
+                  AboutCard(),
+                ]) ...[const SizedBox(height: AppSpacing.lg), card],
               if (kDebugMode) ...[
                 const SizedBox(height: AppSpacing.lg),
                 Wrap(

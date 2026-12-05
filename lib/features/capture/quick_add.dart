@@ -178,8 +178,14 @@ class _QuickAddState extends ConsumerState<QuickAdd> {
                   title: Value(title),
                   dueDate: Value(_date),
                   dueTime: Value(_date == null ? null : _time),
+                  // A reminder rings at its time; a dated task gets the
+                  // default reminders from Settings.
                   reminderMinutes: Value(
-                    _type == CaptureType.reminder ? const [0] : const [],
+                    _type == CaptureType.reminder
+                        ? const [0]
+                        : _date == null
+                        ? const []
+                        : _defaultReminders(),
                   ),
                 ),
               );
@@ -197,6 +203,7 @@ class _QuickAddState extends ConsumerState<QuickAdd> {
                   startDate: Value(date),
                   allDay: Value(!timed),
                   startTime: Value(_time),
+                  reminderMinutes: Value(settings.defaultReminderMinutes),
                 ),
                 defaultZone: settings.timeZone,
               );
@@ -377,6 +384,9 @@ class _QuickAddState extends ConsumerState<QuickAdd> {
   }
 
   /// The quick-add list's id for the open planner, if one is open.
+  List<int> _defaultReminders() =>
+      ref.read(plannerSettingsProvider).value?.defaultReminderMinutes ?? const [];
+
   String? _quickListIdOrNull() {
     try {
       return ListRepository.quickListId(ref.read(localWriterProvider).ownerId);

@@ -88,4 +88,7 @@ abstract final class AppSizes {
   /// widest an open list gets.
   static const double listsHomeWidth = 360;
   static const double listDetailMaxWidth = 760;
+
+  // Reminder center
+  static const double reminderCenterHeight = 640;
 }

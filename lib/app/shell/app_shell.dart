@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:life_hub/app/layout/breakpoints.dart';
 import 'package:life_hub/app/routing/app_section.dart';
@@ -8,13 +9,16 @@ import 'package:life_hub/app/shell/side_menu.dart';
 import 'package:life_hub/app/shell/side_menu_controller.dart';
 import 'package:life_hub/app/theme/app_spacing.dart';
 import 'package:life_hub/app/theme/planner_colors.dart';
+import 'package:life_hub/features/calendar/calendar_providers.dart';
+import 'package:life_hub/features/reminders/reminder_center.dart';
+import 'package:life_hub/features/settings/data/user_settings_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The frame around every section. Navigation adapts to the window width:
 /// - compact (< 600dp): bottom bar + "More" drawer, add button as a FAB
 /// - medium (600–839dp): icon rail that can expand to show labels
 /// - expanded (840dp+): full side menu that can collapse to an icon rail
-class AppShell extends StatefulWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({
     super.key,
     required this.navigationShell,
@@ -27,17 +31,16 @@ class AppShell extends StatefulWidget {
   final bool enableKeyboardShortcuts;
 
   @override
-  State<AppShell> createState() => _AppShellState();
+  ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends ConsumerState<AppShell> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
   /// Medium-width rail showing labels. Not saved: resets each session.
   bool _railLabels = false;
 
-  AppSection get _current =>
-      AppSection.values[widget.navigationShell.currentIndex];
+  AppSection get _current => AppSection.values[widget.navigationShell.currentIndex];
 
   void _go(AppSection section) {
     widget.navigationShell.goBranch(
@@ -50,40 +53,42 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final size = Breakpoints.of(MediaQuery.sizeOf(context).width);
-    return AppShortcuts(
-      enabled: widget.enableKeyboardShortcuts,
-      onSearch: () => QuickActions.openSearch(context),
-      onNewItem: () => QuickActions.openAdd(context),
-      child: switch (size) {
-        WindowSize.compact => _compact(context),
-        WindowSize.medium => _withSideNav(
-          SectionRail(
-            selected: _current,
-            onSelected: _go,
-            extended: _railLabels,
-            onToggle: () => setState(() => _railLabels = !_railLabels),
-            toggleTooltip: _railLabels ? 'Hide labels' : 'Show labels',
+    return ReminderPermissionPrompt(
+      child: AppShortcuts(
+        enabled: widget.enableKeyboardShortcuts,
+        onSearch: () => QuickActions.openSearch(context),
+        onNewItem: () => QuickActions.openAdd(context),
+        child: switch (size) {
+          WindowSize.compact => _compact(context),
+          WindowSize.medium => _withSideNav(
+            SectionRail(
+              selected: _current,
+              onSelected: _go,
+              extended: _railLabels,
+              onToggle: () => setState(() => _railLabels = !_railLabels),
+              toggleTooltip: _railLabels ? 'Hide labels' : 'Show labels',
+            ),
           ),
-        ),
-        WindowSize.expanded => ListenableBuilder(
-          listenable: widget.sideMenu,
-          builder: (context, _) => _withSideNav(
-            widget.sideMenu.collapsed
-                ? SectionRail(
-                    selected: _current,
-                    onSelected: _go,
-                    extended: false,
-                    onToggle: widget.sideMenu.toggle,
-                    toggleTooltip: 'Expand menu',
-                  )
-                : SideMenu(
-                    selected: _current,
-                    onSelected: _go,
-                    onCollapse: widget.sideMenu.toggle,
-                  ),
+          WindowSize.expanded => ListenableBuilder(
+            listenable: widget.sideMenu,
+            builder: (context, _) => _withSideNav(
+              widget.sideMenu.collapsed
+                  ? SectionRail(
+                      selected: _current,
+                      onSelected: _go,
+                      extended: false,
+                      onToggle: widget.sideMenu.toggle,
+                      toggleTooltip: 'Expand menu',
+                    )
+                  : SideMenu(
+                      selected: _current,
+                      onSelected: _go,
+                      onCollapse: widget.sideMenu.toggle,
+                    ),
+            ),
           ),
-        ),
-      },
+        },
+      ),
     );
   }
 
@@ -98,9 +103,23 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  /// The section the Calendar tab opens: the default calendar view.
+  AppSection get _calendarSection =>
+      switch ((ref.watch(plannerSettingsProvider).value ?? const PlannerSettings()).calendarView) {
+        DefaultCalendarView.monthly => AppSection.monthly,
+        DefaultCalendarView.weekly => AppSection.weekly,
+        DefaultCalendarView.daily => AppSection.daily,
+      };
+
   Widget _compact(BuildContext context) {
     final current = _current;
-    final barIndex = _bottomBarSections.indexOf(current);
+    final calendar = _calendarSection;
+    final sections = [for (final s in _bottomBarSections) s == AppSection.monthly ? calendar : s];
+    var barIndex = sections.indexOf(current);
+    // The month and week pages both belong to the Calendar tab.
+    if (barIndex == -1 && (current == AppSection.monthly || current == AppSection.weekly)) {
+      barIndex = 1;
+    }
     return Scaffold(
       key: _scaffoldKey,
       body: widget.navigationShell,
@@ -111,12 +130,12 @@ class _AppShellState extends State<AppShell> {
       ),
       bottomNavigationBar: NavigationBar(
         // Sections without their own tab highlight "More".
-        selectedIndex: barIndex == -1 ? _bottomBarSections.length : barIndex,
+        selectedIndex: barIndex == -1 ? sections.length : barIndex,
         onDestinationSelected: (i) {
-          if (i == _bottomBarSections.length) {
+          if (i == sections.length) {
             _scaffoldKey.currentState!.openDrawer();
           } else {
-            _go(_bottomBarSections[i]);
+            _go(sections[i]);
           }
         },
         destinations: [
@@ -126,10 +145,7 @@ class _AppShellState extends State<AppShell> {
               selectedIcon: Icon(section.selectedIcon),
               label: label,
             ),
-          const NavigationDestination(
-            icon: Icon(Icons.more_horiz),
-            label: 'More',
-          ),
+          const NavigationDestination(icon: Icon(Icons.more_horiz), label: 'More'),
         ],
       ),
       drawer: _MoreDrawer(
@@ -176,8 +192,7 @@ class _MoreDrawer extends StatelessWidget {
           ),
           child: Text(
             'All sections',
-            style: Theme.of(context).textTheme.titleSmall
-                ?.copyWith(color: planner.mutedText),
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(color: planner.mutedText),
           ),
         ),
         for (final section in AppSection.values)

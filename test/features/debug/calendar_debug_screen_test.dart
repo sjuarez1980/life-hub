@@ -106,9 +106,17 @@ void main() {
   testWidgets('turning on US holidays in Settings shows them on the calendar', (tester) async {
     await pumpApp(tester, width: TestWidths.expanded, location: '/settings');
     await tester.ensureVisible(find.text(CalendarSettingsCard.holidaysLabel));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(CalendarSettingsCard.holidaysLabel));
     await tester.pumpAndSettle();
-    expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isTrue);
+    expect(
+      tester
+          .widget<SwitchListTile>(
+            find.widgetWithText(SwitchListTile, CalendarSettingsCard.holidaysLabel),
+          )
+          .value,
+      isTrue,
+    );
     unawaited(routerOf(tester).push(calendarDebugPath));
     await tester.pumpAndSettle();
     expect(find.textContaining('US holidays on'), findsOneWidget);
@@ -117,10 +125,11 @@ void main() {
   testWidgets('the time zone picker searches and saves', (tester) async {
     await pumpApp(tester, width: TestWidths.compact, location: '/settings');
     await tester.ensureVisible(find.text(CalendarSettingsCard.timeZoneLabel));
+    await tester.pumpAndSettle();
     expect(find.text('America/Denver'), findsOneWidget);
     await tester.tap(find.text(CalendarSettingsCard.timeZoneLabel));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'new york');
+    await tester.enterText(find.byType(TextField).last, 'new york');
     await tester.pumpAndSettle();
     await tester.tap(find.text('America/New York'));
     await tester.pumpAndSettle();
@@ -129,7 +138,7 @@ void main() {
 
     await tester.tap(find.text(CalendarSettingsCard.timeZoneLabel));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'zzzz');
+    await tester.enterText(find.byType(TextField).last, 'zzzz');
     await tester.pumpAndSettle();
     expect(find.text('No time zone matches.'), findsOneWidget);
     await tester.tap(find.text('Cancel'));

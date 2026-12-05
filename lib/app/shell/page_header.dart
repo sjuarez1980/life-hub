@@ -6,11 +6,12 @@ import 'package:life_hub/app/theme/app_spacing.dart';
 import 'package:life_hub/app/theme/planner_colors.dart';
 import 'package:life_hub/app/widgets/script_title.dart';
 import 'package:life_hub/core/utils/dates.dart';
+import 'package:life_hub/features/reminders/reminder_center.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Top of every section page: the script page title (or the greeting on
-/// the Dashboard), the sync status and, on medium and wider windows, the
-/// global add button.
+/// the Dashboard), the sync status, the reminder bell and, on medium and
+/// wider windows, the global add button.
 /// On compact windows the add button is the shell's FAB instead.
 class PageHeader extends StatelessWidget {
   const PageHeader({super.key, required this.section, this.now});
@@ -40,6 +41,7 @@ class PageHeader extends StatelessWidget {
           Expanded(child: title),
           const SizedBox(width: AppSpacing.sm),
           SyncStatusIndicator(compact: compact),
+          const ReminderBell(),
           if (!compact) ...[
             const SizedBox(width: AppSpacing.md),
             FilledButton.icon(

@@ -164,6 +164,18 @@
 - [x] Unit, widget, backend and real-server tests: reorder (including renumbering when there is no room), grouping, fast-add parsing, aisle guesses, templates, the single-active-grocery rule (app and server), two-device check-off, and layouts at 320/400/700/1280/1920
 - [ ] Assigning an item to a person and showing which recipe or project added it wait for People, Recipes and Projects (the fields are stored now)
 
+### Step 1.9 — Settings and reminders
+
+- [x] Backend migration `1796342412_settings.js`: user_settings gains display_name, avatar (protected image, 5 MB), date_format, default_calendar_view, default_reminder_minutes, theme_mode, font_size, weather_city with weather_lat/weather_lon, notifications (per kind), dashboard_layout (filled in Step 1.10) and privacy_mode. Drift schema version 10, upgrade from 9
+- [x] Settings page: Profile (name, photo, date format, weather city found with Open-Meteo's free city search), Appearance (theme and text size apply at once; dashboard layout placeholder), Calendar (time zone, week start, day hours, the view the Calendar tab opens, default reminders for new tasks and events, US holidays), Notifications (permission status and a toggle per kind), Data and privacy (privacy mode; export and delete placeholders), About (version, server, sign out)
+- [x] Date format used by the editors; removing the profile photo now also removes it on the server (an empty file field is sent)
+- [x] Android reminders (flutter_local_notifications 23.0.4): planned for the next 14 days (at most 64 at once) from tasks and events with reminders, kept in step after every change, sync and hourly; completed, deleted or turned-off items are cancelled. All-day items count from 9 AM. Optional daily and weekly planning prompts. Privacy mode hides what a reminder is about on the lock screen
+- [x] Permission: an explanation first ("Turn on reminders?"), then Android's notification and exact-alarm questions; "Not now" and "Don't allow" are remembered, and reminders are delivered a little late rather than not at all when exact alarms are refused
+- [x] Reminder center (bell in every page header, badge for overdue tasks) on every platform, including the web: overdue tasks and the coming week; tapping opens the item
+- [x] Unit, widget, backend and real-server tests: the planner (kinds, repeats, all-day, prompts, time zones, overdue), the scheduler service with a fake phone (schedule, reschedule, cancel, privacy, inexact, permission denied), the permission dialog (approve, deny, not now, web), the Settings sections at 400/700/1280/1920, the city search, and two-device settings and photo sync
+- [ ] Not checked on a real phone or emulator yet: notification delivery and the Android permission dialogs
+- [ ] Export, delete-all and the dashboard layout editor come in later steps; the date format is used in editors and the reminder center so far
+
 ## Phase 2 — Family and household
 
 ## Phase 3 — Personal management

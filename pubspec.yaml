@@ -50,6 +50,8 @@ dependencies:
   flutter_riverpod: 3.5.0
   timezone: 0.11.2
   file_picker: 13.4.1
+  flutter_local_notifications: 23.0.4
+  package_info_plus: 10.2.2
 
 dev_dependencies:
   flutter_test:

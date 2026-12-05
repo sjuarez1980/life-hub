@@ -2,6 +2,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -778,6 +779,61 @@ void _serverTests() {
       await tablet.sync();
       await phone.sync();
       expect(await phoneLists.watchItems(grocery).first, isEmpty);
+    });
+  });
+
+  group('settings (Step 1.9)', () {
+    test('every setting and the profile photo reach the other device; removing the photo '
+        'removes it on the server', () async {
+      final phone = await device();
+      // The tablet's later edit must look newer than the phone's.
+      final tablet = await device(clock: () => DateTime.now().toUtc().add(const Duration(minutes: 1)));
+      final settings = UserSettingsRepository(phone.db, phone.writer);
+      final photo = base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      );
+      await settings.setDisplayName('Sam');
+      await settings.setDateOrder(DateOrder.ymd);
+      await settings.setCalendarView(DefaultCalendarView.daily);
+      await settings.setDefaultReminders([30, 1440]);
+      await settings.setTheme(ThemePreference.dark);
+      await settings.setFontSize(FontSize.larger);
+      await settings.setWeatherCity(const WeatherCity('Denver, Colorado', 39.74, -104.98));
+      await settings.setNotification(ReminderKind.bill, false);
+      await settings.setNotification(ReminderKind.weeklyPlanning, true);
+      await settings.setPrivacyMode(true);
+      await settings.setAvatar(
+        fileName: 'me.png',
+        bytes: photo,
+        keep: FileStore(phone.db, phone.backend.downloadFile).keep,
+      );
+      await phone.sync();
+      await tablet.sync();
+      expect(await phone.outboxSize(), 0, reason: 'the server accepted everything');
+
+      final onTablet = await UserSettingsRepository(tablet.db, tablet.writer).read();
+      expect(
+        (onTablet.displayName, onTablet.dateOrder, onTablet.calendarView, onTablet.theme),
+        ('Sam', DateOrder.ymd, DefaultCalendarView.daily, ThemePreference.dark),
+      );
+      expect((onTablet.fontSize, onTablet.privacyMode), (FontSize.larger, true));
+      expect(onTablet.defaultReminderMinutes, [30, 1440]);
+      expect(onTablet.weatherCity, const WeatherCity('Denver, Colorado', 39.74, -104.98));
+      expect(onTablet.notifications.isOn(ReminderKind.bill), isFalse);
+      expect(onTablet.notifications.isOn(ReminderKind.weeklyPlanning), isTrue);
+      final avatar = onTablet.avatar!;
+      expect(avatar, startsWith('me'));
+      final tabletFiles = FileStore(tablet.db, tablet.backend.downloadFile);
+      final id = UserSettingsRepository(tablet.db, tablet.writer).recordId;
+      expect(await tabletFiles.read('user_settings', id, 'avatar', avatar), photo);
+
+      // The tablet removes the photo; the server and the phone lose it too.
+      await UserSettingsRepository(tablet.db, tablet.writer).clearAvatar();
+      await tablet.sync();
+      await phone.sync();
+      final stored = await admin.collection('user_settings').getOne(id);
+      expect(stored.getStringValue('avatar'), isEmpty);
+      expect((await settings.read()).avatar, isNull);
     });
   });
 }

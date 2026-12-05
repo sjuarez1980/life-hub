@@ -108,4 +108,28 @@ class UserSettings extends Table with OwnedRecord {
   /// the day); null means 06:00 and 22:00.
   TextColumn get dayStart => text().nullable()();
   TextColumn get dayEnd => text().nullable()();
+
+  // Step 1.9. Null or empty text means the default (see PlannerSettings).
+  TextColumn get displayName => text().nullable()();
+
+  /// The profile photo's stored file name (a file field; empty for none).
+  TextColumn get avatar => text().withDefault(const Constant(''))();
+  TextColumn get dateFormat => text().nullable()();
+  TextColumn get defaultCalendarView => text().nullable()();
+
+  /// Minutes before, as a JSON array, that new tasks and events start with.
+  TextColumn get defaultReminderMinutes =>
+      text().map(const IntListConverter()).withDefault(const Constant('[]'))();
+  TextColumn get themeMode => text().nullable()();
+  TextColumn get fontSize => text().nullable()();
+  TextColumn get weatherCity => text().nullable()();
+  RealColumn get weatherLat => real().nullable()();
+  RealColumn get weatherLon => real().nullable()();
+
+  /// Which reminders are on, as a JSON object of kind → bool.
+  TextColumn get notifications => text().withDefault(const Constant('{}'))();
+
+  /// The dashboard's cards (JSON; Step 1.10).
+  TextColumn get dashboardLayout => text().withDefault(const Constant('{}'))();
+  BoolColumn get privacyMode => boolean().withDefault(const Constant(false))();
 }

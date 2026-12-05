@@ -37,14 +37,15 @@ class RecordCodec {
   }
 
   /// The JSON to send for [local]: without device-only columns, and without
-  /// file fields (files go up separately, see SyncBackend.uploadFile).
+  /// file fields (files go up separately, see SyncBackend.uploadFile). An
+  /// empty file field is sent, so removing a file removes it on the server.
   ServerRecord toServer(TableInfo<Table, Object?> table, LocalRecord local) {
     final files = AppDatabase.fileFields[table.actualTableName] ?? const {};
     final json = AppDatabase.jsonFields[table.actualTableName] ?? const {};
     return {
       for (final column in table.$columns)
         if (!localOnlyColumns.contains(column.name) &&
-            !files.contains(column.name) &&
+            !(files.contains(column.name) && (local[column.name] ?? '') != '') &&
             column.type != DriftSqlType.blob)
           column.name: json.contains(column.name)
               ? _decodeJson(local[column.name])

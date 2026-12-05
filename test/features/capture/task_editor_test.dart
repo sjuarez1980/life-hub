@@ -315,16 +315,18 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(Navigator).first),
     );
-    final task = (await tester.runAsync(() async {
-      final repo = container.read(taskRepositoryProvider);
-      final id = await repo.add(
+    final repo = container.read(taskRepositoryProvider);
+    final id = (await tester.runAsync(
+      () => repo.add(
         TasksCompanion(
           title: const Value('Old title'),
           dueDate: Value(LocalDate.today()),
         ),
-      );
-      return repo.find(id);
-    }))!;
+      ),
+    ))!;
+    // Let the app's live queries catch up before reading outside them.
+    await tester.pumpAndSettle();
+    final task = (await tester.runAsync(() => repo.find(id)))!;
     final result = open(tester, task: task);
     await tester.pumpAndSettle();
     expect(find.text(TaskEditor.editTitle), findsOneWidget);
@@ -340,7 +342,7 @@ void main() {
     await save(tester);
 
     expect(await result, task.id);
-    final saved = await db.select(db.tasks).getSingle();
+    final saved = (await tester.runAsync(() => db.select(db.tasks).getSingle()))!;
     expect((saved.title, saved.status), ('New title', TaskStatus.completed));
     expect(saved.completedAt, isNotNull);
     expect(saved.dueDate, LocalDate.today());

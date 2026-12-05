@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:life_hub/app/theme/app_spacing.dart';
 import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/dates.dart';
+import 'package:life_hub/features/calendar/calendar_providers.dart';
 import 'package:life_hub/features/capture/domain/repeat_choice.dart';
 import 'package:life_hub/features/capture/widgets/editor_fields.dart';
 import 'package:life_hub/features/capture/widgets/editor_frame.dart';
@@ -129,9 +130,17 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
     _repeat = RepeatChoice.fromRule(t?.recurrence, t?.dueDate ?? today);
     _focus = t?.focusDate != null;
     _section = t?.section;
-    _reminder = (t?.reminderMinutes.isEmpty ?? true)
+    // A new task starts with the first default reminder from Settings.
+    _reminder = t == null
+        ? ref
+              .read(plannerSettingsProvider)
+              .value
+              ?.defaultReminderMinutes
+              .where(reminderChoices.containsKey)
+              .firstOrNull
+        : t.reminderMinutes.isEmpty
         ? null
-        : t!.reminderMinutes.first;
+        : t.reminderMinutes.first;
     _initial = _values;
     for (final c in [_title, _notes, _estimate]) {
       c.addListener(() => setState(() {}));

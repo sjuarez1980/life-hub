@@ -1,9 +1,14 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/ids.dart';
 import 'package:life_hub/core/sync/local_writer.dart';
 import 'package:life_hub/core/sync/planner_setup.dart';
 import 'package:life_hub/core/time_zones.dart';
+import 'package:life_hub/features/settings/domain/settings_options.dart';
+
+export 'package:life_hub/features/settings/domain/settings_options.dart';
 
 /// The days a calendar week can start on.
 enum WeekStart {
@@ -33,6 +38,16 @@ class PlannerSettings {
     this.weekStart = WeekStart.sunday,
     this.dayStartHour = defaultDayStart,
     this.dayEndHour = defaultDayEnd,
+    this.displayName,
+    this.avatar,
+    this.dateOrder = DateOrder.mdy,
+    this.calendarView = DefaultCalendarView.monthly,
+    this.defaultReminderMinutes = const [],
+    this.theme = ThemePreference.system,
+    this.fontSize = FontSize.normal,
+    this.weatherCity,
+    this.notifications = const NotificationPrefs(),
+    this.privacyMode = false,
   });
 
   /// The Daily schedule's hours when none are chosen: 6 AM to 10 PM.
@@ -61,27 +76,70 @@ class PlannerSettings {
   final int dayStartHour;
   final int dayEndHour;
 
-  @override
-  bool operator ==(Object other) =>
-      other is PlannerSettings &&
-      other.timeZone == timeZone &&
-      other.showUsHolidays == showUsHolidays &&
-      other.weekStart == weekStart &&
-      other.dayStartHour == dayStartHour &&
-      other.dayEndHour == dayEndHour;
+  /// What the planner calls its person; null when not set.
+  final String? displayName;
+
+  /// The profile photo's stored file name; null for none.
+  final String? avatar;
+
+  final DateOrder dateOrder;
+
+  /// The page the Calendar button opens.
+  final DefaultCalendarView calendarView;
+
+  /// The reminders (minutes before) new tasks and events start with.
+  final List<int> defaultReminderMinutes;
+
+  final ThemePreference theme;
+  final FontSize fontSize;
+  final WeatherCity? weatherCity;
+  final NotificationPrefs notifications;
+
+  /// Lock-screen reminders say only "Reminder", not what for.
+  final bool privacyMode;
+
+  List<Object?> get _fields => [
+    timeZone,
+    showUsHolidays,
+    weekStart,
+    dayStartHour,
+    dayEndHour,
+    displayName,
+    avatar,
+    dateOrder,
+    calendarView,
+    defaultReminderMinutes.join(','),
+    theme,
+    fontSize,
+    weatherCity,
+    notifications,
+    privacyMode,
+  ];
 
   @override
-  int get hashCode =>
-      Object.hash(timeZone, showUsHolidays, weekStart, dayStartHour, dayEndHour);
+  bool operator ==(Object other) {
+    if (other is! PlannerSettings) return false;
+    final a = _fields;
+    final b = other._fields;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hashAll(_fields);
 
   @override
   String toString() =>
       'PlannerSettings($timeZone, holidays: $showUsHolidays, week starts ${weekStart.label}, '
-      'day $dayStartHour–$dayEndHour)';
+      'day $dayStartHour–$dayEndHour, name: $displayName, ${dateOrder.wire}, '
+      '${calendarView.wire}, reminders $defaultReminderMinutes, ${theme.wire}, '
+      '${fontSize.wire}, $weatherCity, privacy: $privacyMode)';
 }
 
 /// Reads and saves the planner's settings: one record per account, synced
-/// like everything else, so every device shows the same time zone.
+/// like everything else, so every device shows the same settings.
 ///
 /// The record's id is worked out from the owner, so two devices saving
 /// settings for one account write the same record (the newer edit wins).
@@ -91,8 +149,14 @@ class UserSettingsRepository {
   final AppDatabase _db;
   final LocalWriter _writer;
 
+  /// The biggest profile photo the server takes.
+  static const maxAvatarBytes = 5 * 1024 * 1024;
+
   /// The id of [owner]'s settings record.
   static String idFor(String owner) => derivedId('user-settings:$owner');
+
+  /// The settings record's id for whoever is signed in.
+  String get recordId => idFor(_writer.ownerId);
 
   Stream<PlannerSettings> watch() => _query().watchSingleOrNull().map(_toSettings);
 
@@ -126,34 +190,115 @@ class UserSettingsRepository {
     );
   }
 
+  /// Changes the display name; blank clears it.
+  Future<void> setDisplayName(String? name) =>
+      _save(UserSettingsCompanion(displayName: Value(_blankToNull(name))));
+
+  Future<void> setDateOrder(DateOrder order) =>
+      _save(UserSettingsCompanion(dateFormat: Value(order.wire)));
+
+  Future<void> setCalendarView(DefaultCalendarView view) =>
+      _save(UserSettingsCompanion(defaultCalendarView: Value(view.wire)));
+
+  /// The reminders new tasks and events start with: minutes before (0 = at
+  /// the time), kept once each, smallest first. Negative minutes are
+  /// refused.
+  Future<void> setDefaultReminders(List<int> minutes) {
+    if (minutes.any((m) => m < 0)) throw ArgumentError('Reminders come before, not after.');
+    return _save(
+      UserSettingsCompanion(defaultReminderMinutes: Value(minutes.toSet().toList()..sort())),
+    );
+  }
+
+  Future<void> setTheme(ThemePreference theme) =>
+      _save(UserSettingsCompanion(themeMode: Value(theme.wire)));
+
+  Future<void> setFontSize(FontSize size) =>
+      _save(UserSettingsCompanion(fontSize: Value(size.wire)));
+
+  /// The weather city, or null for none.
+  Future<void> setWeatherCity(WeatherCity? city) => _save(
+    UserSettingsCompanion(
+      weatherCity: Value(city?.name),
+      weatherLat: Value(city?.latitude),
+      weatherLon: Value(city?.longitude),
+    ),
+  );
+
+  /// Turns one kind of reminder on or off.
+  Future<void> setNotification(ReminderKind kind, bool on) => _writer.transaction(() async {
+    final current = await read();
+    await _save(
+      UserSettingsCompanion(
+        notifications: Value(jsonEncode(current.notifications.withKind(kind, on).toJson())),
+      ),
+    );
+  });
+
+  Future<void> setPrivacyMode(bool on) => _save(UserSettingsCompanion(privacyMode: Value(on)));
+
+  /// Saves a new profile photo. It is queued to upload on the next sync;
+  /// [keep] keeps the bytes on this device meanwhile. Up to 5 MB.
+  Future<void> setAvatar({
+    required String fileName,
+    required Uint8List bytes,
+    Future<void> Function(String collection, String id, String field, Uint8List bytes)? keep,
+  }) async {
+    if (bytes.isEmpty) throw ArgumentError('The photo is empty.');
+    if (bytes.length > maxAvatarBytes) throw ArgumentError('Photos can be up to 5 MB.');
+    final id = recordId;
+    await _writer.transaction(() async {
+      await _ensureRecord();
+      await _writer.attachFile(
+        _db.userSettings,
+        id,
+        field: 'avatar',
+        fileName: fileName,
+        bytes: bytes,
+      );
+    });
+    await keep?.call('user_settings', id, 'avatar', bytes);
+  }
+
+  /// Removes the profile photo.
+  Future<void> clearAvatar() => _save(const UserSettingsCompanion(avatar: Value('')));
+
   Future<void> _save(UserSettingsCompanion changes) => _writer.transaction(() async {
-    final id = idFor(_writer.ownerId);
+    await _ensureRecord();
+    await _writer.update(_db.userSettings, recordId, changes);
+  });
+
+  /// Makes the record (with the values shown until now) if there isn't one.
+  Future<void> _ensureRecord() async {
+    final id = recordId;
     final existing = await (_db.select(
       _db.userSettings,
     )..where((s) => s.id.equals(id) & s.deleted.equals(false))).getSingleOrNull();
-    if (existing != null) {
-      await _writer.update(_db.userSettings, id, changes);
-    } else {
-      final current = await read();
-      await _writer.put(
-        _db.userSettings,
-        id,
-        UserSettingsCompanion(
-          timeZone: Value(current.timeZone),
-          showUsHolidays: Value(current.showUsHolidays),
-          weekStart: Value(current.weekStart.wire),
-          dayStart: Value(PlannerSettings.hourWire(current.dayStartHour)),
-          dayEnd: Value(PlannerSettings.hourWire(current.dayEndHour)),
-        ).copyWith(
-          timeZone: changes.timeZone.present ? changes.timeZone : null,
-          showUsHolidays: changes.showUsHolidays.present ? changes.showUsHolidays : null,
-          weekStart: changes.weekStart.present ? changes.weekStart : null,
-          dayStart: changes.dayStart.present ? changes.dayStart : null,
-          dayEnd: changes.dayEnd.present ? changes.dayEnd : null,
-        ),
-      );
-    }
-  });
+    if (existing != null) return;
+    final current = await read();
+    await _writer.put(
+      _db.userSettings,
+      id,
+      UserSettingsCompanion(
+        timeZone: Value(current.timeZone),
+        showUsHolidays: Value(current.showUsHolidays),
+        weekStart: Value(current.weekStart.wire),
+        dayStart: Value(PlannerSettings.hourWire(current.dayStartHour)),
+        dayEnd: Value(PlannerSettings.hourWire(current.dayEndHour)),
+        displayName: Value(current.displayName),
+        dateFormat: Value(current.dateOrder.wire),
+        defaultCalendarView: Value(current.calendarView.wire),
+        defaultReminderMinutes: Value(current.defaultReminderMinutes),
+        themeMode: Value(current.theme.wire),
+        fontSize: Value(current.fontSize.wire),
+        weatherCity: Value(current.weatherCity?.name),
+        weatherLat: Value(current.weatherCity?.latitude),
+        weatherLon: Value(current.weatherCity?.longitude),
+        notifications: Value(jsonEncode(current.notifications.toJson())),
+        privacyMode: Value(current.privacyMode),
+      ),
+    );
+  }
 
   // The planner's own record first; any other (from before a re-key) after.
   SimpleSelectStatement<$UserSettingsTable, UserSettingsRecord> _query() {
@@ -183,6 +328,16 @@ class UserSettingsRepository {
           weekStart: WeekStart.fromWire(row.weekStart),
           dayStartHour: _hours(row).$1,
           dayEndHour: _hours(row).$2,
+          displayName: _blankToNull(row.displayName),
+          avatar: row.avatar.isEmpty ? null : row.avatar,
+          dateOrder: DateOrder.fromWire(row.dateFormat),
+          calendarView: DefaultCalendarView.fromWire(row.defaultCalendarView),
+          defaultReminderMinutes: row.defaultReminderMinutes,
+          theme: ThemePreference.fromWire(row.themeMode),
+          fontSize: FontSize.fromWire(row.fontSize),
+          weatherCity: _city(row),
+          notifications: NotificationPrefs.fromJson(_json(row.notifications)),
+          privacyMode: row.privacyMode,
         );
 
   /// The saved hours, or the defaults when they are missing or don't make
@@ -195,6 +350,24 @@ class UserSettingsRepository {
     }
     return (start, end);
   }
+
+  static WeatherCity? _city(UserSettingsRecord row) {
+    final name = _blankToNull(row.weatherCity);
+    final lat = row.weatherLat;
+    final lon = row.weatherLon;
+    return name == null || lat == null || lon == null ? null : WeatherCity(name, lat, lon);
+  }
+
+  static Object? _json(String text) {
+    try {
+      return jsonDecode(text);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  static String? _blankToNull(String? text) =>
+      text == null || text.trim().isEmpty ? null : text.trim();
 }
 
 /// Keeps the settings record's id in step with its owner when a

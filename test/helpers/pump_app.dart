@@ -12,6 +12,8 @@ import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/sync/connect_controller.dart';
 import 'package:life_hub/core/sync/sync_backend.dart';
 import 'package:life_hub/core/sync/sync_controller.dart';
+import 'package:life_hub/features/reminders/reminder_providers.dart';
+import 'package:life_hub/features/reminders/reminder_scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_sync_backend.dart';
@@ -52,7 +54,8 @@ Future<AuthController> deviceOnlyAuth({
 }
 
 /// Pumps the whole app at [width] x [height] logical pixels. Without [auth]
-/// the app runs in device-only mode. The controller is disposed when the
+/// the app runs in device-only mode. [reminders] stands in for the phone's
+/// notification scheduler. The controller is disposed when the
 /// test ends (stopping its refresh timer), so tests must not dispose it.
 Future<void> pumpApp(
   WidgetTester tester, {
@@ -65,6 +68,7 @@ Future<void> pumpApp(
   AppDatabase? database,
   FakeSyncServer? syncServer,
   ConnectBackendFactory? connectBackendFor,
+  ReminderScheduler reminders = const NoReminderScheduler(),
   List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = Size(width, height);
@@ -92,7 +96,12 @@ Future<void> pumpApp(
       sideMenuStore: store ?? InMemorySideMenuStore(),
       initialLocation: location,
       enableKeyboardShortcuts: shortcuts,
-      overrides: overrides,
+      overrides: [
+        // No phone notifications in widget tests unless a test brings a
+        // fake scheduler.
+        reminderSchedulerProvider.overrideWithValue(reminders),
+        ...overrides,
+      ],
     ),
   );
   await tester.pumpAndSettle();

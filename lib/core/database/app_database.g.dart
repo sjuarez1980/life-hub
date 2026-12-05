@@ -4659,6 +4659,156 @@ class $UserSettingsTable extends UserSettings
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _avatarMeta = const VerificationMeta('avatar');
+  @override
+  late final GeneratedColumn<String> avatar = GeneratedColumn<String>(
+    'avatar',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _dateFormatMeta = const VerificationMeta(
+    'dateFormat',
+  );
+  @override
+  late final GeneratedColumn<String> dateFormat = GeneratedColumn<String>(
+    'date_format',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _defaultCalendarViewMeta =
+      const VerificationMeta('defaultCalendarView');
+  @override
+  late final GeneratedColumn<String> defaultCalendarView =
+      GeneratedColumn<String>(
+        'default_calendar_view',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<int>, String>
+  defaultReminderMinutes =
+      GeneratedColumn<String>(
+        'default_reminder_minutes',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<int>>(
+        $UserSettingsTable.$converterdefaultReminderMinutes,
+      );
+  static const VerificationMeta _themeModeMeta = const VerificationMeta(
+    'themeMode',
+  );
+  @override
+  late final GeneratedColumn<String> themeMode = GeneratedColumn<String>(
+    'theme_mode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fontSizeMeta = const VerificationMeta(
+    'fontSize',
+  );
+  @override
+  late final GeneratedColumn<String> fontSize = GeneratedColumn<String>(
+    'font_size',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _weatherCityMeta = const VerificationMeta(
+    'weatherCity',
+  );
+  @override
+  late final GeneratedColumn<String> weatherCity = GeneratedColumn<String>(
+    'weather_city',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _weatherLatMeta = const VerificationMeta(
+    'weatherLat',
+  );
+  @override
+  late final GeneratedColumn<double> weatherLat = GeneratedColumn<double>(
+    'weather_lat',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _weatherLonMeta = const VerificationMeta(
+    'weatherLon',
+  );
+  @override
+  late final GeneratedColumn<double> weatherLon = GeneratedColumn<double>(
+    'weather_lon',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notificationsMeta = const VerificationMeta(
+    'notifications',
+  );
+  @override
+  late final GeneratedColumn<String> notifications = GeneratedColumn<String>(
+    'notifications',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  static const VerificationMeta _dashboardLayoutMeta = const VerificationMeta(
+    'dashboardLayout',
+  );
+  @override
+  late final GeneratedColumn<String> dashboardLayout = GeneratedColumn<String>(
+    'dashboard_layout',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  static const VerificationMeta _privacyModeMeta = const VerificationMeta(
+    'privacyMode',
+  );
+  @override
+  late final GeneratedColumn<bool> privacyMode = GeneratedColumn<bool>(
+    'privacy_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("privacy_mode" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4672,6 +4822,19 @@ class $UserSettingsTable extends UserSettings
     weekStart,
     dayStart,
     dayEnd,
+    displayName,
+    avatar,
+    dateFormat,
+    defaultCalendarView,
+    defaultReminderMinutes,
+    themeMode,
+    fontSize,
+    weatherCity,
+    weatherLat,
+    weatherLon,
+    notifications,
+    dashboardLayout,
+    privacyMode,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4757,6 +4920,96 @@ class $UserSettingsTable extends UserSettings
         dayEnd.isAcceptableOrUnknown(data['day_end']!, _dayEndMeta),
       );
     }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('avatar')) {
+      context.handle(
+        _avatarMeta,
+        avatar.isAcceptableOrUnknown(data['avatar']!, _avatarMeta),
+      );
+    }
+    if (data.containsKey('date_format')) {
+      context.handle(
+        _dateFormatMeta,
+        dateFormat.isAcceptableOrUnknown(data['date_format']!, _dateFormatMeta),
+      );
+    }
+    if (data.containsKey('default_calendar_view')) {
+      context.handle(
+        _defaultCalendarViewMeta,
+        defaultCalendarView.isAcceptableOrUnknown(
+          data['default_calendar_view']!,
+          _defaultCalendarViewMeta,
+        ),
+      );
+    }
+    if (data.containsKey('theme_mode')) {
+      context.handle(
+        _themeModeMeta,
+        themeMode.isAcceptableOrUnknown(data['theme_mode']!, _themeModeMeta),
+      );
+    }
+    if (data.containsKey('font_size')) {
+      context.handle(
+        _fontSizeMeta,
+        fontSize.isAcceptableOrUnknown(data['font_size']!, _fontSizeMeta),
+      );
+    }
+    if (data.containsKey('weather_city')) {
+      context.handle(
+        _weatherCityMeta,
+        weatherCity.isAcceptableOrUnknown(
+          data['weather_city']!,
+          _weatherCityMeta,
+        ),
+      );
+    }
+    if (data.containsKey('weather_lat')) {
+      context.handle(
+        _weatherLatMeta,
+        weatherLat.isAcceptableOrUnknown(data['weather_lat']!, _weatherLatMeta),
+      );
+    }
+    if (data.containsKey('weather_lon')) {
+      context.handle(
+        _weatherLonMeta,
+        weatherLon.isAcceptableOrUnknown(data['weather_lon']!, _weatherLonMeta),
+      );
+    }
+    if (data.containsKey('notifications')) {
+      context.handle(
+        _notificationsMeta,
+        notifications.isAcceptableOrUnknown(
+          data['notifications']!,
+          _notificationsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('dashboard_layout')) {
+      context.handle(
+        _dashboardLayoutMeta,
+        dashboardLayout.isAcceptableOrUnknown(
+          data['dashboard_layout']!,
+          _dashboardLayoutMeta,
+        ),
+      );
+    }
+    if (data.containsKey('privacy_mode')) {
+      context.handle(
+        _privacyModeMeta,
+        privacyMode.isAcceptableOrUnknown(
+          data['privacy_mode']!,
+          _privacyModeMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4812,6 +5065,62 @@ class $UserSettingsTable extends UserSettings
         DriftSqlType.string,
         data['${effectivePrefix}day_end'],
       ),
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      ),
+      avatar: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}avatar'],
+      )!,
+      dateFormat: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date_format'],
+      ),
+      defaultCalendarView: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}default_calendar_view'],
+      ),
+      defaultReminderMinutes: $UserSettingsTable
+          .$converterdefaultReminderMinutes
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.string,
+              data['${effectivePrefix}default_reminder_minutes'],
+            )!,
+          ),
+      themeMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}theme_mode'],
+      ),
+      fontSize: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}font_size'],
+      ),
+      weatherCity: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}weather_city'],
+      ),
+      weatherLat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}weather_lat'],
+      ),
+      weatherLon: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}weather_lon'],
+      ),
+      notifications: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notifications'],
+      )!,
+      dashboardLayout: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dashboard_layout'],
+      )!,
+      privacyMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}privacy_mode'],
+      )!,
     );
   }
 
@@ -4822,6 +5131,8 @@ class $UserSettingsTable extends UserSettings
 
   static JsonTypeConverter2<SyncState, String, String> $convertersyncState =
       const EnumNameConverter<SyncState>(SyncState.values);
+  static TypeConverter<List<int>, String> $converterdefaultReminderMinutes =
+      const IntListConverter();
 }
 
 class UserSettingsRecord extends DataClass
@@ -4856,6 +5167,27 @@ class UserSettingsRecord extends DataClass
   /// the day); null means 06:00 and 22:00.
   final String? dayStart;
   final String? dayEnd;
+  final String? displayName;
+
+  /// The profile photo's stored file name (a file field; empty for none).
+  final String avatar;
+  final String? dateFormat;
+  final String? defaultCalendarView;
+
+  /// Minutes before, as a JSON array, that new tasks and events start with.
+  final List<int> defaultReminderMinutes;
+  final String? themeMode;
+  final String? fontSize;
+  final String? weatherCity;
+  final double? weatherLat;
+  final double? weatherLon;
+
+  /// Which reminders are on, as a JSON object of kind → bool.
+  final String notifications;
+
+  /// The dashboard's cards (JSON; Step 1.10).
+  final String dashboardLayout;
+  final bool privacyMode;
   const UserSettingsRecord({
     required this.id,
     required this.owner,
@@ -4868,6 +5200,19 @@ class UserSettingsRecord extends DataClass
     this.weekStart,
     this.dayStart,
     this.dayEnd,
+    this.displayName,
+    required this.avatar,
+    this.dateFormat,
+    this.defaultCalendarView,
+    required this.defaultReminderMinutes,
+    this.themeMode,
+    this.fontSize,
+    this.weatherCity,
+    this.weatherLat,
+    this.weatherLon,
+    required this.notifications,
+    required this.dashboardLayout,
+    required this.privacyMode,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4897,6 +5242,41 @@ class UserSettingsRecord extends DataClass
     if (!nullToAbsent || dayEnd != null) {
       map['day_end'] = Variable<String>(dayEnd);
     }
+    if (!nullToAbsent || displayName != null) {
+      map['display_name'] = Variable<String>(displayName);
+    }
+    map['avatar'] = Variable<String>(avatar);
+    if (!nullToAbsent || dateFormat != null) {
+      map['date_format'] = Variable<String>(dateFormat);
+    }
+    if (!nullToAbsent || defaultCalendarView != null) {
+      map['default_calendar_view'] = Variable<String>(defaultCalendarView);
+    }
+    {
+      map['default_reminder_minutes'] = Variable<String>(
+        $UserSettingsTable.$converterdefaultReminderMinutes.toSql(
+          defaultReminderMinutes,
+        ),
+      );
+    }
+    if (!nullToAbsent || themeMode != null) {
+      map['theme_mode'] = Variable<String>(themeMode);
+    }
+    if (!nullToAbsent || fontSize != null) {
+      map['font_size'] = Variable<String>(fontSize);
+    }
+    if (!nullToAbsent || weatherCity != null) {
+      map['weather_city'] = Variable<String>(weatherCity);
+    }
+    if (!nullToAbsent || weatherLat != null) {
+      map['weather_lat'] = Variable<double>(weatherLat);
+    }
+    if (!nullToAbsent || weatherLon != null) {
+      map['weather_lon'] = Variable<double>(weatherLon);
+    }
+    map['notifications'] = Variable<String>(notifications);
+    map['dashboard_layout'] = Variable<String>(dashboardLayout);
+    map['privacy_mode'] = Variable<bool>(privacyMode);
     return map;
   }
 
@@ -4923,6 +5303,35 @@ class UserSettingsRecord extends DataClass
       dayEnd: dayEnd == null && nullToAbsent
           ? const Value.absent()
           : Value(dayEnd),
+      displayName: displayName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(displayName),
+      avatar: Value(avatar),
+      dateFormat: dateFormat == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dateFormat),
+      defaultCalendarView: defaultCalendarView == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultCalendarView),
+      defaultReminderMinutes: Value(defaultReminderMinutes),
+      themeMode: themeMode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(themeMode),
+      fontSize: fontSize == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fontSize),
+      weatherCity: weatherCity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(weatherCity),
+      weatherLat: weatherLat == null && nullToAbsent
+          ? const Value.absent()
+          : Value(weatherLat),
+      weatherLon: weatherLon == null && nullToAbsent
+          ? const Value.absent()
+          : Value(weatherLon),
+      notifications: Value(notifications),
+      dashboardLayout: Value(dashboardLayout),
+      privacyMode: Value(privacyMode),
     );
   }
 
@@ -4945,6 +5354,23 @@ class UserSettingsRecord extends DataClass
       weekStart: serializer.fromJson<String?>(json['weekStart']),
       dayStart: serializer.fromJson<String?>(json['dayStart']),
       dayEnd: serializer.fromJson<String?>(json['dayEnd']),
+      displayName: serializer.fromJson<String?>(json['displayName']),
+      avatar: serializer.fromJson<String>(json['avatar']),
+      dateFormat: serializer.fromJson<String?>(json['dateFormat']),
+      defaultCalendarView: serializer.fromJson<String?>(
+        json['defaultCalendarView'],
+      ),
+      defaultReminderMinutes: serializer.fromJson<List<int>>(
+        json['defaultReminderMinutes'],
+      ),
+      themeMode: serializer.fromJson<String?>(json['themeMode']),
+      fontSize: serializer.fromJson<String?>(json['fontSize']),
+      weatherCity: serializer.fromJson<String?>(json['weatherCity']),
+      weatherLat: serializer.fromJson<double?>(json['weatherLat']),
+      weatherLon: serializer.fromJson<double?>(json['weatherLon']),
+      notifications: serializer.fromJson<String>(json['notifications']),
+      dashboardLayout: serializer.fromJson<String>(json['dashboardLayout']),
+      privacyMode: serializer.fromJson<bool>(json['privacyMode']),
     );
   }
   @override
@@ -4964,6 +5390,21 @@ class UserSettingsRecord extends DataClass
       'weekStart': serializer.toJson<String?>(weekStart),
       'dayStart': serializer.toJson<String?>(dayStart),
       'dayEnd': serializer.toJson<String?>(dayEnd),
+      'displayName': serializer.toJson<String?>(displayName),
+      'avatar': serializer.toJson<String>(avatar),
+      'dateFormat': serializer.toJson<String?>(dateFormat),
+      'defaultCalendarView': serializer.toJson<String?>(defaultCalendarView),
+      'defaultReminderMinutes': serializer.toJson<List<int>>(
+        defaultReminderMinutes,
+      ),
+      'themeMode': serializer.toJson<String?>(themeMode),
+      'fontSize': serializer.toJson<String?>(fontSize),
+      'weatherCity': serializer.toJson<String?>(weatherCity),
+      'weatherLat': serializer.toJson<double?>(weatherLat),
+      'weatherLon': serializer.toJson<double?>(weatherLon),
+      'notifications': serializer.toJson<String>(notifications),
+      'dashboardLayout': serializer.toJson<String>(dashboardLayout),
+      'privacyMode': serializer.toJson<bool>(privacyMode),
     };
   }
 
@@ -4979,6 +5420,19 @@ class UserSettingsRecord extends DataClass
     Value<String?> weekStart = const Value.absent(),
     Value<String?> dayStart = const Value.absent(),
     Value<String?> dayEnd = const Value.absent(),
+    Value<String?> displayName = const Value.absent(),
+    String? avatar,
+    Value<String?> dateFormat = const Value.absent(),
+    Value<String?> defaultCalendarView = const Value.absent(),
+    List<int>? defaultReminderMinutes,
+    Value<String?> themeMode = const Value.absent(),
+    Value<String?> fontSize = const Value.absent(),
+    Value<String?> weatherCity = const Value.absent(),
+    Value<double?> weatherLat = const Value.absent(),
+    Value<double?> weatherLon = const Value.absent(),
+    String? notifications,
+    String? dashboardLayout,
+    bool? privacyMode,
   }) => UserSettingsRecord(
     id: id ?? this.id,
     owner: owner ?? this.owner,
@@ -4993,6 +5447,22 @@ class UserSettingsRecord extends DataClass
     weekStart: weekStart.present ? weekStart.value : this.weekStart,
     dayStart: dayStart.present ? dayStart.value : this.dayStart,
     dayEnd: dayEnd.present ? dayEnd.value : this.dayEnd,
+    displayName: displayName.present ? displayName.value : this.displayName,
+    avatar: avatar ?? this.avatar,
+    dateFormat: dateFormat.present ? dateFormat.value : this.dateFormat,
+    defaultCalendarView: defaultCalendarView.present
+        ? defaultCalendarView.value
+        : this.defaultCalendarView,
+    defaultReminderMinutes:
+        defaultReminderMinutes ?? this.defaultReminderMinutes,
+    themeMode: themeMode.present ? themeMode.value : this.themeMode,
+    fontSize: fontSize.present ? fontSize.value : this.fontSize,
+    weatherCity: weatherCity.present ? weatherCity.value : this.weatherCity,
+    weatherLat: weatherLat.present ? weatherLat.value : this.weatherLat,
+    weatherLon: weatherLon.present ? weatherLon.value : this.weatherLon,
+    notifications: notifications ?? this.notifications,
+    dashboardLayout: dashboardLayout ?? this.dashboardLayout,
+    privacyMode: privacyMode ?? this.privacyMode,
   );
   UserSettingsRecord copyWithCompanion(UserSettingsCompanion data) {
     return UserSettingsRecord(
@@ -5013,6 +5483,39 @@ class UserSettingsRecord extends DataClass
       weekStart: data.weekStart.present ? data.weekStart.value : this.weekStart,
       dayStart: data.dayStart.present ? data.dayStart.value : this.dayStart,
       dayEnd: data.dayEnd.present ? data.dayEnd.value : this.dayEnd,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      avatar: data.avatar.present ? data.avatar.value : this.avatar,
+      dateFormat: data.dateFormat.present
+          ? data.dateFormat.value
+          : this.dateFormat,
+      defaultCalendarView: data.defaultCalendarView.present
+          ? data.defaultCalendarView.value
+          : this.defaultCalendarView,
+      defaultReminderMinutes: data.defaultReminderMinutes.present
+          ? data.defaultReminderMinutes.value
+          : this.defaultReminderMinutes,
+      themeMode: data.themeMode.present ? data.themeMode.value : this.themeMode,
+      fontSize: data.fontSize.present ? data.fontSize.value : this.fontSize,
+      weatherCity: data.weatherCity.present
+          ? data.weatherCity.value
+          : this.weatherCity,
+      weatherLat: data.weatherLat.present
+          ? data.weatherLat.value
+          : this.weatherLat,
+      weatherLon: data.weatherLon.present
+          ? data.weatherLon.value
+          : this.weatherLon,
+      notifications: data.notifications.present
+          ? data.notifications.value
+          : this.notifications,
+      dashboardLayout: data.dashboardLayout.present
+          ? data.dashboardLayout.value
+          : this.dashboardLayout,
+      privacyMode: data.privacyMode.present
+          ? data.privacyMode.value
+          : this.privacyMode,
     );
   }
 
@@ -5029,13 +5532,26 @@ class UserSettingsRecord extends DataClass
           ..write('showUsHolidays: $showUsHolidays, ')
           ..write('weekStart: $weekStart, ')
           ..write('dayStart: $dayStart, ')
-          ..write('dayEnd: $dayEnd')
+          ..write('dayEnd: $dayEnd, ')
+          ..write('displayName: $displayName, ')
+          ..write('avatar: $avatar, ')
+          ..write('dateFormat: $dateFormat, ')
+          ..write('defaultCalendarView: $defaultCalendarView, ')
+          ..write('defaultReminderMinutes: $defaultReminderMinutes, ')
+          ..write('themeMode: $themeMode, ')
+          ..write('fontSize: $fontSize, ')
+          ..write('weatherCity: $weatherCity, ')
+          ..write('weatherLat: $weatherLat, ')
+          ..write('weatherLon: $weatherLon, ')
+          ..write('notifications: $notifications, ')
+          ..write('dashboardLayout: $dashboardLayout, ')
+          ..write('privacyMode: $privacyMode')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     owner,
     deleted,
@@ -5047,7 +5563,20 @@ class UserSettingsRecord extends DataClass
     weekStart,
     dayStart,
     dayEnd,
-  );
+    displayName,
+    avatar,
+    dateFormat,
+    defaultCalendarView,
+    defaultReminderMinutes,
+    themeMode,
+    fontSize,
+    weatherCity,
+    weatherLat,
+    weatherLon,
+    notifications,
+    dashboardLayout,
+    privacyMode,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5062,7 +5591,20 @@ class UserSettingsRecord extends DataClass
           other.showUsHolidays == this.showUsHolidays &&
           other.weekStart == this.weekStart &&
           other.dayStart == this.dayStart &&
-          other.dayEnd == this.dayEnd);
+          other.dayEnd == this.dayEnd &&
+          other.displayName == this.displayName &&
+          other.avatar == this.avatar &&
+          other.dateFormat == this.dateFormat &&
+          other.defaultCalendarView == this.defaultCalendarView &&
+          other.defaultReminderMinutes == this.defaultReminderMinutes &&
+          other.themeMode == this.themeMode &&
+          other.fontSize == this.fontSize &&
+          other.weatherCity == this.weatherCity &&
+          other.weatherLat == this.weatherLat &&
+          other.weatherLon == this.weatherLon &&
+          other.notifications == this.notifications &&
+          other.dashboardLayout == this.dashboardLayout &&
+          other.privacyMode == this.privacyMode);
 }
 
 class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
@@ -5077,6 +5619,19 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
   final Value<String?> weekStart;
   final Value<String?> dayStart;
   final Value<String?> dayEnd;
+  final Value<String?> displayName;
+  final Value<String> avatar;
+  final Value<String?> dateFormat;
+  final Value<String?> defaultCalendarView;
+  final Value<List<int>> defaultReminderMinutes;
+  final Value<String?> themeMode;
+  final Value<String?> fontSize;
+  final Value<String?> weatherCity;
+  final Value<double?> weatherLat;
+  final Value<double?> weatherLon;
+  final Value<String> notifications;
+  final Value<String> dashboardLayout;
+  final Value<bool> privacyMode;
   final Value<int> rowid;
   const UserSettingsCompanion({
     this.id = const Value.absent(),
@@ -5090,6 +5645,19 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     this.weekStart = const Value.absent(),
     this.dayStart = const Value.absent(),
     this.dayEnd = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.avatar = const Value.absent(),
+    this.dateFormat = const Value.absent(),
+    this.defaultCalendarView = const Value.absent(),
+    this.defaultReminderMinutes = const Value.absent(),
+    this.themeMode = const Value.absent(),
+    this.fontSize = const Value.absent(),
+    this.weatherCity = const Value.absent(),
+    this.weatherLat = const Value.absent(),
+    this.weatherLon = const Value.absent(),
+    this.notifications = const Value.absent(),
+    this.dashboardLayout = const Value.absent(),
+    this.privacyMode = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   UserSettingsCompanion.insert({
@@ -5104,6 +5672,19 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     this.weekStart = const Value.absent(),
     this.dayStart = const Value.absent(),
     this.dayEnd = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.avatar = const Value.absent(),
+    this.dateFormat = const Value.absent(),
+    this.defaultCalendarView = const Value.absent(),
+    this.defaultReminderMinutes = const Value.absent(),
+    this.themeMode = const Value.absent(),
+    this.fontSize = const Value.absent(),
+    this.weatherCity = const Value.absent(),
+    this.weatherLat = const Value.absent(),
+    this.weatherLon = const Value.absent(),
+    this.notifications = const Value.absent(),
+    this.dashboardLayout = const Value.absent(),
+    this.privacyMode = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        owner = Value(owner),
@@ -5120,6 +5701,19 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     Expression<String>? weekStart,
     Expression<String>? dayStart,
     Expression<String>? dayEnd,
+    Expression<String>? displayName,
+    Expression<String>? avatar,
+    Expression<String>? dateFormat,
+    Expression<String>? defaultCalendarView,
+    Expression<String>? defaultReminderMinutes,
+    Expression<String>? themeMode,
+    Expression<String>? fontSize,
+    Expression<String>? weatherCity,
+    Expression<double>? weatherLat,
+    Expression<double>? weatherLon,
+    Expression<String>? notifications,
+    Expression<String>? dashboardLayout,
+    Expression<bool>? privacyMode,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5134,6 +5728,21 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
       if (weekStart != null) 'week_start': weekStart,
       if (dayStart != null) 'day_start': dayStart,
       if (dayEnd != null) 'day_end': dayEnd,
+      if (displayName != null) 'display_name': displayName,
+      if (avatar != null) 'avatar': avatar,
+      if (dateFormat != null) 'date_format': dateFormat,
+      if (defaultCalendarView != null)
+        'default_calendar_view': defaultCalendarView,
+      if (defaultReminderMinutes != null)
+        'default_reminder_minutes': defaultReminderMinutes,
+      if (themeMode != null) 'theme_mode': themeMode,
+      if (fontSize != null) 'font_size': fontSize,
+      if (weatherCity != null) 'weather_city': weatherCity,
+      if (weatherLat != null) 'weather_lat': weatherLat,
+      if (weatherLon != null) 'weather_lon': weatherLon,
+      if (notifications != null) 'notifications': notifications,
+      if (dashboardLayout != null) 'dashboard_layout': dashboardLayout,
+      if (privacyMode != null) 'privacy_mode': privacyMode,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5150,6 +5759,19 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     Value<String?>? weekStart,
     Value<String?>? dayStart,
     Value<String?>? dayEnd,
+    Value<String?>? displayName,
+    Value<String>? avatar,
+    Value<String?>? dateFormat,
+    Value<String?>? defaultCalendarView,
+    Value<List<int>>? defaultReminderMinutes,
+    Value<String?>? themeMode,
+    Value<String?>? fontSize,
+    Value<String?>? weatherCity,
+    Value<double?>? weatherLat,
+    Value<double?>? weatherLon,
+    Value<String>? notifications,
+    Value<String>? dashboardLayout,
+    Value<bool>? privacyMode,
     Value<int>? rowid,
   }) {
     return UserSettingsCompanion(
@@ -5164,6 +5786,20 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
       weekStart: weekStart ?? this.weekStart,
       dayStart: dayStart ?? this.dayStart,
       dayEnd: dayEnd ?? this.dayEnd,
+      displayName: displayName ?? this.displayName,
+      avatar: avatar ?? this.avatar,
+      dateFormat: dateFormat ?? this.dateFormat,
+      defaultCalendarView: defaultCalendarView ?? this.defaultCalendarView,
+      defaultReminderMinutes:
+          defaultReminderMinutes ?? this.defaultReminderMinutes,
+      themeMode: themeMode ?? this.themeMode,
+      fontSize: fontSize ?? this.fontSize,
+      weatherCity: weatherCity ?? this.weatherCity,
+      weatherLat: weatherLat ?? this.weatherLat,
+      weatherLon: weatherLon ?? this.weatherLon,
+      notifications: notifications ?? this.notifications,
+      dashboardLayout: dashboardLayout ?? this.dashboardLayout,
+      privacyMode: privacyMode ?? this.privacyMode,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5206,6 +5842,51 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     if (dayEnd.present) {
       map['day_end'] = Variable<String>(dayEnd.value);
     }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (avatar.present) {
+      map['avatar'] = Variable<String>(avatar.value);
+    }
+    if (dateFormat.present) {
+      map['date_format'] = Variable<String>(dateFormat.value);
+    }
+    if (defaultCalendarView.present) {
+      map['default_calendar_view'] = Variable<String>(
+        defaultCalendarView.value,
+      );
+    }
+    if (defaultReminderMinutes.present) {
+      map['default_reminder_minutes'] = Variable<String>(
+        $UserSettingsTable.$converterdefaultReminderMinutes.toSql(
+          defaultReminderMinutes.value,
+        ),
+      );
+    }
+    if (themeMode.present) {
+      map['theme_mode'] = Variable<String>(themeMode.value);
+    }
+    if (fontSize.present) {
+      map['font_size'] = Variable<String>(fontSize.value);
+    }
+    if (weatherCity.present) {
+      map['weather_city'] = Variable<String>(weatherCity.value);
+    }
+    if (weatherLat.present) {
+      map['weather_lat'] = Variable<double>(weatherLat.value);
+    }
+    if (weatherLon.present) {
+      map['weather_lon'] = Variable<double>(weatherLon.value);
+    }
+    if (notifications.present) {
+      map['notifications'] = Variable<String>(notifications.value);
+    }
+    if (dashboardLayout.present) {
+      map['dashboard_layout'] = Variable<String>(dashboardLayout.value);
+    }
+    if (privacyMode.present) {
+      map['privacy_mode'] = Variable<bool>(privacyMode.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5226,6 +5907,19 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
           ..write('weekStart: $weekStart, ')
           ..write('dayStart: $dayStart, ')
           ..write('dayEnd: $dayEnd, ')
+          ..write('displayName: $displayName, ')
+          ..write('avatar: $avatar, ')
+          ..write('dateFormat: $dateFormat, ')
+          ..write('defaultCalendarView: $defaultCalendarView, ')
+          ..write('defaultReminderMinutes: $defaultReminderMinutes, ')
+          ..write('themeMode: $themeMode, ')
+          ..write('fontSize: $fontSize, ')
+          ..write('weatherCity: $weatherCity, ')
+          ..write('weatherLat: $weatherLat, ')
+          ..write('weatherLon: $weatherLon, ')
+          ..write('notifications: $notifications, ')
+          ..write('dashboardLayout: $dashboardLayout, ')
+          ..write('privacyMode: $privacyMode, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -13726,6 +14420,19 @@ typedef $$UserSettingsTableCreateCompanionBuilder =
       Value<String?> weekStart,
       Value<String?> dayStart,
       Value<String?> dayEnd,
+      Value<String?> displayName,
+      Value<String> avatar,
+      Value<String?> dateFormat,
+      Value<String?> defaultCalendarView,
+      Value<List<int>> defaultReminderMinutes,
+      Value<String?> themeMode,
+      Value<String?> fontSize,
+      Value<String?> weatherCity,
+      Value<double?> weatherLat,
+      Value<double?> weatherLon,
+      Value<String> notifications,
+      Value<String> dashboardLayout,
+      Value<bool> privacyMode,
       Value<int> rowid,
     });
 typedef $$UserSettingsTableUpdateCompanionBuilder =
@@ -13741,6 +14448,19 @@ typedef $$UserSettingsTableUpdateCompanionBuilder =
       Value<String?> weekStart,
       Value<String?> dayStart,
       Value<String?> dayEnd,
+      Value<String?> displayName,
+      Value<String> avatar,
+      Value<String?> dateFormat,
+      Value<String?> defaultCalendarView,
+      Value<List<int>> defaultReminderMinutes,
+      Value<String?> themeMode,
+      Value<String?> fontSize,
+      Value<String?> weatherCity,
+      Value<double?> weatherLat,
+      Value<double?> weatherLon,
+      Value<String> notifications,
+      Value<String> dashboardLayout,
+      Value<bool> privacyMode,
       Value<int> rowid,
     });
 
@@ -13808,6 +14528,72 @@ class $$UserSettingsTableFilterComposer
     column: $table.dayEnd,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get avatar => $composableBuilder(
+    column: $table.avatar,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dateFormat => $composableBuilder(
+    column: $table.dateFormat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get defaultCalendarView => $composableBuilder(
+    column: $table.defaultCalendarView,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<int>, List<int>, String>
+  get defaultReminderMinutes => $composableBuilder(
+    column: $table.defaultReminderMinutes,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get themeMode => $composableBuilder(
+    column: $table.themeMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fontSize => $composableBuilder(
+    column: $table.fontSize,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get weatherCity => $composableBuilder(
+    column: $table.weatherCity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get weatherLat => $composableBuilder(
+    column: $table.weatherLat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get weatherLon => $composableBuilder(
+    column: $table.weatherLon,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notifications => $composableBuilder(
+    column: $table.notifications,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dashboardLayout => $composableBuilder(
+    column: $table.dashboardLayout,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get privacyMode => $composableBuilder(
+    column: $table.privacyMode,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$UserSettingsTableOrderingComposer
@@ -13873,6 +14659,71 @@ class $$UserSettingsTableOrderingComposer
     column: $table.dayEnd,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get avatar => $composableBuilder(
+    column: $table.avatar,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dateFormat => $composableBuilder(
+    column: $table.dateFormat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get defaultCalendarView => $composableBuilder(
+    column: $table.defaultCalendarView,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get defaultReminderMinutes => $composableBuilder(
+    column: $table.defaultReminderMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get themeMode => $composableBuilder(
+    column: $table.themeMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fontSize => $composableBuilder(
+    column: $table.fontSize,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get weatherCity => $composableBuilder(
+    column: $table.weatherCity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get weatherLat => $composableBuilder(
+    column: $table.weatherLat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get weatherLon => $composableBuilder(
+    column: $table.weatherLon,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notifications => $composableBuilder(
+    column: $table.notifications,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dashboardLayout => $composableBuilder(
+    column: $table.dashboardLayout,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get privacyMode => $composableBuilder(
+    column: $table.privacyMode,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UserSettingsTableAnnotationComposer
@@ -13922,6 +14773,66 @@ class $$UserSettingsTableAnnotationComposer
 
   GeneratedColumn<String> get dayEnd =>
       $composableBuilder(column: $table.dayEnd, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get avatar =>
+      $composableBuilder(column: $table.avatar, builder: (column) => column);
+
+  GeneratedColumn<String> get dateFormat => $composableBuilder(
+    column: $table.dateFormat,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get defaultCalendarView => $composableBuilder(
+    column: $table.defaultCalendarView,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<List<int>, String>
+  get defaultReminderMinutes => $composableBuilder(
+    column: $table.defaultReminderMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get themeMode =>
+      $composableBuilder(column: $table.themeMode, builder: (column) => column);
+
+  GeneratedColumn<String> get fontSize =>
+      $composableBuilder(column: $table.fontSize, builder: (column) => column);
+
+  GeneratedColumn<String> get weatherCity => $composableBuilder(
+    column: $table.weatherCity,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get weatherLat => $composableBuilder(
+    column: $table.weatherLat,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get weatherLon => $composableBuilder(
+    column: $table.weatherLon,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notifications => $composableBuilder(
+    column: $table.notifications,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get dashboardLayout => $composableBuilder(
+    column: $table.dashboardLayout,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get privacyMode => $composableBuilder(
+    column: $table.privacyMode,
+    builder: (column) => column,
+  );
 }
 
 class $$UserSettingsTableTableManager
@@ -13970,6 +14881,19 @@ class $$UserSettingsTableTableManager
                 Value<String?> weekStart = const Value.absent(),
                 Value<String?> dayStart = const Value.absent(),
                 Value<String?> dayEnd = const Value.absent(),
+                Value<String?> displayName = const Value.absent(),
+                Value<String> avatar = const Value.absent(),
+                Value<String?> dateFormat = const Value.absent(),
+                Value<String?> defaultCalendarView = const Value.absent(),
+                Value<List<int>> defaultReminderMinutes = const Value.absent(),
+                Value<String?> themeMode = const Value.absent(),
+                Value<String?> fontSize = const Value.absent(),
+                Value<String?> weatherCity = const Value.absent(),
+                Value<double?> weatherLat = const Value.absent(),
+                Value<double?> weatherLon = const Value.absent(),
+                Value<String> notifications = const Value.absent(),
+                Value<String> dashboardLayout = const Value.absent(),
+                Value<bool> privacyMode = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserSettingsCompanion(
                 id: id,
@@ -13983,6 +14907,19 @@ class $$UserSettingsTableTableManager
                 weekStart: weekStart,
                 dayStart: dayStart,
                 dayEnd: dayEnd,
+                displayName: displayName,
+                avatar: avatar,
+                dateFormat: dateFormat,
+                defaultCalendarView: defaultCalendarView,
+                defaultReminderMinutes: defaultReminderMinutes,
+                themeMode: themeMode,
+                fontSize: fontSize,
+                weatherCity: weatherCity,
+                weatherLat: weatherLat,
+                weatherLon: weatherLon,
+                notifications: notifications,
+                dashboardLayout: dashboardLayout,
+                privacyMode: privacyMode,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -13998,6 +14935,19 @@ class $$UserSettingsTableTableManager
                 Value<String?> weekStart = const Value.absent(),
                 Value<String?> dayStart = const Value.absent(),
                 Value<String?> dayEnd = const Value.absent(),
+                Value<String?> displayName = const Value.absent(),
+                Value<String> avatar = const Value.absent(),
+                Value<String?> dateFormat = const Value.absent(),
+                Value<String?> defaultCalendarView = const Value.absent(),
+                Value<List<int>> defaultReminderMinutes = const Value.absent(),
+                Value<String?> themeMode = const Value.absent(),
+                Value<String?> fontSize = const Value.absent(),
+                Value<String?> weatherCity = const Value.absent(),
+                Value<double?> weatherLat = const Value.absent(),
+                Value<double?> weatherLon = const Value.absent(),
+                Value<String> notifications = const Value.absent(),
+                Value<String> dashboardLayout = const Value.absent(),
+                Value<bool> privacyMode = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserSettingsCompanion.insert(
                 id: id,
@@ -14011,6 +14961,19 @@ class $$UserSettingsTableTableManager
                 weekStart: weekStart,
                 dayStart: dayStart,
                 dayEnd: dayEnd,
+                displayName: displayName,
+                avatar: avatar,
+                dateFormat: dateFormat,
+                defaultCalendarView: defaultCalendarView,
+                defaultReminderMinutes: defaultReminderMinutes,
+                themeMode: themeMode,
+                fontSize: fontSize,
+                weatherCity: weatherCity,
+                weatherLat: weatherLat,
+                weatherLon: weatherLon,
+                notifications: notifications,
+                dashboardLayout: dashboardLayout,
+                privacyMode: privacyMode,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

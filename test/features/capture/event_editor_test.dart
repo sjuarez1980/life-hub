@@ -300,18 +300,23 @@ void main() {
     final today = LocalDate.today();
 
     Future<void> seed(WidgetTester tester) async {
-      series = await withProviders(tester, (c) async {
-        final repo = c.read(eventRepositoryProvider);
-        final id = await repo.add(
+      final id = await withProviders(
+        tester,
+        (c) => c.read(eventRepositoryProvider).add(
           CalendarEventsCompanion(
             title: const Value('Choir'),
             startDate: Value(today),
             allDay: const Value(true),
             recurrence: const Value('RRULE:FREQ=WEEKLY'),
           ),
-        );
-        return (await repo.find(id))!;
-      });
+        ),
+      );
+      // Let the app's live queries catch up before reading outside them.
+      await tester.pumpAndSettle();
+      series = await withProviders(
+        tester,
+        (c) async => (await c.read(eventRepositoryProvider).find(id))!,
+      );
     }
 
     testWidgets('a change to one occurrence asks and changes only that one', (
@@ -331,7 +336,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(await result, series.id);
-      final events = await db.select(db.calendarEvents).get();
+      final events = (await tester.runAsync(
+        () => db.select(db.calendarEvents).get(),
+      ))!;
       final original = events.singleWhere((e) => e.id == series.id);
       final changed = events.singleWhere((e) => e.id != series.id);
       expect(original.title, 'Choir');

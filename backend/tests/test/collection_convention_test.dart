@@ -192,6 +192,27 @@ void main() {
     expect(field(byName('list_items'), 'source_type')?['values'], ['recipe', 'project']);
   });
 
+  test('user_settings has the Settings fields and a protected profile photo', () {
+    String? type(String name) => field(byName('user_settings'), name)?['type'] as String?;
+    expect({
+      for (final f in [
+        'display_name', 'avatar', 'date_format', 'default_calendar_view',
+        'default_reminder_minutes', 'theme_mode', 'font_size', 'weather_city',
+        'weather_lat', 'weather_lon', 'notifications', 'dashboard_layout', 'privacy_mode',
+      ])
+        f: type(f),
+    }, {
+      'display_name': 'text', 'avatar': 'file', 'date_format': 'select',
+      'default_calendar_view': 'select', 'default_reminder_minutes': 'json',
+      'theme_mode': 'select', 'font_size': 'select', 'weather_city': 'text',
+      'weather_lat': 'number', 'weather_lon': 'number', 'notifications': 'json',
+      'dashboard_layout': 'json', 'privacy_mode': 'bool',
+    });
+    final avatar = field(byName('user_settings'), 'avatar')!;
+    expect(avatar['protected'], isTrue);
+    expect(avatar['maxSize'], 5 * 1024 * 1024);
+  });
+
   test('weekly_plans has its fields', () {
     String? type(String name) => field(byName('weekly_plans'), name)?['type'] as String?;
     expect({

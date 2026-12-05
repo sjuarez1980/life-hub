@@ -20,6 +20,8 @@ void main() {
 
   testWidgets('Settings links to it in debug builds', (tester) async {
     await pumpApp(tester, location: '/settings');
+    await tester.ensureVisible(find.text('Sync probe (debug)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sync probe (debug)'));
     await tester.pumpAndSettle();
     expect(find.byType(SyncProbeScreen), findsOneWidget);

@@ -6,8 +6,9 @@ import 'package:life_hub/features/calendar/calendar_providers.dart';
 import 'package:life_hub/features/settings/data/user_settings_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings → Calendar: the time zone, the first day of the week and
-/// whether US holidays show.
+/// Settings → Calendar: the time zone, the first day of the week, the
+/// daily schedule hours, the view the Calendar tab opens, the reminders
+/// new tasks and events get, and whether US holidays show.
 class CalendarSettingsCard extends ConsumerWidget {
   const CalendarSettingsCard({super.key});
 
@@ -17,6 +18,16 @@ class CalendarSettingsCard extends ConsumerWidget {
   static const dayHoursLabel = 'Daily schedule';
   static const dayStartLabel = 'Day starts at';
   static const dayEndLabel = 'Day ends at';
+  static const defaultViewLabel = 'Calendar opens to';
+  static const defaultRemindersLabel = 'Default reminders';
+
+  /// The default reminder choices: the ones both tasks and events offer.
+  static const reminderDefaults = {
+    0: 'At the time',
+    30: '30 min before',
+    60: '1 hour before',
+    1440: '1 day before',
+  };
 
   /// "6 AM", "12 PM", "Midnight" (0 and 24).
   static String hourLabel(int hour) => switch (hour) {
@@ -108,6 +119,48 @@ class CalendarSettingsCard extends ConsumerWidget {
                   ],
                 ),
               ],
+            ),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.calendar_view_month_outlined),
+            title: const Text(defaultViewLabel),
+            trailing: DropdownButton<DefaultCalendarView>(
+              value: settings.calendarView,
+              underline: const SizedBox.shrink(),
+              onChanged: (view) {
+                if (view != null && view != settings.calendarView) {
+                  repository.setCalendarView(view);
+                }
+              },
+              items: [
+                for (final view in DefaultCalendarView.values)
+                  DropdownMenuItem(value: view, child: Text(view.label)),
+              ],
+            ),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.alarm_outlined),
+            title: const Text(defaultRemindersLabel),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  for (final MapEntry(key: minutes, value: label) in reminderDefaults.entries)
+                    FilterChip(
+                      label: Text(label),
+                      selected: settings.defaultReminderMinutes.contains(minutes),
+                      onSelected: (on) => repository.setDefaultReminders([
+                        for (final m in settings.defaultReminderMinutes)
+                          if (m != minutes) m,
+                        if (on) minutes,
+                      ]),
+                    ),
+                ],
+              ),
             ),
           ),
           SwitchListTile(

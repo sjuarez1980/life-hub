@@ -95,6 +95,8 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, location: '/settings');
+    await tester.ensureVisible(find.text('Design gallery (debug)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Design gallery (debug)'));
     await tester.pumpAndSettle();
     expect(find.byType(DesignGalleryScreen), findsOneWidget);

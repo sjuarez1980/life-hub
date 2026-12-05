@@ -10,6 +10,10 @@ import 'package:life_hub/app/sync_scope.dart';
 import 'package:life_hub/app/theme/app_theme.dart';
 import 'package:life_hub/core/auth/auth_controller.dart';
 import 'package:life_hub/core/sync/sync_controller.dart';
+import 'package:life_hub/features/calendar/calendar_providers.dart';
+import 'package:life_hub/features/capture/widgets/editor_fields.dart';
+import 'package:life_hub/features/reminders/reminder_scope.dart';
+import 'package:life_hub/features/settings/data/user_settings_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LifeHubApp extends StatefulWidget {
@@ -74,20 +78,66 @@ class _LifeHubAppState extends State<LifeHubApp> {
         syncControllerProvider.overrideWithValue(widget.sync),
         ...widget.overrides,
       ],
-      child: MaterialApp.router(
-        title: 'The Life Hub',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
-        routerConfig: _router,
-        builder: (context, child) => AppScope(
-          auth: widget.auth,
-          child: SyncScope(
-            sync: widget.sync,
-            child: child ?? const SizedBox.shrink(),
-          ),
-        ),
+      child: Consumer(
+        builder: (context, ref, _) {
+          final settings =
+              ref.watch(plannerSettingsProvider).value ?? const PlannerSettings();
+          EditorFormat.dateOrder = settings.dateOrder;
+          return MaterialApp.router(
+            title: 'The Life Hub',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
+            themeMode: switch (settings.theme) {
+              ThemePreference.system => ThemeMode.system,
+              ThemePreference.light => ThemeMode.light,
+              ThemePreference.dark => ThemeMode.dark,
+            },
+            routerConfig: _router,
+            builder: (context, child) {
+              // The chosen text size, on top of the device's own.
+              final media = MediaQuery.of(context);
+              final scale = settings.fontSize.scale;
+              return MediaQuery(
+                data: scale == 1
+                    ? media
+                    : media.copyWith(
+                        textScaler: _ScaledText(media.textScaler, scale),
+                      ),
+                child: AppScope(
+                  auth: widget.auth,
+                  child: SyncScope(
+                    sync: widget.sync,
+                    child: ReminderScope(child: child ?? const SizedBox.shrink()),
+                  ),
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }
+}
+
+/// The device's text scale times the planner's text size.
+class _ScaledText extends TextScaler {
+  const _ScaledText(this._device, this._factor);
+
+  final TextScaler _device;
+  final double _factor;
+
+  @override
+  double scale(double fontSize) => _device.scale(fontSize) * _factor;
+
+  @override
+  // ignore: deprecated_member_use
+  double get textScaleFactor => _device.textScaleFactor * _factor;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _ScaledText && other._device == _device && other._factor == _factor;
+
+  @override
+  int get hashCode => Object.hash(_device, _factor);
 }

@@ -5,30 +5,20 @@ import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/core/domain/planner_category.dart';
 import 'package:life_hub/features/capture/domain/repeat_choice.dart';
+import 'package:life_hub/features/settings/domain/settings_options.dart';
 import 'package:life_hub/features/tasks/task_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shared formatting for the editors.
 abstract final class EditorFormat {
   static const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  static const _months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec', //
-  ];
 
-  /// "Fri, Dec 4, 2026".
-  static String date(LocalDate d) =>
-      '${_weekdays[d.weekday - 1]}, ${_months[d.month - 1]} ${d.day}, ${d.year}';
+  /// How dates are written: the planner's date format setting (the app
+  /// keeps it up to date).
+  static DateOrder dateOrder = DateOrder.mdy;
+
+  /// "Fri, Dec 4, 2026" (or "Fri, 4 Dec 2026", "Fri, 2026-12-04").
+  static String date(LocalDate d) => '${_weekdays[d.weekday - 1]}, ${dateOrder.format(d)}';
 
   /// "HH:MM" from a picked time.
   static String hhmm(TimeOfDay t) =>

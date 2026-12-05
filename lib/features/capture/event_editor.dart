@@ -118,7 +118,10 @@ class _EventEditorState extends ConsumerState<EventEditor> {
     _zone = e?.timeZone;
     _category = e?.category;
     _repeat = RepeatChoice.fromRule(e?.recurrence, e?.startDate ?? start);
-    _reminders = {...?e?.reminderMinutes};
+    // A new event starts with the default reminders from Settings.
+    _reminders = e == null
+        ? {...?ref.read(plannerSettingsProvider).value?.defaultReminderMinutes}
+        : {...e.reminderMinutes};
     _linkedTask = e?.linkedType == LinkedType.task ? e?.linkedId : null;
     _initial = _snapshot();
     for (final c in [_title, _location, _notes]) {

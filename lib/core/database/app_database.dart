@@ -47,7 +47,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   /// Version 2 (Step 1.1): categories, tags and tasks.
   static const _tasksVersion = 2;
@@ -75,6 +75,9 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   /// source).
   static const _listsVersion = 9;
 
+  /// Version 10 (Step 1.9): the Settings page's fields.
+  static const _settingsVersion = 10;
+
   /// Every table that syncs with the server. Each table's name is its
   /// server collection's name. Add new synced tables here.
   /// Listed so that records other records link to come first.
@@ -99,6 +102,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   static const fileFields = {
     'sync_probe': {'attachment'},
     'note_attachments': {'file'},
+    'user_settings': {'avatar'},
   };
 
   /// JSON fields per collection: stored locally as JSON text, sent to the
@@ -109,6 +113,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     'notes': {'tags', 'links'},
     'weekly_plans': {'top_priorities'},
     'daily_notes': {'tomorrow_reminders'},
+    'user_settings': {'default_reminder_minutes', 'notifications', 'dashboard_layout'},
   };
 
   /// The synced table for a collection name, or null.
@@ -170,6 +175,26 @@ class AppDatabase extends _$AppDatabase implements LocalData {
         await m.addColumn(listItems, listItems.assignedPersonId);
         await m.addColumn(listItems, listItems.sourceType);
         await m.addColumn(listItems, listItems.sourceId);
+      }
+      if (from < _settingsVersion && from >= _eventsVersion) {
+        // Settings tables created above already have the columns.
+        for (final column in [
+          userSettings.displayName,
+          userSettings.avatar,
+          userSettings.dateFormat,
+          userSettings.defaultCalendarView,
+          userSettings.defaultReminderMinutes,
+          userSettings.themeMode,
+          userSettings.fontSize,
+          userSettings.weatherCity,
+          userSettings.weatherLat,
+          userSettings.weatherLon,
+          userSettings.notifications,
+          userSettings.dashboardLayout,
+          userSettings.privacyMode,
+        ]) {
+          await m.addColumn(userSettings, column);
+        }
       }
     },
     beforeOpen: (details) async {
