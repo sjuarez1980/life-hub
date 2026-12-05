@@ -56,3 +56,8 @@ final conflictsProvider = Provider.autoDispose.family<List<Conflict>, DateRange>
   final occurrences = ref.watch(occurrencesProvider(range)).value ?? const [];
   return OccurrenceService.conflicts(occurrences, range.from, range.to);
 });
+
+/// Every event, newest first (for linking a note to one).
+final allEventsProvider = StreamProvider.autoDispose<List<EventRecord>>(
+  (ref) => ref.watch(eventRepositoryProvider).watchAll(),
+);

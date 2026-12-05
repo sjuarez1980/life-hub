@@ -8,6 +8,7 @@ final noteRepositoryProvider = Provider<NoteRepository>(
   (ref) => NoteRepository(
     ref.watch(appDatabaseProvider),
     ref.watch(localWriterProvider),
+    files: ref.watch(fileStoreProvider),
   ),
 );
 

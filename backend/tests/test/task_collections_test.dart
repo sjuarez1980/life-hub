@@ -5,8 +5,9 @@ import 'package:test/test.dart';
 
 import 'support/pb.dart';
 
-/// Step 1.1–1.6 collections: categories, tags, tasks, events,
-/// user_settings, notes, lists, list_items, weekly_plans and daily_notes. Each one is private to its owner, and the server checks
+/// Step 1.1–1.7 collections: categories, tags, tasks, events,
+/// user_settings, notes, lists, list_items, weekly_plans, daily_notes and
+/// note_attachments. Each one is private to its owner, and the server checks
 /// the shape of what it stores.
 void main() {
   late Pb superuser;
@@ -40,6 +41,7 @@ void main() {
       'list_items' => {'list_id': 'listaaaaaaaaaa1', 'name': 'Milk'},
       'weekly_plans' => {'week_start': '2026-11-29', 'focus': 'Finish the quarter'},
       'daily_notes' => {'date': '2026-12-04', 'intention': 'Be patient'},
+      'note_attachments' => {'note_id': 'noteaaaaaaaaaa1', 'name': 'receipt.jpg'},
       _ => {'title': 'Call the dentist', 'priority': 'none', 'status': 'not_started'},
     },
   };
@@ -67,6 +69,7 @@ void main() {
     'list_items',
     'weekly_plans',
     'daily_notes',
+    'note_attachments',
   ]) {
     group(collection, () {
       final records = '/api/collections/$collection/records';

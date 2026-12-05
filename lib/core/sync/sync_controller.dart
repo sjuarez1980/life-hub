@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:life_hub/core/auth/auth_controller.dart';
@@ -109,6 +110,15 @@ class SyncController extends ChangeNotifier implements WriteContext {
 
   /// The active service, for the connect-to-a-server flow and tests.
   SyncService? get service => _service;
+
+  /// Downloads a stored file from the server (with a file token, so
+  /// protected files work). Null when there is no server (device-only, or
+  /// no planner open); throws when the download fails.
+  Future<Uint8List?> downloadFile(String collection, String id, String fileName) async {
+    final backend = _backend;
+    if (backend == null || !backend.tracksChanges) return null;
+    return backend.downloadFile(collection, id, fileName);
+  }
 
   // WriteContext
 

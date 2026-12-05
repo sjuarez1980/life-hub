@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:life_hub/app/app.dart';
@@ -64,6 +65,7 @@ Future<void> pumpApp(
   AppDatabase? database,
   FakeSyncServer? syncServer,
   ConnectBackendFactory? connectBackendFor,
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
@@ -90,6 +92,7 @@ Future<void> pumpApp(
       sideMenuStore: store ?? InMemorySideMenuStore(),
       initialLocation: location,
       enableKeyboardShortcuts: shortcuts,
+      overrides: overrides,
     ),
   );
   await tester.pumpAndSettle();

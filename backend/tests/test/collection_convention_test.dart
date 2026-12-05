@@ -149,6 +149,21 @@ void main() {
     expect(type('user_settings', 'day_end'), 'text');
   });
 
+  test('notes have links, and note_attachments a protected file', () {
+    expect(field(byName('notes'), 'links')?['type'], 'json');
+    final attachments = byName('note_attachments');
+    String? type(String name) => field(attachments, name)?['type'] as String?;
+    expect({
+      for (final f in ['note_id', 'name', 'mime_type', 'size', 'file']) f: type(f),
+    }, {
+      'note_id': 'text', 'name': 'text', 'mime_type': 'text', 'size': 'number', 'file': 'file',
+    });
+    final file = field(attachments, 'file')!;
+    expect(file['protected'], isTrue, reason: 'downloads need a file token');
+    expect(file['maxSelect'], 1);
+    expect(file['maxSize'], 20 * 1024 * 1024);
+  });
+
   test('weekly_plans has its fields', () {
     String? type(String name) => field(byName('weekly_plans'), name)?['type'] as String?;
     expect({

@@ -40,6 +40,8 @@ void main() {
     }
     await db.customStatement('DROP TABLE weekly_plans');
     await db.customStatement('DROP TABLE daily_notes');
+    await db.customStatement('DROP TABLE note_attachments');
+    await db.customStatement('DROP TABLE file_cache');
     await db.customStatement('PRAGMA user_version = 1');
     await db.close();
 
@@ -89,6 +91,8 @@ void main() {
     await db.customStatement('ALTER TABLE tasks DROP COLUMN reminder_minutes');
     await db.customStatement('DROP TABLE weekly_plans');
     await db.customStatement('DROP TABLE daily_notes');
+    await db.customStatement('DROP TABLE note_attachments');
+    await db.customStatement('DROP TABLE file_cache');
     await db.customStatement('PRAGMA user_version = 2');
     await db.close();
 
@@ -144,6 +148,8 @@ void main() {
     );
     await db.customStatement('DROP TABLE weekly_plans');
     await db.customStatement('DROP TABLE daily_notes');
+    await db.customStatement('DROP TABLE note_attachments');
+    await db.customStatement('DROP TABLE file_cache');
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_start');
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_end');
     await db.customStatement('PRAGMA user_version = 3');
@@ -194,8 +200,11 @@ void main() {
     );
     await db.customStatement('DROP TABLE weekly_plans');
     await db.customStatement('DROP TABLE daily_notes');
+    await db.customStatement('DROP TABLE note_attachments');
+    await db.customStatement('DROP TABLE file_cache');
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_start');
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_end');
+    await db.customStatement('ALTER TABLE notes DROP COLUMN links');
     await db.customStatement('PRAGMA user_version = 4');
     await db.close();
 
@@ -219,12 +228,15 @@ void main() {
     var db = AppDatabase(NativeDatabase(file));
     await db.customStatement('DROP TABLE weekly_plans');
     await db.customStatement('DROP TABLE daily_notes');
+    await db.customStatement('DROP TABLE note_attachments');
+    await db.customStatement('DROP TABLE file_cache');
     await db.customStatement(
       'INSERT INTO tasks (id, owner, client_updated, title) VALUES '
       "('taskaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Kept')",
     );
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_start');
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_end');
+    await db.customStatement('ALTER TABLE notes DROP COLUMN links');
     await db.customStatement('PRAGMA user_version = 5');
     await db.close();
 
@@ -258,12 +270,15 @@ void main() {
 
     var db = AppDatabase(NativeDatabase(file));
     await db.customStatement('DROP TABLE daily_notes');
+    await db.customStatement('DROP TABLE note_attachments');
+    await db.customStatement('DROP TABLE file_cache');
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_start');
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_end');
     await db.customStatement(
       'INSERT INTO user_settings (id, owner, client_updated, week_start) VALUES '
       "('settingsaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'monday')",
     );
+    await db.customStatement('ALTER TABLE notes DROP COLUMN links');
     await db.customStatement('PRAGMA user_version = 6');
     await db.close();
 
@@ -288,6 +303,45 @@ void main() {
     expect(note.tomorrowReminders, ['Call Mom']);
   });
 
+  test('a version 7 database (before note attachments) keeps its notes', () async {
+    final dir = await Directory.systemTemp.createTemp('life_hub_db');
+    addTearDown(() async {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // Left for the system to clean up.
+      }
+    });
+    final file = File('${dir.path}/app.sqlite');
+
+    var db = AppDatabase(NativeDatabase(file));
+    await db.customStatement('DROP TABLE note_attachments');
+    await db.customStatement('DROP TABLE file_cache');
+    await db.customStatement('ALTER TABLE notes DROP COLUMN links');
+    await db.customStatement(
+      'INSERT INTO notes (id, owner, client_updated, title) VALUES '
+      "('noteaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Gate code')",
+    );
+    await db.customStatement('PRAGMA user_version = 7');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    final note = await db.select(db.notes).getSingle();
+    expect(note.title, 'Gate code');
+    expect(note.links, isEmpty);
+    await db.into(db.noteAttachments).insert(
+      NoteAttachmentsCompanion.insert(
+        id: 'fileaaaaaaaaaa1',
+        owner: 'user00000000001',
+        clientUpdated: DateTime.utc(2026, 12, 4),
+        noteId: 'noteaaaaaaaaaa1',
+        name: 'receipt.jpg',
+      ),
+    );
+    expect((await db.select(db.noteAttachments).getSingle()).file, '');
+  });
+
   test('categories, tags and tasks sync, and are cleared on sign-out', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
@@ -305,6 +359,7 @@ void main() {
         'list_items',
       'weekly_plans',
         'daily_notes',
+        'note_attachments',
       ],
     );
     await db.into(db.taskTags).insert(

@@ -7,6 +7,7 @@ import 'dart:math';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:life_hub/core/auth/auth_controller.dart';
 import 'package:life_hub/core/auth/auth_prefs.dart';
 import 'package:life_hub/core/auth/auth_state.dart';
@@ -15,6 +16,7 @@ import 'package:life_hub/core/auth/session_storage.dart';
 import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/core/sync/connect_controller.dart';
+import 'package:life_hub/core/sync/file_store.dart';
 import 'package:life_hub/core/sync/local_writer.dart';
 import 'package:life_hub/core/sync/planner_setup.dart';
 import 'package:life_hub/core/sync/pocketbase_sync_backend.dart';
@@ -670,6 +672,61 @@ void _serverTests() {
       expect((d.dueDate, d.rolledFromDate), (LocalDate(2026, 12, 5), day));
       final b = (await tabletTasks.find(blocked))!;
       expect((b.dueDate, b.dueTime), (day, '09:30'));
+    });
+  });
+
+  group('notes (Step 1.7)', () {
+    test('an attached photo reaches the other device; another account cannot fetch it', () async {
+      final phone = await device();
+      final tablet = await device();
+      final photo = Uint8List.fromList(List.generate(4096, (i) => i % 251));
+      final notes = NoteRepository(
+        phone.db,
+        phone.writer,
+        files: FileStore(phone.db, phone.backend.downloadFile),
+      );
+      final noteId = await notes.add(const NotesCompanion(title: Value('Receipt')));
+      await notes.addLink(noteId, const NoteLink(NoteLinkType.task, 'taskaaaaaaaaaa1'));
+      final attachmentId = await notes.attach(
+        noteId,
+        name: 'receipt.png',
+        bytes: photo,
+        mimeType: 'image/png',
+      );
+      await phone.sync();
+      await tablet.sync();
+
+      final stored = await admin.collection('note_attachments').getOne(attachmentId);
+      final fileName = stored.getStringValue('file');
+      expect(fileName, isNotEmpty);
+      expect(stored.getStringValue('note_id'), noteId);
+
+      // The tablet (same account) downloads it once and keeps it.
+      final tabletNotes = NoteRepository(
+        tablet.db,
+        tablet.writer,
+        files: FileStore(tablet.db, tablet.backend.downloadFile),
+      );
+      final onTablet = (await tabletNotes.watchAttachments(noteId).first).single;
+      expect(onTablet.file, fileName);
+      expect(await tabletNotes.attachmentBytes(onTablet), photo);
+      expect((await tabletNotes.find(noteId))!.links, [
+        const NoteLink(NoteLinkType.task, 'taskaaaaaaaaaa1'),
+      ]);
+
+      // Someone else, signed in to their own account, gets nothing: not
+      // the record, and not the file even with its exact name.
+      final stranger = await _User.create(admin, config.url);
+      addTearDown(() => admin.collection('users').delete(stranger.id));
+      final theirs = PocketBaseSyncBackend(await stranger.signIn());
+      await expectLater(
+        theirs.downloadFile('note_attachments', attachmentId, fileName),
+        throwsA(anything),
+      );
+      final plain = await http.get(
+        Uri.parse('${config.url}/api/files/note_attachments/$attachmentId/$fileName'),
+      );
+      expect(plain.statusCode, isNot(200), reason: 'protected: no token, no file');
     });
   });
 }

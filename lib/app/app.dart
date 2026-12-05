@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:go_router/go_router.dart';
 import 'package:life_hub/app/app_scope.dart';
 import 'package:life_hub/app/providers.dart';
@@ -19,6 +20,7 @@ class LifeHubApp extends StatefulWidget {
     required this.sideMenuStore,
     this.initialLocation = '/',
     this.enableKeyboardShortcuts = kIsWeb,
+    this.overrides = const [],
   });
 
   /// Sign-in state; call [AuthController.init] before showing the app.
@@ -35,6 +37,9 @@ class LifeHubApp extends StatefulWidget {
 
   /// Ctrl+K / N shortcuts. On by default on the web only.
   final bool enableKeyboardShortcuts;
+
+  /// Extra provider overrides (tests replace things like the file picker).
+  final List<Override> overrides;
 
   @override
   State<LifeHubApp> createState() => _LifeHubAppState();
@@ -65,7 +70,10 @@ class _LifeHubAppState extends State<LifeHubApp> {
   @override
   Widget build(BuildContext context) {
     return ProviderScope(
-      overrides: [syncControllerProvider.overrideWithValue(widget.sync)],
+      overrides: [
+        syncControllerProvider.overrideWithValue(widget.sync),
+        ...widget.overrides,
+      ],
       child: MaterialApp.router(
         title: 'The Life Hub',
         debugShowCheckedModeBanner: false,

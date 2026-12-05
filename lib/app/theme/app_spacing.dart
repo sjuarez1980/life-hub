@@ -76,4 +76,11 @@ abstract final class AppSizes {
   static const double dailyHourHeight = 64;
   static const double dailyScheduleWidth = 380;
   static const double dailyTimeLabelWidth = 56;
+
+  /// Notes: the list beside the editor on expanded windows, the widest the
+  /// editor's text gets, and attachment tiles.
+  static const double notesListWidth = 360;
+  static const double noteEditorMaxWidth = 760;
+  static const double attachmentTile = 140;
+  static const double attachmentPreview = 96;
 }

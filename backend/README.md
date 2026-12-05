@@ -112,11 +112,12 @@ a migration instead. Name it `<unix-seconds>_<what>.js` so it sorts last.
 | `tasks` | `1796342404_tasks.js`, `1796342406_notes_lists.js` | title, notes, due_date, due_time, priority, status, category, tags, recurrence, focus_date, section, project_id, person_id, estimated_minutes, completed_at, sort_order, rolled_from_date, reminder_minutes |
 | `events` | `1796342405_events.js` | title, start_date, end_date, start_time, end_time, all_day, category, person_id, location, notes, reminder_minutes, recurrence, exception_dates, linked_type, linked_id, time_zone, series_id, original_date |
 | `user_settings` | `1796342405_events.js`, `1796342407_week_start.js`, `1796342409_daily_notes.js` | time_zone, show_us_holidays, week_start, day_start, day_end ("HH:00"; one record per account) |
-| `notes` | `1796342406_notes_lists.js` | title, content, category, tags, pinned, archived |
+| `notes` | `1796342406_notes_lists.js`, `1796342410_notes_page.js` | title, content (markdown), category, tags, pinned, archived, links (JSON list of {type, id}: task, event, project or recipe) |
 | `lists` | `1796342406_notes_lists.js` | name, list_type, archived, sort_order |
 | `list_items` | `1796342406_notes_lists.js` | list_id, name, quantity, checked, notes, sort_order |
 | `weekly_plans` | `1796342408_weekly_plans.js` | week_start, top_priorities (JSON, up to three {title, done}), focus, notes, reflection (one record per week) |
 | `daily_notes` | `1796342409_daily_notes.js` | date, intention, notes, tomorrow_reminders (JSON list of text; one record per day) |
+| `note_attachments` | `1796342410_notes_page.js` | note_id, name, mime_type, size, file (protected, up to 20 MB: downloads need the owner's file token; the file is removed when the record is deleted) |
 
 Conventions in these collections:
 
@@ -156,6 +157,7 @@ Conventions in these collections:
 | --- | --- |
 | `password_change.pb.js` | Treats a password set by a superuser as temporary |
 | `stale_write.pb.js` | Sync conflict rule: refuses (409) an update whose `client_updated` is older than the stored one, so the newer edit wins. An equal time is accepted (the same change sent again). Superusers are exempt. |
+| `note_attachments.pb.js` | When a note attachment is deleted (soft delete), removes its stored file so deleted photos don't stay on the server. |
 | `web_headers.pb.js` | Adds the COOP/COEP headers the web app's database wants, on everything except `/api/` and `/_/` |
 
 Sync uses `updated` (the server's time) only as a cursor for "what changed

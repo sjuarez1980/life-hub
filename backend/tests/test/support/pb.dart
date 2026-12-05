@@ -106,6 +106,41 @@ class Pb {
 
   Future<PbResponse> delete(String path) => _send('DELETE', path);
 
+  /// Sends [fields] and one file as multipart form data (create or update).
+  Future<PbResponse> upload(
+    String method,
+    String path,
+    Map<String, String> fields, {
+    required String fileField,
+    required String fileName,
+    required List<int> bytes,
+  }) async {
+    final request = http.MultipartRequest(method, Uri.parse('$baseUrl$path'))
+      ..fields.addAll(fields)
+      ..files.add(
+        http.MultipartFile.fromBytes(fileField, bytes, filename: fileName),
+      );
+    if (token != null) request.headers['Authorization'] = token!;
+    final streamed = await request.send();
+    final text = await streamed.stream.bytesToString();
+    final json = text.isEmpty
+        ? <String, Object?>{}
+        : jsonDecode(text) as Map<String, Object?>;
+    return PbResponse(streamed.statusCode, json);
+  }
+
+  /// A GET that returns the status and raw bytes (for file downloads).
+  Future<(int, List<int>)> download(
+    String path, [
+    Map<String, String>? query,
+  ]) async {
+    final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query);
+    final request = http.Request('GET', uri);
+    if (token != null) request.headers['Authorization'] = token!;
+    final streamed = await request.send();
+    return (streamed.statusCode, await streamed.stream.toBytes());
+  }
+
   Future<PbResponse> _send(
     String method,
     String path, {

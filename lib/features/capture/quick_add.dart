@@ -32,7 +32,7 @@ enum CaptureType {
   String get added => '$label added';
 
   bool get hasDate => this == task || this == event || this == reminder;
-  bool get hasFullEditor => this == task || this == event;
+  bool get hasFullEditor => this == task || this == event || this == note;
 }
 
 /// What Quick Add was closed with.
@@ -42,9 +42,15 @@ sealed class QuickAddResult {
 
 /// Something was saved.
 class QuickAddSaved extends QuickAddResult {
-  const QuickAddSaved(this.type);
+  const QuickAddSaved(this.type, {this.id, this.open = false});
 
   final CaptureType type;
+
+  /// The saved record's id.
+  final String? id;
+
+  /// Open it straight away (a note's "More details").
+  final bool open;
 }
 
 /// "More details": open the full editor with what was typed so far.
@@ -57,10 +63,12 @@ class QuickAddMore extends QuickAddResult {
 }
 
 /// Opens Quick Add and, after it, the full editor if asked for. Says what
-/// was saved.
+/// was saved; a saved note can be opened from the message. [openNote]
+/// shows a note on the Notes page (the shell passes the router's).
 Future<void> openQuickAdd(
   BuildContext context, {
   CaptureType type = CaptureType.task,
+  void Function(String noteId)? openNote,
 }) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   final result = await showAdaptiveEditor<QuickAddResult>(
@@ -70,11 +78,17 @@ Future<void> openQuickAdd(
   );
   if (!context.mounted) return;
   CaptureType? saved;
+  String? noteId;
   switch (result) {
     case null:
       break;
-    case QuickAddSaved(:final type):
+    case QuickAddSaved(:final type, :final id, :final open):
+      if (open && id != null && openNote != null) {
+        openNote(id);
+        return;
+      }
       saved = type;
+      if (type == CaptureType.note) noteId = id;
     case QuickAddMore(:final type, :final title, :final date):
       final id = type == CaptureType.event
           ? await showEventEditor(context, title: title, date: date)
@@ -84,7 +98,17 @@ Future<void> openQuickAdd(
   if (saved != null) {
     messenger
       ?..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(saved.added)));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(saved.added),
+          action: noteId == null || openNote == null
+              ? null
+              : SnackBarAction(
+                  label: QuickAdd.openNote,
+                  onPressed: () => openNote(noteId!),
+                ),
+        ),
+      );
   }
 }
 
@@ -101,6 +125,7 @@ class QuickAdd extends ConsumerStatefulWidget {
   static const noDate = 'No date';
   static const noTime = 'No time';
   static const allDay = 'All day';
+  static const openNote = 'Open';
 
   @override
   ConsumerState<QuickAdd> createState() => _QuickAddState();
@@ -133,13 +158,15 @@ class _QuickAddState extends ConsumerState<QuickAdd> {
   bool get _dirty =>
       _title.text.trim().isNotEmpty || _details.text.trim().isNotEmpty;
 
-  Future<void> _save() async {
+  /// Saves; with [open], a note opens in the full editor afterwards.
+  Future<void> _save({bool open = false}) async {
     final title = _title.text.trim();
     if (title.isEmpty) {
       setState(() => _error = QuickAdd.titleRequired);
       return;
     }
     setState(() => _saving = true);
+    String? id;
     try {
       switch (_type) {
         case CaptureType.task:
@@ -175,7 +202,7 @@ class _QuickAddState extends ConsumerState<QuickAdd> {
               );
         case CaptureType.note:
           final details = _details.text.trim();
-          await ref
+          id = await ref
               .read(noteRepositoryProvider)
               .add(
                 NotesCompanion(
@@ -188,7 +215,9 @@ class _QuickAddState extends ConsumerState<QuickAdd> {
               .read(listRepositoryProvider)
               .addItem(title, listId: _listId);
       }
-      if (mounted) Navigator.of(context).pop(QuickAddSaved(_type));
+      if (mounted) {
+        Navigator.of(context).pop(QuickAddSaved(_type, id: id, open: open));
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -336,8 +365,10 @@ class _QuickAddState extends ConsumerState<QuickAdd> {
             child: TextButton.icon(
               icon: const Icon(Icons.tune),
               label: const Text(QuickAdd.moreDetails),
-              onPressed: () =>
-                  Navigator.of(context)
+              // A note's full editor is the Notes page: save it, then open it.
+              onPressed: _type == CaptureType.note
+                  ? () => _save(open: true)
+                  : () => Navigator.of(context)
                       .pop(QuickAddMore(_type, _title.text.trim(), _date)),
             ),
           ),

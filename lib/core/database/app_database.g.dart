@@ -5382,6 +5382,16 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRecord> {
     defaultValue: const Constant(false),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<List<NoteLink>, String> links =
+      GeneratedColumn<String>(
+        'links',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<NoteLink>>($NotesTable.$converterlinks);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     owner,
@@ -5395,6 +5405,7 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRecord> {
     tags,
     pinned,
     archived,
+    links,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5540,6 +5551,12 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRecord> {
         DriftSqlType.bool,
         data['${effectivePrefix}archived'],
       )!,
+      links: $NotesTable.$converterlinks.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}links'],
+        )!,
+      ),
     );
   }
 
@@ -5552,6 +5569,8 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRecord> {
       const EnumNameConverter<SyncState>(SyncState.values);
   static TypeConverter<List<String>, String> $convertertags =
       const IdListConverter();
+  static TypeConverter<List<NoteLink>, String> $converterlinks =
+      const NoteLinkListConverter();
 }
 
 class NoteRecord extends DataClass implements Insertable<NoteRecord> {
@@ -5583,6 +5602,9 @@ class NoteRecord extends DataClass implements Insertable<NoteRecord> {
   final List<String> tags;
   final bool pinned;
   final bool archived;
+
+  /// Linked tasks, events, projects and recipes, as a JSON array.
+  final List<NoteLink> links;
   const NoteRecord({
     required this.id,
     required this.owner,
@@ -5596,6 +5618,7 @@ class NoteRecord extends DataClass implements Insertable<NoteRecord> {
     required this.tags,
     required this.pinned,
     required this.archived,
+    required this.links,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5624,6 +5647,9 @@ class NoteRecord extends DataClass implements Insertable<NoteRecord> {
     }
     map['pinned'] = Variable<bool>(pinned);
     map['archived'] = Variable<bool>(archived);
+    {
+      map['links'] = Variable<String>($NotesTable.$converterlinks.toSql(links));
+    }
     return map;
   }
 
@@ -5647,6 +5673,7 @@ class NoteRecord extends DataClass implements Insertable<NoteRecord> {
       tags: Value(tags),
       pinned: Value(pinned),
       archived: Value(archived),
+      links: Value(links),
     );
   }
 
@@ -5670,6 +5697,7 @@ class NoteRecord extends DataClass implements Insertable<NoteRecord> {
       tags: serializer.fromJson<List<String>>(json['tags']),
       pinned: serializer.fromJson<bool>(json['pinned']),
       archived: serializer.fromJson<bool>(json['archived']),
+      links: serializer.fromJson<List<NoteLink>>(json['links']),
     );
   }
   @override
@@ -5690,6 +5718,7 @@ class NoteRecord extends DataClass implements Insertable<NoteRecord> {
       'tags': serializer.toJson<List<String>>(tags),
       'pinned': serializer.toJson<bool>(pinned),
       'archived': serializer.toJson<bool>(archived),
+      'links': serializer.toJson<List<NoteLink>>(links),
     };
   }
 
@@ -5706,6 +5735,7 @@ class NoteRecord extends DataClass implements Insertable<NoteRecord> {
     List<String>? tags,
     bool? pinned,
     bool? archived,
+    List<NoteLink>? links,
   }) => NoteRecord(
     id: id ?? this.id,
     owner: owner ?? this.owner,
@@ -5721,6 +5751,7 @@ class NoteRecord extends DataClass implements Insertable<NoteRecord> {
     tags: tags ?? this.tags,
     pinned: pinned ?? this.pinned,
     archived: archived ?? this.archived,
+    links: links ?? this.links,
   );
   NoteRecord copyWithCompanion(NotesCompanion data) {
     return NoteRecord(
@@ -5740,6 +5771,7 @@ class NoteRecord extends DataClass implements Insertable<NoteRecord> {
       tags: data.tags.present ? data.tags.value : this.tags,
       pinned: data.pinned.present ? data.pinned.value : this.pinned,
       archived: data.archived.present ? data.archived.value : this.archived,
+      links: data.links.present ? data.links.value : this.links,
     );
   }
 
@@ -5757,7 +5789,8 @@ class NoteRecord extends DataClass implements Insertable<NoteRecord> {
           ..write('category: $category, ')
           ..write('tags: $tags, ')
           ..write('pinned: $pinned, ')
-          ..write('archived: $archived')
+          ..write('archived: $archived, ')
+          ..write('links: $links')
           ..write(')'))
         .toString();
   }
@@ -5776,6 +5809,7 @@ class NoteRecord extends DataClass implements Insertable<NoteRecord> {
     tags,
     pinned,
     archived,
+    links,
   );
   @override
   bool operator ==(Object other) =>
@@ -5792,7 +5826,8 @@ class NoteRecord extends DataClass implements Insertable<NoteRecord> {
           other.category == this.category &&
           other.tags == this.tags &&
           other.pinned == this.pinned &&
-          other.archived == this.archived);
+          other.archived == this.archived &&
+          other.links == this.links);
 }
 
 class NotesCompanion extends UpdateCompanion<NoteRecord> {
@@ -5808,6 +5843,7 @@ class NotesCompanion extends UpdateCompanion<NoteRecord> {
   final Value<List<String>> tags;
   final Value<bool> pinned;
   final Value<bool> archived;
+  final Value<List<NoteLink>> links;
   final Value<int> rowid;
   const NotesCompanion({
     this.id = const Value.absent(),
@@ -5822,6 +5858,7 @@ class NotesCompanion extends UpdateCompanion<NoteRecord> {
     this.tags = const Value.absent(),
     this.pinned = const Value.absent(),
     this.archived = const Value.absent(),
+    this.links = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   NotesCompanion.insert({
@@ -5837,6 +5874,7 @@ class NotesCompanion extends UpdateCompanion<NoteRecord> {
     this.tags = const Value.absent(),
     this.pinned = const Value.absent(),
     this.archived = const Value.absent(),
+    this.links = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        owner = Value(owner),
@@ -5855,6 +5893,7 @@ class NotesCompanion extends UpdateCompanion<NoteRecord> {
     Expression<String>? tags,
     Expression<bool>? pinned,
     Expression<bool>? archived,
+    Expression<String>? links,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5870,6 +5909,7 @@ class NotesCompanion extends UpdateCompanion<NoteRecord> {
       if (tags != null) 'tags': tags,
       if (pinned != null) 'pinned': pinned,
       if (archived != null) 'archived': archived,
+      if (links != null) 'links': links,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5887,6 +5927,7 @@ class NotesCompanion extends UpdateCompanion<NoteRecord> {
     Value<List<String>>? tags,
     Value<bool>? pinned,
     Value<bool>? archived,
+    Value<List<NoteLink>>? links,
     Value<int>? rowid,
   }) {
     return NotesCompanion(
@@ -5902,6 +5943,7 @@ class NotesCompanion extends UpdateCompanion<NoteRecord> {
       tags: tags ?? this.tags,
       pinned: pinned ?? this.pinned,
       archived: archived ?? this.archived,
+      links: links ?? this.links,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5949,6 +5991,11 @@ class NotesCompanion extends UpdateCompanion<NoteRecord> {
     if (archived.present) {
       map['archived'] = Variable<bool>(archived.value);
     }
+    if (links.present) {
+      map['links'] = Variable<String>(
+        $NotesTable.$converterlinks.toSql(links.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5970,6 +6017,7 @@ class NotesCompanion extends UpdateCompanion<NoteRecord> {
           ..write('tags: $tags, ')
           ..write('pinned: $pinned, ')
           ..write('archived: $archived, ')
+          ..write('links: $links, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8713,6 +8761,1010 @@ class DailyNotesCompanion extends UpdateCompanion<DailyNoteRecord> {
   }
 }
 
+class $NoteAttachmentsTable extends NoteAttachments
+    with TableInfo<$NoteAttachmentsTable, NoteAttachmentRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NoteAttachmentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 15,
+      maxTextLength: 15,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerMeta = const VerificationMeta('owner');
+  @override
+  late final GeneratedColumn<String> owner = GeneratedColumn<String>(
+    'owner',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _clientUpdatedMeta = const VerificationMeta(
+    'clientUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> clientUpdated =
+      GeneratedColumn<DateTime>(
+        'client_updated',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _serverUpdatedMeta = const VerificationMeta(
+    'serverUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> serverUpdated =
+      GeneratedColumn<DateTime>(
+        'server_updated',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<SyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(SyncState.pending.name),
+      ).withConverter<SyncState>($NoteAttachmentsTable.$convertersyncState);
+  static const VerificationMeta _noteIdMeta = const VerificationMeta('noteId');
+  @override
+  late final GeneratedColumn<String> noteId = GeneratedColumn<String>(
+    'note_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mimeTypeMeta = const VerificationMeta(
+    'mimeType',
+  );
+  @override
+  late final GeneratedColumn<String> mimeType = GeneratedColumn<String>(
+    'mime_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sizeMeta = const VerificationMeta('size');
+  @override
+  late final GeneratedColumn<int> size = GeneratedColumn<int>(
+    'size',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fileMeta = const VerificationMeta('file');
+  @override
+  late final GeneratedColumn<String> file = GeneratedColumn<String>(
+    'file',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    noteId,
+    name,
+    mimeType,
+    size,
+    file,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'note_attachments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<NoteAttachmentRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner')) {
+      context.handle(
+        _ownerMeta,
+        owner.isAcceptableOrUnknown(data['owner']!, _ownerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('client_updated')) {
+      context.handle(
+        _clientUpdatedMeta,
+        clientUpdated.isAcceptableOrUnknown(
+          data['client_updated']!,
+          _clientUpdatedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_clientUpdatedMeta);
+    }
+    if (data.containsKey('server_updated')) {
+      context.handle(
+        _serverUpdatedMeta,
+        serverUpdated.isAcceptableOrUnknown(
+          data['server_updated']!,
+          _serverUpdatedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note_id')) {
+      context.handle(
+        _noteIdMeta,
+        noteId.isAcceptableOrUnknown(data['note_id']!, _noteIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_noteIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('mime_type')) {
+      context.handle(
+        _mimeTypeMeta,
+        mimeType.isAcceptableOrUnknown(data['mime_type']!, _mimeTypeMeta),
+      );
+    }
+    if (data.containsKey('size')) {
+      context.handle(
+        _sizeMeta,
+        size.isAcceptableOrUnknown(data['size']!, _sizeMeta),
+      );
+    }
+    if (data.containsKey('file')) {
+      context.handle(
+        _fileMeta,
+        file.isAcceptableOrUnknown(data['file']!, _fileMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  NoteAttachmentRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NoteAttachmentRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      owner: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      clientUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}client_updated'],
+      )!,
+      serverUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}server_updated'],
+      ),
+      syncState: $NoteAttachmentsTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      noteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      mimeType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mime_type'],
+      ),
+      size: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size'],
+      ),
+      file: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file'],
+      )!,
+    );
+  }
+
+  @override
+  $NoteAttachmentsTable createAlias(String alias) {
+    return $NoteAttachmentsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SyncState, String, String> $convertersyncState =
+      const EnumNameConverter<SyncState>(SyncState.values);
+}
+
+class NoteAttachmentRecord extends DataClass
+    implements Insertable<NoteAttachmentRecord> {
+  /// 15 characters, a–z and 0–9, made on the device (see newLocalId) so
+  /// PocketBase accepts it as the record id.
+  final String id;
+
+  /// The account id, or the local profile id in device-only mode.
+  final String owner;
+
+  /// Soft delete: the record stays until the deletion has reached the
+  /// server, so other devices learn about it.
+  final bool deleted;
+
+  /// When this record last changed on a device (UTC).
+  final DateTime clientUpdated;
+
+  /// The server's `updated` time when this device last saw the record
+  /// (UTC); null until it has reached the server.
+  final DateTime? serverUpdated;
+  final SyncState syncState;
+
+  /// The note's id.
+  final String noteId;
+
+  /// The file's name as picked, such as "receipt.jpg".
+  final String name;
+  final String? mimeType;
+
+  /// Bytes.
+  final int? size;
+
+  /// The server's file name ('' until uploaded, then set by the server).
+  final String file;
+  const NoteAttachmentRecord({
+    required this.id,
+    required this.owner,
+    required this.deleted,
+    required this.clientUpdated,
+    this.serverUpdated,
+    required this.syncState,
+    required this.noteId,
+    required this.name,
+    this.mimeType,
+    this.size,
+    required this.file,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner'] = Variable<String>(owner);
+    map['deleted'] = Variable<bool>(deleted);
+    map['client_updated'] = Variable<DateTime>(clientUpdated);
+    if (!nullToAbsent || serverUpdated != null) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $NoteAttachmentsTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    map['note_id'] = Variable<String>(noteId);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || mimeType != null) {
+      map['mime_type'] = Variable<String>(mimeType);
+    }
+    if (!nullToAbsent || size != null) {
+      map['size'] = Variable<int>(size);
+    }
+    map['file'] = Variable<String>(file);
+    return map;
+  }
+
+  NoteAttachmentsCompanion toCompanion(bool nullToAbsent) {
+    return NoteAttachmentsCompanion(
+      id: Value(id),
+      owner: Value(owner),
+      deleted: Value(deleted),
+      clientUpdated: Value(clientUpdated),
+      serverUpdated: serverUpdated == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverUpdated),
+      syncState: Value(syncState),
+      noteId: Value(noteId),
+      name: Value(name),
+      mimeType: mimeType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mimeType),
+      size: size == null && nullToAbsent ? const Value.absent() : Value(size),
+      file: Value(file),
+    );
+  }
+
+  factory NoteAttachmentRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NoteAttachmentRecord(
+      id: serializer.fromJson<String>(json['id']),
+      owner: serializer.fromJson<String>(json['owner']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      clientUpdated: serializer.fromJson<DateTime>(json['clientUpdated']),
+      serverUpdated: serializer.fromJson<DateTime?>(json['serverUpdated']),
+      syncState: $NoteAttachmentsTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      noteId: serializer.fromJson<String>(json['noteId']),
+      name: serializer.fromJson<String>(json['name']),
+      mimeType: serializer.fromJson<String?>(json['mimeType']),
+      size: serializer.fromJson<int?>(json['size']),
+      file: serializer.fromJson<String>(json['file']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner': serializer.toJson<String>(owner),
+      'deleted': serializer.toJson<bool>(deleted),
+      'clientUpdated': serializer.toJson<DateTime>(clientUpdated),
+      'serverUpdated': serializer.toJson<DateTime?>(serverUpdated),
+      'syncState': serializer.toJson<String>(
+        $NoteAttachmentsTable.$convertersyncState.toJson(syncState),
+      ),
+      'noteId': serializer.toJson<String>(noteId),
+      'name': serializer.toJson<String>(name),
+      'mimeType': serializer.toJson<String?>(mimeType),
+      'size': serializer.toJson<int?>(size),
+      'file': serializer.toJson<String>(file),
+    };
+  }
+
+  NoteAttachmentRecord copyWith({
+    String? id,
+    String? owner,
+    bool? deleted,
+    DateTime? clientUpdated,
+    Value<DateTime?> serverUpdated = const Value.absent(),
+    SyncState? syncState,
+    String? noteId,
+    String? name,
+    Value<String?> mimeType = const Value.absent(),
+    Value<int?> size = const Value.absent(),
+    String? file,
+  }) => NoteAttachmentRecord(
+    id: id ?? this.id,
+    owner: owner ?? this.owner,
+    deleted: deleted ?? this.deleted,
+    clientUpdated: clientUpdated ?? this.clientUpdated,
+    serverUpdated: serverUpdated.present
+        ? serverUpdated.value
+        : this.serverUpdated,
+    syncState: syncState ?? this.syncState,
+    noteId: noteId ?? this.noteId,
+    name: name ?? this.name,
+    mimeType: mimeType.present ? mimeType.value : this.mimeType,
+    size: size.present ? size.value : this.size,
+    file: file ?? this.file,
+  );
+  NoteAttachmentRecord copyWithCompanion(NoteAttachmentsCompanion data) {
+    return NoteAttachmentRecord(
+      id: data.id.present ? data.id.value : this.id,
+      owner: data.owner.present ? data.owner.value : this.owner,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      clientUpdated: data.clientUpdated.present
+          ? data.clientUpdated.value
+          : this.clientUpdated,
+      serverUpdated: data.serverUpdated.present
+          ? data.serverUpdated.value
+          : this.serverUpdated,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      noteId: data.noteId.present ? data.noteId.value : this.noteId,
+      name: data.name.present ? data.name.value : this.name,
+      mimeType: data.mimeType.present ? data.mimeType.value : this.mimeType,
+      size: data.size.present ? data.size.value : this.size,
+      file: data.file.present ? data.file.value : this.file,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NoteAttachmentRecord(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('noteId: $noteId, ')
+          ..write('name: $name, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('size: $size, ')
+          ..write('file: $file')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    noteId,
+    name,
+    mimeType,
+    size,
+    file,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NoteAttachmentRecord &&
+          other.id == this.id &&
+          other.owner == this.owner &&
+          other.deleted == this.deleted &&
+          other.clientUpdated == this.clientUpdated &&
+          other.serverUpdated == this.serverUpdated &&
+          other.syncState == this.syncState &&
+          other.noteId == this.noteId &&
+          other.name == this.name &&
+          other.mimeType == this.mimeType &&
+          other.size == this.size &&
+          other.file == this.file);
+}
+
+class NoteAttachmentsCompanion extends UpdateCompanion<NoteAttachmentRecord> {
+  final Value<String> id;
+  final Value<String> owner;
+  final Value<bool> deleted;
+  final Value<DateTime> clientUpdated;
+  final Value<DateTime?> serverUpdated;
+  final Value<SyncState> syncState;
+  final Value<String> noteId;
+  final Value<String> name;
+  final Value<String?> mimeType;
+  final Value<int?> size;
+  final Value<String> file;
+  final Value<int> rowid;
+  const NoteAttachmentsCompanion({
+    this.id = const Value.absent(),
+    this.owner = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.clientUpdated = const Value.absent(),
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.noteId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.mimeType = const Value.absent(),
+    this.size = const Value.absent(),
+    this.file = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  NoteAttachmentsCompanion.insert({
+    required String id,
+    required String owner,
+    this.deleted = const Value.absent(),
+    required DateTime clientUpdated,
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    required String noteId,
+    required String name,
+    this.mimeType = const Value.absent(),
+    this.size = const Value.absent(),
+    this.file = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       owner = Value(owner),
+       clientUpdated = Value(clientUpdated),
+       noteId = Value(noteId),
+       name = Value(name);
+  static Insertable<NoteAttachmentRecord> custom({
+    Expression<String>? id,
+    Expression<String>? owner,
+    Expression<bool>? deleted,
+    Expression<DateTime>? clientUpdated,
+    Expression<DateTime>? serverUpdated,
+    Expression<String>? syncState,
+    Expression<String>? noteId,
+    Expression<String>? name,
+    Expression<String>? mimeType,
+    Expression<int>? size,
+    Expression<String>? file,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (owner != null) 'owner': owner,
+      if (deleted != null) 'deleted': deleted,
+      if (clientUpdated != null) 'client_updated': clientUpdated,
+      if (serverUpdated != null) 'server_updated': serverUpdated,
+      if (syncState != null) 'sync_state': syncState,
+      if (noteId != null) 'note_id': noteId,
+      if (name != null) 'name': name,
+      if (mimeType != null) 'mime_type': mimeType,
+      if (size != null) 'size': size,
+      if (file != null) 'file': file,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  NoteAttachmentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? owner,
+    Value<bool>? deleted,
+    Value<DateTime>? clientUpdated,
+    Value<DateTime?>? serverUpdated,
+    Value<SyncState>? syncState,
+    Value<String>? noteId,
+    Value<String>? name,
+    Value<String?>? mimeType,
+    Value<int?>? size,
+    Value<String>? file,
+    Value<int>? rowid,
+  }) {
+    return NoteAttachmentsCompanion(
+      id: id ?? this.id,
+      owner: owner ?? this.owner,
+      deleted: deleted ?? this.deleted,
+      clientUpdated: clientUpdated ?? this.clientUpdated,
+      serverUpdated: serverUpdated ?? this.serverUpdated,
+      syncState: syncState ?? this.syncState,
+      noteId: noteId ?? this.noteId,
+      name: name ?? this.name,
+      mimeType: mimeType ?? this.mimeType,
+      size: size ?? this.size,
+      file: file ?? this.file,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (owner.present) {
+      map['owner'] = Variable<String>(owner.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (clientUpdated.present) {
+      map['client_updated'] = Variable<DateTime>(clientUpdated.value);
+    }
+    if (serverUpdated.present) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $NoteAttachmentsTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (noteId.present) {
+      map['note_id'] = Variable<String>(noteId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (mimeType.present) {
+      map['mime_type'] = Variable<String>(mimeType.value);
+    }
+    if (size.present) {
+      map['size'] = Variable<int>(size.value);
+    }
+    if (file.present) {
+      map['file'] = Variable<String>(file.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NoteAttachmentsCompanion(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('noteId: $noteId, ')
+          ..write('name: $name, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('size: $size, ')
+          ..write('file: $file, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FileCacheTable extends FileCache
+    with TableInfo<$FileCacheTable, CachedFile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FileCacheTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _collectionMeta = const VerificationMeta(
+    'collection',
+  );
+  @override
+  late final GeneratedColumn<String> collection = GeneratedColumn<String>(
+    'collection',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recordIdMeta = const VerificationMeta(
+    'recordId',
+  );
+  @override
+  late final GeneratedColumn<String> recordId = GeneratedColumn<String>(
+    'record_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fieldMeta = const VerificationMeta('field');
+  @override
+  late final GeneratedColumn<String> field = GeneratedColumn<String>(
+    'field',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<Uint8List> bytes = GeneratedColumn<Uint8List>(
+    'bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [collection, recordId, field, bytes];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'file_cache';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedFile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('collection')) {
+      context.handle(
+        _collectionMeta,
+        collection.isAcceptableOrUnknown(data['collection']!, _collectionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_collectionMeta);
+    }
+    if (data.containsKey('record_id')) {
+      context.handle(
+        _recordIdMeta,
+        recordId.isAcceptableOrUnknown(data['record_id']!, _recordIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_recordIdMeta);
+    }
+    if (data.containsKey('field')) {
+      context.handle(
+        _fieldMeta,
+        field.isAcceptableOrUnknown(data['field']!, _fieldMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fieldMeta);
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bytesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {collection, recordId, field};
+  @override
+  CachedFile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedFile(
+      collection: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}collection'],
+      )!,
+      recordId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}record_id'],
+      )!,
+      field: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}field'],
+      )!,
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}bytes'],
+      )!,
+    );
+  }
+
+  @override
+  $FileCacheTable createAlias(String alias) {
+    return $FileCacheTable(attachedDatabase, alias);
+  }
+}
+
+class CachedFile extends DataClass implements Insertable<CachedFile> {
+  final String collection;
+  final String recordId;
+  final String field;
+  final Uint8List bytes;
+  const CachedFile({
+    required this.collection,
+    required this.recordId,
+    required this.field,
+    required this.bytes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['collection'] = Variable<String>(collection);
+    map['record_id'] = Variable<String>(recordId);
+    map['field'] = Variable<String>(field);
+    map['bytes'] = Variable<Uint8List>(bytes);
+    return map;
+  }
+
+  FileCacheCompanion toCompanion(bool nullToAbsent) {
+    return FileCacheCompanion(
+      collection: Value(collection),
+      recordId: Value(recordId),
+      field: Value(field),
+      bytes: Value(bytes),
+    );
+  }
+
+  factory CachedFile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedFile(
+      collection: serializer.fromJson<String>(json['collection']),
+      recordId: serializer.fromJson<String>(json['recordId']),
+      field: serializer.fromJson<String>(json['field']),
+      bytes: serializer.fromJson<Uint8List>(json['bytes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'collection': serializer.toJson<String>(collection),
+      'recordId': serializer.toJson<String>(recordId),
+      'field': serializer.toJson<String>(field),
+      'bytes': serializer.toJson<Uint8List>(bytes),
+    };
+  }
+
+  CachedFile copyWith({
+    String? collection,
+    String? recordId,
+    String? field,
+    Uint8List? bytes,
+  }) => CachedFile(
+    collection: collection ?? this.collection,
+    recordId: recordId ?? this.recordId,
+    field: field ?? this.field,
+    bytes: bytes ?? this.bytes,
+  );
+  CachedFile copyWithCompanion(FileCacheCompanion data) {
+    return CachedFile(
+      collection: data.collection.present
+          ? data.collection.value
+          : this.collection,
+      recordId: data.recordId.present ? data.recordId.value : this.recordId,
+      field: data.field.present ? data.field.value : this.field,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedFile(')
+          ..write('collection: $collection, ')
+          ..write('recordId: $recordId, ')
+          ..write('field: $field, ')
+          ..write('bytes: $bytes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(collection, recordId, field, $driftBlobEquality.hash(bytes));
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedFile &&
+          other.collection == this.collection &&
+          other.recordId == this.recordId &&
+          other.field == this.field &&
+          $driftBlobEquality.equals(other.bytes, this.bytes));
+}
+
+class FileCacheCompanion extends UpdateCompanion<CachedFile> {
+  final Value<String> collection;
+  final Value<String> recordId;
+  final Value<String> field;
+  final Value<Uint8List> bytes;
+  final Value<int> rowid;
+  const FileCacheCompanion({
+    this.collection = const Value.absent(),
+    this.recordId = const Value.absent(),
+    this.field = const Value.absent(),
+    this.bytes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FileCacheCompanion.insert({
+    required String collection,
+    required String recordId,
+    required String field,
+    required Uint8List bytes,
+    this.rowid = const Value.absent(),
+  }) : collection = Value(collection),
+       recordId = Value(recordId),
+       field = Value(field),
+       bytes = Value(bytes);
+  static Insertable<CachedFile> custom({
+    Expression<String>? collection,
+    Expression<String>? recordId,
+    Expression<String>? field,
+    Expression<Uint8List>? bytes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (collection != null) 'collection': collection,
+      if (recordId != null) 'record_id': recordId,
+      if (field != null) 'field': field,
+      if (bytes != null) 'bytes': bytes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FileCacheCompanion copyWith({
+    Value<String>? collection,
+    Value<String>? recordId,
+    Value<String>? field,
+    Value<Uint8List>? bytes,
+    Value<int>? rowid,
+  }) {
+    return FileCacheCompanion(
+      collection: collection ?? this.collection,
+      recordId: recordId ?? this.recordId,
+      field: field ?? this.field,
+      bytes: bytes ?? this.bytes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (collection.present) {
+      map['collection'] = Variable<String>(collection.value);
+    }
+    if (recordId.present) {
+      map['record_id'] = Variable<String>(recordId.value);
+    }
+    if (field.present) {
+      map['field'] = Variable<String>(field.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<Uint8List>(bytes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FileCacheCompanion(')
+          ..write('collection: $collection, ')
+          ..write('recordId: $recordId, ')
+          ..write('field: $field, ')
+          ..write('bytes: $bytes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxEntry> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -10113,6 +11165,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ListItemsTable listItems = $ListItemsTable(this);
   late final $WeeklyPlansTable weeklyPlans = $WeeklyPlansTable(this);
   late final $DailyNotesTable dailyNotes = $DailyNotesTable(this);
+  late final $NoteAttachmentsTable noteAttachments = $NoteAttachmentsTable(
+    this,
+  );
+  late final $FileCacheTable fileCache = $FileCacheTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncCursorsTable syncCursors = $SyncCursorsTable(this);
   late final $PendingFilesTable pendingFiles = $PendingFilesTable(this);
@@ -10133,6 +11189,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     listItems,
     weeklyPlans,
     dailyNotes,
+    noteAttachments,
+    fileCache,
     outbox,
     syncCursors,
     pendingFiles,
@@ -12532,6 +13590,7 @@ typedef $$NotesTableCreateCompanionBuilder = NotesCompanion Function({
   Value<List<String>> tags,
   Value<bool> pinned,
   Value<bool> archived,
+  Value<List<NoteLink>> links,
   Value<int> rowid,
 });
 typedef $$NotesTableUpdateCompanionBuilder = NotesCompanion Function({
@@ -12547,6 +13606,7 @@ typedef $$NotesTableUpdateCompanionBuilder = NotesCompanion Function({
   Value<List<String>> tags,
   Value<bool> pinned,
   Value<bool> archived,
+  Value<List<NoteLink>> links,
   Value<int> rowid,
 });
 
@@ -12619,6 +13679,12 @@ class $$NotesTableFilterComposer extends Composer<_$AppDatabase, $NotesTable> {
     column: $table.archived,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<List<NoteLink>, List<NoteLink>, String>
+  get links => $composableBuilder(
+    column: $table.links,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 }
 
 class $$NotesTableOrderingComposer
@@ -12689,6 +13755,11 @@ class $$NotesTableOrderingComposer
     column: $table.archived,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get links => $composableBuilder(
+    column: $table.links,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$NotesTableAnnotationComposer
@@ -12739,6 +13810,9 @@ class $$NotesTableAnnotationComposer
 
   GeneratedColumn<bool> get archived =>
       $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<NoteLink>, String> get links =>
+      $composableBuilder(column: $table.links, builder: (column) => column);
 }
 
 class $$NotesTableTableManager
@@ -12781,6 +13855,7 @@ class $$NotesTableTableManager
                 Value<List<String>> tags = const Value.absent(),
                 Value<bool> pinned = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
+                Value<List<NoteLink>> links = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => NotesCompanion(
                 id: id,
@@ -12795,6 +13870,7 @@ class $$NotesTableTableManager
                 tags: tags,
                 pinned: pinned,
                 archived: archived,
+                links: links,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -12811,6 +13887,7 @@ class $$NotesTableTableManager
                 Value<List<String>> tags = const Value.absent(),
                 Value<bool> pinned = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
+                Value<List<NoteLink>> links = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => NotesCompanion.insert(
                 id: id,
@@ -12825,6 +13902,7 @@ class $$NotesTableTableManager
                 tags: tags,
                 pinned: pinned,
                 archived: archived,
+                links: links,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -14166,6 +15244,533 @@ typedef $$DailyNotesTableProcessedTableManager =
       DailyNoteRecord,
       PrefetchHooks Function()
     >;
+typedef $$NoteAttachmentsTableCreateCompanionBuilder =
+    NoteAttachmentsCompanion Function({
+      required String id,
+      required String owner,
+      Value<bool> deleted,
+      required DateTime clientUpdated,
+      Value<DateTime?> serverUpdated,
+      Value<SyncState> syncState,
+      required String noteId,
+      required String name,
+      Value<String?> mimeType,
+      Value<int?> size,
+      Value<String> file,
+      Value<int> rowid,
+    });
+typedef $$NoteAttachmentsTableUpdateCompanionBuilder =
+    NoteAttachmentsCompanion Function({
+      Value<String> id,
+      Value<String> owner,
+      Value<bool> deleted,
+      Value<DateTime> clientUpdated,
+      Value<DateTime?> serverUpdated,
+      Value<SyncState> syncState,
+      Value<String> noteId,
+      Value<String> name,
+      Value<String?> mimeType,
+      Value<int?> size,
+      Value<String> file,
+      Value<int> rowid,
+    });
+
+class $$NoteAttachmentsTableFilterComposer
+    extends Composer<_$AppDatabase, $NoteAttachmentsTable> {
+  $$NoteAttachmentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SyncState, SyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get noteId => $composableBuilder(
+    column: $table.noteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get size => $composableBuilder(
+    column: $table.size,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get file => $composableBuilder(
+    column: $table.file,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$NoteAttachmentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $NoteAttachmentsTable> {
+  $$NoteAttachmentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get noteId => $composableBuilder(
+    column: $table.noteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get size => $composableBuilder(
+    column: $table.size,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get file => $composableBuilder(
+    column: $table.file,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$NoteAttachmentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NoteAttachmentsTable> {
+  $$NoteAttachmentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get owner =>
+      $composableBuilder(column: $table.owner, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<SyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get noteId =>
+      $composableBuilder(column: $table.noteId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get mimeType =>
+      $composableBuilder(column: $table.mimeType, builder: (column) => column);
+
+  GeneratedColumn<int> get size =>
+      $composableBuilder(column: $table.size, builder: (column) => column);
+
+  GeneratedColumn<String> get file =>
+      $composableBuilder(column: $table.file, builder: (column) => column);
+}
+
+class $$NoteAttachmentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $NoteAttachmentsTable,
+          NoteAttachmentRecord,
+          $$NoteAttachmentsTableFilterComposer,
+          $$NoteAttachmentsTableOrderingComposer,
+          $$NoteAttachmentsTableAnnotationComposer,
+          $$NoteAttachmentsTableCreateCompanionBuilder,
+          $$NoteAttachmentsTableUpdateCompanionBuilder,
+          (
+            NoteAttachmentRecord,
+            BaseReferences<
+              _$AppDatabase,
+              $NoteAttachmentsTable,
+              NoteAttachmentRecord
+            >,
+          ),
+          NoteAttachmentRecord,
+          PrefetchHooks Function()
+        > {
+  $$NoteAttachmentsTableTableManager(
+    _$AppDatabase db,
+    $NoteAttachmentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NoteAttachmentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$NoteAttachmentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$NoteAttachmentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> owner = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<DateTime> clientUpdated = const Value.absent(),
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                Value<String> noteId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> mimeType = const Value.absent(),
+                Value<int?> size = const Value.absent(),
+                Value<String> file = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NoteAttachmentsCompanion(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                noteId: noteId,
+                name: name,
+                mimeType: mimeType,
+                size: size,
+                file: file,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String owner,
+                Value<bool> deleted = const Value.absent(),
+                required DateTime clientUpdated,
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                required String noteId,
+                required String name,
+                Value<String?> mimeType = const Value.absent(),
+                Value<int?> size = const Value.absent(),
+                Value<String> file = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NoteAttachmentsCompanion.insert(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                noteId: noteId,
+                name: name,
+                mimeType: mimeType,
+                size: size,
+                file: file,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$NoteAttachmentsTable, NoteAttachmentRecord>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $NoteAttachmentsTable,
+                    NoteAttachmentRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$NoteAttachmentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $NoteAttachmentsTable,
+      NoteAttachmentRecord,
+      $$NoteAttachmentsTableFilterComposer,
+      $$NoteAttachmentsTableOrderingComposer,
+      $$NoteAttachmentsTableAnnotationComposer,
+      $$NoteAttachmentsTableCreateCompanionBuilder,
+      $$NoteAttachmentsTableUpdateCompanionBuilder,
+      (
+        NoteAttachmentRecord,
+        BaseReferences<
+          _$AppDatabase,
+          $NoteAttachmentsTable,
+          NoteAttachmentRecord
+        >,
+      ),
+      NoteAttachmentRecord,
+      PrefetchHooks Function()
+    >;
+typedef $$FileCacheTableCreateCompanionBuilder = FileCacheCompanion Function({
+  required String collection,
+  required String recordId,
+  required String field,
+  required Uint8List bytes,
+  Value<int> rowid,
+});
+typedef $$FileCacheTableUpdateCompanionBuilder = FileCacheCompanion Function({
+  Value<String> collection,
+  Value<String> recordId,
+  Value<String> field,
+  Value<Uint8List> bytes,
+  Value<int> rowid,
+});
+
+class $$FileCacheTableFilterComposer
+    extends Composer<_$AppDatabase, $FileCacheTable> {
+  $$FileCacheTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get collection => $composableBuilder(
+    column: $table.collection,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recordId => $composableBuilder(
+    column: $table.recordId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get field => $composableBuilder(
+    column: $table.field,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FileCacheTableOrderingComposer
+    extends Composer<_$AppDatabase, $FileCacheTable> {
+  $$FileCacheTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get collection => $composableBuilder(
+    column: $table.collection,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recordId => $composableBuilder(
+    column: $table.recordId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get field => $composableBuilder(
+    column: $table.field,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FileCacheTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FileCacheTable> {
+  $$FileCacheTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get collection => $composableBuilder(
+    column: $table.collection,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get recordId =>
+      $composableBuilder(column: $table.recordId, builder: (column) => column);
+
+  GeneratedColumn<String> get field =>
+      $composableBuilder(column: $table.field, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => column);
+}
+
+class $$FileCacheTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FileCacheTable,
+          CachedFile,
+          $$FileCacheTableFilterComposer,
+          $$FileCacheTableOrderingComposer,
+          $$FileCacheTableAnnotationComposer,
+          $$FileCacheTableCreateCompanionBuilder,
+          $$FileCacheTableUpdateCompanionBuilder,
+          (
+            CachedFile,
+            BaseReferences<_$AppDatabase, $FileCacheTable, CachedFile>,
+          ),
+          CachedFile,
+          PrefetchHooks Function()
+        > {
+  $$FileCacheTableTableManager(_$AppDatabase db, $FileCacheTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FileCacheTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FileCacheTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FileCacheTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> collection = const Value.absent(),
+                Value<String> recordId = const Value.absent(),
+                Value<String> field = const Value.absent(),
+                Value<Uint8List> bytes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FileCacheCompanion(
+                collection: collection,
+                recordId: recordId,
+                field: field,
+                bytes: bytes,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String collection,
+                required String recordId,
+                required String field,
+                required Uint8List bytes,
+                Value<int> rowid = const Value.absent(),
+              }) => FileCacheCompanion.insert(
+                collection: collection,
+                recordId: recordId,
+                field: field,
+                bytes: bytes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FileCacheTable, CachedFile>(table),
+                  BaseReferences<_$AppDatabase, $FileCacheTable, CachedFile>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FileCacheTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FileCacheTable,
+      CachedFile,
+      $$FileCacheTableFilterComposer,
+      $$FileCacheTableOrderingComposer,
+      $$FileCacheTableAnnotationComposer,
+      $$FileCacheTableCreateCompanionBuilder,
+      $$FileCacheTableUpdateCompanionBuilder,
+      (CachedFile, BaseReferences<_$AppDatabase, $FileCacheTable, CachedFile>),
+      CachedFile,
+      PrefetchHooks Function()
+    >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> seq,
   required String collection,
@@ -14986,6 +16591,10 @@ class $AppDatabaseManager {
       $$WeeklyPlansTableTableManager(_db, _db.weeklyPlans);
   $$DailyNotesTableTableManager get dailyNotes =>
       $$DailyNotesTableTableManager(_db, _db.dailyNotes);
+  $$NoteAttachmentsTableTableManager get noteAttachments =>
+      $$NoteAttachmentsTableTableManager(_db, _db.noteAttachments);
+  $$FileCacheTableTableManager get fileCache =>
+      $$FileCacheTableTableManager(_db, _db.fileCache);
   $$OutboxTableTableManager get outbox =>
       $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncCursorsTableTableManager get syncCursors =>

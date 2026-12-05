@@ -142,6 +142,17 @@
 - [x] Unit, widget, backend access and real-server tests: completion snapshot, sections, time-block layout and snapping, deferring, moving, from yesterday, layouts at compact/medium/1600/1920, drag into the schedule, the schedule hours setting, database upgrade
 - [ ] The optional daily quote or affirmation (SPEC section 6), not part of this step
 
+### Step 1.7 — Notes
+
+- [x] Backend migration `1796342410_notes_page.js`: notes gain links (JSON list of {type, id} for tasks, events, projects and recipes; the linked record is never copied). New collection note_attachments via `createOwnedCollection()`: one record per photo or file, with a protected file (up to 20 MB) that only its owner can download with a file token. Hook `note_attachments.pb.js` removes the file when the attachment is deleted. Drift schema version 8, upgrade from 7, plus a local-only file cache so attachments show offline
+- [x] List with search (every word, title or text, any case), pinned notes first, sort by last updated or category, and an archive view; friendly empty states
+- [x] Expanded: the list beside the open note; compact and medium: the list, and a note opens as its own screen (`/notes/<id>`, back returns to the list)
+- [x] Editor: autosave about 0.6 s after typing pauses and when the note closes, to the device first (works offline); formatting toolbar (bold, italic, heading, bullets, checklist) writing markdown; pin, archive, delete; category and tags
+- [x] Attach a photo or a file (file_picker 13.4.1): kept on the device at once, uploaded on sync, downloaded once on other devices; link to a task or event (projects and recipes are listed for later phases)
+- [x] Quick capture: the + button starts on Note on the Notes page; after saving, "Open" goes to the note; "More details" saves and opens it
+- [x] Unit, widget, backend access and real-server tests: autosave timing and flushing, formatting, search, pin, sort, archive, links, attachments (kept, uploaded, downloaded once, too large refused), layouts at 320/400/700/1280/1920, and protected files (another account can't fetch one, even with its URL)
+- [ ] Opening non-image attachments (PDFs and other files) in another app, and a formatted preview of the markdown, not part of this step
+
 ## Phase 2 — Family and household
 
 ## Phase 3 — Personal management

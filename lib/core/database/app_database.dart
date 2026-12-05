@@ -35,6 +35,8 @@ part 'app_database.g.dart';
     ListItems,
     WeeklyPlans,
     DailyNotes,
+    NoteAttachments,
+    FileCache,
     Outbox,
     SyncCursors,
     PendingFiles,
@@ -45,7 +47,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   /// Version 2 (Step 1.1): categories, tags and tasks.
   static const _tasksVersion = 2;
@@ -65,6 +67,9 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   /// Version 7 (Step 1.6): daily notes and the schedule's hours.
   static const _dailyNotesVersion = 7;
 
+  /// Version 8 (Step 1.7): note links, note attachments and the file cache.
+  static const _noteAttachmentsVersion = 8;
+
   /// Every table that syncs with the server. Each table's name is its
   /// server collection's name. Add new synced tables here.
   /// Listed so that records other records link to come first.
@@ -80,6 +85,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     listItems,
     weeklyPlans,
     dailyNotes,
+    noteAttachments,
   ];
 
   /// File fields per collection. They hold the server's file name and
@@ -87,6 +93,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   /// server refuses a file name it didn't store itself).
   static const fileFields = {
     'sync_probe': {'attachment'},
+    'note_attachments': {'file'},
   };
 
   /// JSON fields per collection: stored locally as JSON text, sent to the
@@ -94,7 +101,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   static const jsonFields = {
     'tasks': {'tags', 'reminder_minutes'},
     'events': {'reminder_minutes', 'exception_dates'},
-    'notes': {'tags'},
+    'notes': {'tags', 'links'},
     'weekly_plans': {'top_priorities'},
     'daily_notes': {'tomorrow_reminders'},
   };
@@ -139,6 +146,13 @@ class AppDatabase extends _$AppDatabase implements LocalData {
           await m.addColumn(userSettings, userSettings.dayStart);
           await m.addColumn(userSettings, userSettings.dayEnd);
         }
+      }
+      if (from < _noteAttachmentsVersion) {
+        // Notes made at version 4 or later lack the column; notes created
+        // just above already have it.
+        if (from >= _notesVersion) await m.addColumn(notes, notes.links);
+        await m.createTable(noteAttachments);
+        await m.createTable(fileCache);
       }
     },
     beforeOpen: (details) async {
