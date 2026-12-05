@@ -5,8 +5,8 @@ import 'package:test/test.dart';
 
 import 'support/pb.dart';
 
-/// Step 1.1–1.5 collections: categories, tags, tasks, events,
-/// user_settings, notes, lists, list_items and weekly_plans. Each one is private to its owner, and the server checks
+/// Step 1.1–1.6 collections: categories, tags, tasks, events,
+/// user_settings, notes, lists, list_items, weekly_plans and daily_notes. Each one is private to its owner, and the server checks
 /// the shape of what it stores.
 void main() {
   late Pb superuser;
@@ -39,6 +39,7 @@ void main() {
       'lists' => {'name': 'Groceries', 'list_type': 'grocery'},
       'list_items' => {'list_id': 'listaaaaaaaaaa1', 'name': 'Milk'},
       'weekly_plans' => {'week_start': '2026-11-29', 'focus': 'Finish the quarter'},
+      'daily_notes' => {'date': '2026-12-04', 'intention': 'Be patient'},
       _ => {'title': 'Call the dentist', 'priority': 'none', 'status': 'not_started'},
     },
   };
@@ -47,6 +48,7 @@ void main() {
     'tasks' || 'events' || 'notes' => 'title',
     'user_settings' => 'time_zone',
     'weekly_plans' => 'focus',
+    'daily_notes' => 'intention',
     _ => 'name',
   };
 
@@ -64,6 +66,7 @@ void main() {
     'lists',
     'list_items',
     'weekly_plans',
+    'daily_notes',
   ]) {
     group(collection, () {
       final records = '/api/collections/$collection/records';
@@ -393,6 +396,54 @@ void main() {
           'week_start': week,
         });
         expect(res.status, 400, reason: '"$week": $res');
+      }
+    });
+  });
+
+  group('daily notes and day hours: what the server accepts', () {
+    const records = '/api/collections/daily_notes/records';
+
+    test('a day with an intention, notes and reminders for tomorrow', () async {
+      final res = await a.client.post(records, {
+        ...sample('daily_notes', a.id),
+        'notes': 'Dentist moved to 3',
+        'tomorrow_reminders': ['Bring the permission slip', 'Call Mom'],
+      });
+      expect(res.status, 200, reason: '$res');
+      expect(res.json['tomorrow_reminders'], ['Bring the permission slip', 'Call Mom']);
+    });
+
+    test('a day needs its date as a plain date', () async {
+      for (final date in ['', '2026-12-04T00:00:00Z', 'today']) {
+        final res = await a.client.post(records, {
+          ...sample('daily_notes', a.id),
+          'date': date,
+        });
+        expect(res.status, 400, reason: '"$date": $res');
+      }
+    });
+
+    test('the schedule hours are whole hours from 00:00 to 24:00', () async {
+      const settings = '/api/collections/user_settings/records';
+      final mine = (await a.client.get(settings)).json['items'] as List<Object?>;
+      final row = mine.single! as Map<String, Object?>;
+      expect((row['day_start'], row['day_end']), ('', ''), reason: 'unset is 6 AM to 10 PM');
+      final path = '$settings/${row['id']}';
+      for (final ok in [
+        {'day_start': '06:00', 'day_end': '22:00'},
+        {'day_start': '00:00', 'day_end': '24:00'},
+        {'day_start': '', 'day_end': ''},
+      ]) {
+        final res = await a.client.patch(path, ok);
+        expect(res.status, 200, reason: '$ok: $res');
+      }
+      for (final bad in [
+        {'day_start': '6:00'},
+        {'day_start': '06:30'},
+        {'day_end': '25:00'},
+      ]) {
+        final res = await a.client.patch(path, bad);
+        expect(res.status, 400, reason: '$bad: $res');
       }
     });
   });

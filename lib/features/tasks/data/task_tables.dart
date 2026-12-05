@@ -73,7 +73,8 @@ class LocalDateConverter extends TypeConverter<LocalDate, String> {
   String toSql(LocalDate value) => value.toString();
 }
 
-/// A list of record ids stored as a JSON array (the server's JSON field).
+/// A list of record ids (or other short texts) stored as a JSON array (the
+/// server's JSON field).
 class IdListConverter extends TypeConverter<List<String>, String> {
   const IdListConverter();
 

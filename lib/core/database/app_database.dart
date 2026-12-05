@@ -3,6 +3,7 @@ import 'package:life_hub/core/database/local_data.dart';
 import 'package:life_hub/core/database/tables.dart';
 import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/features/calendar/data/event_tables.dart';
+import 'package:life_hub/features/daily/data/daily_tables.dart';
 import 'package:life_hub/features/lists/data/list_tables.dart';
 import 'package:life_hub/features/notes/data/note_tables.dart';
 import 'package:life_hub/features/tasks/data/task_tables.dart';
@@ -10,6 +11,7 @@ import 'package:life_hub/features/weekly/data/weekly_tables.dart';
 
 export 'package:life_hub/core/database/tables.dart';
 export 'package:life_hub/features/calendar/data/event_tables.dart';
+export 'package:life_hub/features/daily/data/daily_tables.dart';
 export 'package:life_hub/features/lists/data/list_tables.dart';
 export 'package:life_hub/features/notes/data/note_tables.dart';
 export 'package:life_hub/features/tasks/data/task_tables.dart';
@@ -32,6 +34,7 @@ part 'app_database.g.dart';
     PlannerLists,
     ListItems,
     WeeklyPlans,
+    DailyNotes,
     Outbox,
     SyncCursors,
     PendingFiles,
@@ -42,7 +45,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   /// Version 2 (Step 1.1): categories, tags and tasks.
   static const _tasksVersion = 2;
@@ -59,6 +62,9 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   /// Version 6 (Step 1.5): weekly plans.
   static const _weeklyPlansVersion = 6;
 
+  /// Version 7 (Step 1.6): daily notes and the schedule's hours.
+  static const _dailyNotesVersion = 7;
+
   /// Every table that syncs with the server. Each table's name is its
   /// server collection's name. Add new synced tables here.
   /// Listed so that records other records link to come first.
@@ -73,6 +79,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     plannerLists,
     listItems,
     weeklyPlans,
+    dailyNotes,
   ];
 
   /// File fields per collection. They hold the server's file name and
@@ -89,6 +96,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     'events': {'reminder_minutes', 'exception_dates'},
     'notes': {'tags'},
     'weekly_plans': {'top_priorities'},
+    'daily_notes': {'tomorrow_reminders'},
   };
 
   /// The synced table for a collection name, or null.
@@ -124,6 +132,14 @@ class AppDatabase extends _$AppDatabase implements LocalData {
         await m.addColumn(userSettings, userSettings.weekStart);
       }
       if (from < _weeklyPlansVersion) await m.createTable(weeklyPlans);
+      if (from < _dailyNotesVersion) {
+        await m.createTable(dailyNotes);
+        // Settings tables created above already have the columns.
+        if (from >= _eventsVersion) {
+          await m.addColumn(userSettings, userSettings.dayStart);
+          await m.addColumn(userSettings, userSettings.dayEnd);
+        }
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

@@ -14,6 +14,17 @@ class CalendarSettingsCard extends ConsumerWidget {
   static const holidaysLabel = 'Show US holidays';
   static const timeZoneLabel = 'Time zone';
   static const weekStartLabel = 'Week starts on';
+  static const dayHoursLabel = 'Daily schedule';
+  static const dayStartLabel = 'Day starts at';
+  static const dayEndLabel = 'Day ends at';
+
+  /// "6 AM", "12 PM", "Midnight" (0 and 24).
+  static String hourLabel(int hour) => switch (hour) {
+    0 || 24 => 'Midnight',
+    12 => 'Noon',
+    < 12 => '$hour AM',
+    _ => '${hour - 12} PM',
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -56,6 +67,46 @@ class CalendarSettingsCard extends ConsumerWidget {
               items: [
                 for (final start in WeekStart.values)
                   DropdownMenuItem(value: start, child: Text(start.label)),
+              ],
+            ),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.schedule),
+            title: const Text(dayHoursLabel),
+            subtitle: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.sm,
+              children: [
+                DropdownButton<int>(
+                  value: settings.dayStartHour,
+                  hint: const Text(dayStartLabel),
+                  underline: const SizedBox.shrink(),
+                  onChanged: (start) {
+                    if (start != null && start < settings.dayEndHour) {
+                      repository.setDayHours(start, settings.dayEndHour);
+                    }
+                  },
+                  items: [
+                    for (var h = 0; h < settings.dayEndHour; h++)
+                      DropdownMenuItem(value: h, child: Text(hourLabel(h))),
+                  ],
+                ),
+                const Text('to'),
+                DropdownButton<int>(
+                  value: settings.dayEndHour,
+                  hint: const Text(dayEndLabel),
+                  underline: const SizedBox.shrink(),
+                  onChanged: (end) {
+                    if (end != null && end > settings.dayStartHour) {
+                      repository.setDayHours(settings.dayStartHour, end);
+                    }
+                  },
+                  items: [
+                    for (var h = settings.dayStartHour + 1; h <= 24; h++)
+                      DropdownMenuItem(value: h, child: Text(hourLabel(h))),
+                  ],
+                ),
               ],
             ),
           ),

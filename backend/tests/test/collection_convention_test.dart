@@ -136,6 +136,19 @@ void main() {
     expect(type('tasks', 'reminder_minutes'), 'json');
   });
 
+  test('daily_notes and the day hours have their fields', () {
+    String? type(String collection, String name) =>
+        field(byName(collection), name)?['type'] as String?;
+    expect({
+      for (final f in ['date', 'intention', 'notes', 'tomorrow_reminders'])
+        f: type('daily_notes', f),
+    }, {
+      'date': 'text', 'intention': 'text', 'notes': 'text', 'tomorrow_reminders': 'json',
+    });
+    expect(type('user_settings', 'day_start'), 'text');
+    expect(type('user_settings', 'day_end'), 'text');
+  });
+
   test('weekly_plans has its fields', () {
     String? type(String name) => field(byName('weekly_plans'), name)?['type'] as String?;
     expect({

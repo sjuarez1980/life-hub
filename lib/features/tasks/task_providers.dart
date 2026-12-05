@@ -37,6 +37,31 @@ final categoriesProvider = StreamProvider.autoDispose<List<CategoryRecord>>(
   (ref) => ref.watch(categoryRepositoryProvider).watchAll(),
 );
 
+/// The category with this name (any capitalisation), if there is one.
+/// Errands and Calls sections find their tasks this way.
+final categoryNamedProvider = Provider.autoDispose
+    .family<CategoryRecord?, String>((ref, name) {
+      final categories = ref.watch(categoriesProvider).value ?? const [];
+      final wanted = name.trim().toLowerCase();
+      return categories
+          .where((c) => c.name.trim().toLowerCase() == wanted)
+          .firstOrNull;
+    });
+
+/// Open tasks with no date in a category (errands or calls to do some day).
+final undatedOpenInCategoryProvider = StreamProvider.autoDispose
+    .family<List<TaskRecord>, String>(
+      (ref, categoryId) => ref
+          .watch(taskRepositoryProvider)
+          .watchByCategory(categoryId)
+          .map(
+            (tasks) => [
+              for (final t in tasks)
+                if (t.dueDate == null && t.status.isOpen) t,
+            ],
+          ),
+    );
+
 final tagsProvider = StreamProvider.autoDispose<List<TagRecord>>(
   (ref) => ref.watch(tagRepositoryProvider).watchAll(),
 );

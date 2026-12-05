@@ -131,6 +131,17 @@
 - [x] Unit, widget, backend access and real-server tests: carry-forward (no duplicates, history kept, idempotent), moving, layout at compact/medium/1600/1920, plan saving and syncing
 - [ ] Duplicate a previous weekly template (SPEC section 5), not part of this step
 
+### Step 1.6 — The Daily page
+
+- [x] Backend migration `1796342409_daily_notes.js` via `createOwnedCollection()`: daily_notes with date (plain date), intention, notes and tomorrow_reminders (JSON list of text); user_settings gains day_start and day_end ("HH:00", empty means 6 AM to 10 PM). Drift schema version 7, upgrade from 6. One note per day, id derived from the owner and date; tomorrow's page reads the reminders from today's record (never copied)
+- [x] Header: date and weekday, previous/next, date picker, "Today", the intention for the day, and "x of y tasks done" with a progress bar
+- [x] Time-block schedule (6 AM to 10 PM, changed in Settings › Calendar › Daily schedule): events and timed tasks side by side when they overlap, all-day items above, anything outside the hours named; a line for now. Drag a task onto a half hour on medium and expanded (long-press on touch); "Schedule…" and "Clear time" in every task's menu
+- [x] Sections: Top priorities (Today's Focus), tasks, calls and messages and errands (tasks in a "Calls" or "Errands" category, with a button to create it), meals and water and wellness placeholders, notes, tomorrow reminders
+- [x] Complete, defer to tomorrow (keeps it on the focus), move to a date (takes it off the old day's focus); "From yesterday" lists yesterday's open tasks with "Move to today" and "Move all to today", moving them, never copying
+- [x] Expanded: schedule beside two columns of cards; medium: schedule beside one column; compact: one list with the schedule among the cards. Shared pieces moved to `lib/app/widgets` (saved text field, coming-later card, card columns)
+- [x] Unit, widget, backend access and real-server tests: completion snapshot, sections, time-block layout and snapping, deferring, moving, from yesterday, layouts at compact/medium/1600/1920, drag into the schedule, the schedule hours setting, database upgrade
+- [ ] The optional daily quote or affirmation (SPEC section 6), not part of this step
+
 ## Phase 2 — Family and household
 
 ## Phase 3 — Personal management

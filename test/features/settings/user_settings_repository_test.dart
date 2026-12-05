@@ -74,6 +74,37 @@ void main() {
     expect((await repo.read()).weekStart, WeekStart.sunday, reason: 'unknown reads as Sunday');
   });
 
+  test('the daily schedule runs 6 AM to 10 PM until other hours are chosen', () async {
+    final first = await repo.read();
+    expect((first.dayStartHour, first.dayEndHour), (6, 22));
+    await repo.setDayHours(0, 24);
+    var row = await db.select(db.userSettings).getSingle();
+    expect((row.dayStart, row.dayEnd), ('00:00', '24:00'));
+    await repo.setDayHours(8, 18);
+    final saved = await repo.read();
+    expect((saved.dayStartHour, saved.dayEndHour), (8, 18));
+    row = await db.select(db.userSettings).getSingle();
+    expect((row.dayStart, row.dayEnd), ('08:00', '18:00'));
+  });
+
+  test('hours that do not make a day are refused, or read as the default', () async {
+    expect(() => repo.setDayHours(10, 10), throwsArgumentError);
+    expect(() => repo.setDayHours(-1, 10), throwsArgumentError);
+    expect(() => repo.setDayHours(6, 25), throwsArgumentError);
+    expect(await db.userSettings.count().getSingle(), 0);
+    await repo.setDayHours(8, 18);
+    await db.customStatement("UPDATE user_settings SET day_start = '20:00'");
+    var hours = await repo.read();
+    expect((hours.dayStartHour, hours.dayEndHour), (6, 22), reason: 'start after end');
+    await db.customStatement("UPDATE user_settings SET day_start = '7:30'");
+    hours = await repo.read();
+    expect((hours.dayStartHour, hours.dayEndHour), (6, 22), reason: 'not a whole hour');
+    expect(PlannerSettings.hourWire(7), '07:00');
+    expect(PlannerSettings.hourFromWire('24:00'), 24);
+    expect(PlannerSettings.hourFromWire('25:00'), isNull);
+    expect(PlannerSettings.hourFromWire(null), isNull);
+  });
+
   test('two devices of one account share one settings record', () async {
     final server = FakeSyncServer();
     final other = memoryDatabase();

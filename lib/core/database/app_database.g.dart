@@ -4639,6 +4639,26 @@ class $UserSettingsTable extends UserSettings
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _dayStartMeta = const VerificationMeta(
+    'dayStart',
+  );
+  @override
+  late final GeneratedColumn<String> dayStart = GeneratedColumn<String>(
+    'day_start',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dayEndMeta = const VerificationMeta('dayEnd');
+  @override
+  late final GeneratedColumn<String> dayEnd = GeneratedColumn<String>(
+    'day_end',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4650,6 +4670,8 @@ class $UserSettingsTable extends UserSettings
     timeZone,
     showUsHolidays,
     weekStart,
+    dayStart,
+    dayEnd,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4723,6 +4745,18 @@ class $UserSettingsTable extends UserSettings
         weekStart.isAcceptableOrUnknown(data['week_start']!, _weekStartMeta),
       );
     }
+    if (data.containsKey('day_start')) {
+      context.handle(
+        _dayStartMeta,
+        dayStart.isAcceptableOrUnknown(data['day_start']!, _dayStartMeta),
+      );
+    }
+    if (data.containsKey('day_end')) {
+      context.handle(
+        _dayEndMeta,
+        dayEnd.isAcceptableOrUnknown(data['day_end']!, _dayEndMeta),
+      );
+    }
     return context;
   }
 
@@ -4770,6 +4804,14 @@ class $UserSettingsTable extends UserSettings
         DriftSqlType.string,
         data['${effectivePrefix}week_start'],
       ),
+      dayStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day_start'],
+      ),
+      dayEnd: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day_end'],
+      ),
     );
   }
 
@@ -4809,6 +4851,11 @@ class UserSettingsRecord extends DataClass
 
   /// "sunday", "monday" or "saturday"; null means Sunday.
   final String? weekStart;
+
+  /// The hours the Daily schedule shows, as "HH:00" ("24:00" is the end of
+  /// the day); null means 06:00 and 22:00.
+  final String? dayStart;
+  final String? dayEnd;
   const UserSettingsRecord({
     required this.id,
     required this.owner,
@@ -4819,6 +4866,8 @@ class UserSettingsRecord extends DataClass
     this.timeZone,
     required this.showUsHolidays,
     this.weekStart,
+    this.dayStart,
+    this.dayEnd,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4842,6 +4891,12 @@ class UserSettingsRecord extends DataClass
     if (!nullToAbsent || weekStart != null) {
       map['week_start'] = Variable<String>(weekStart);
     }
+    if (!nullToAbsent || dayStart != null) {
+      map['day_start'] = Variable<String>(dayStart);
+    }
+    if (!nullToAbsent || dayEnd != null) {
+      map['day_end'] = Variable<String>(dayEnd);
+    }
     return map;
   }
 
@@ -4862,6 +4917,12 @@ class UserSettingsRecord extends DataClass
       weekStart: weekStart == null && nullToAbsent
           ? const Value.absent()
           : Value(weekStart),
+      dayStart: dayStart == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dayStart),
+      dayEnd: dayEnd == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dayEnd),
     );
   }
 
@@ -4882,6 +4943,8 @@ class UserSettingsRecord extends DataClass
       timeZone: serializer.fromJson<String?>(json['timeZone']),
       showUsHolidays: serializer.fromJson<bool>(json['showUsHolidays']),
       weekStart: serializer.fromJson<String?>(json['weekStart']),
+      dayStart: serializer.fromJson<String?>(json['dayStart']),
+      dayEnd: serializer.fromJson<String?>(json['dayEnd']),
     );
   }
   @override
@@ -4899,6 +4962,8 @@ class UserSettingsRecord extends DataClass
       'timeZone': serializer.toJson<String?>(timeZone),
       'showUsHolidays': serializer.toJson<bool>(showUsHolidays),
       'weekStart': serializer.toJson<String?>(weekStart),
+      'dayStart': serializer.toJson<String?>(dayStart),
+      'dayEnd': serializer.toJson<String?>(dayEnd),
     };
   }
 
@@ -4912,6 +4977,8 @@ class UserSettingsRecord extends DataClass
     Value<String?> timeZone = const Value.absent(),
     bool? showUsHolidays,
     Value<String?> weekStart = const Value.absent(),
+    Value<String?> dayStart = const Value.absent(),
+    Value<String?> dayEnd = const Value.absent(),
   }) => UserSettingsRecord(
     id: id ?? this.id,
     owner: owner ?? this.owner,
@@ -4924,6 +4991,8 @@ class UserSettingsRecord extends DataClass
     timeZone: timeZone.present ? timeZone.value : this.timeZone,
     showUsHolidays: showUsHolidays ?? this.showUsHolidays,
     weekStart: weekStart.present ? weekStart.value : this.weekStart,
+    dayStart: dayStart.present ? dayStart.value : this.dayStart,
+    dayEnd: dayEnd.present ? dayEnd.value : this.dayEnd,
   );
   UserSettingsRecord copyWithCompanion(UserSettingsCompanion data) {
     return UserSettingsRecord(
@@ -4942,6 +5011,8 @@ class UserSettingsRecord extends DataClass
           ? data.showUsHolidays.value
           : this.showUsHolidays,
       weekStart: data.weekStart.present ? data.weekStart.value : this.weekStart,
+      dayStart: data.dayStart.present ? data.dayStart.value : this.dayStart,
+      dayEnd: data.dayEnd.present ? data.dayEnd.value : this.dayEnd,
     );
   }
 
@@ -4956,7 +5027,9 @@ class UserSettingsRecord extends DataClass
           ..write('syncState: $syncState, ')
           ..write('timeZone: $timeZone, ')
           ..write('showUsHolidays: $showUsHolidays, ')
-          ..write('weekStart: $weekStart')
+          ..write('weekStart: $weekStart, ')
+          ..write('dayStart: $dayStart, ')
+          ..write('dayEnd: $dayEnd')
           ..write(')'))
         .toString();
   }
@@ -4972,6 +5045,8 @@ class UserSettingsRecord extends DataClass
     timeZone,
     showUsHolidays,
     weekStart,
+    dayStart,
+    dayEnd,
   );
   @override
   bool operator ==(Object other) =>
@@ -4985,7 +5060,9 @@ class UserSettingsRecord extends DataClass
           other.syncState == this.syncState &&
           other.timeZone == this.timeZone &&
           other.showUsHolidays == this.showUsHolidays &&
-          other.weekStart == this.weekStart);
+          other.weekStart == this.weekStart &&
+          other.dayStart == this.dayStart &&
+          other.dayEnd == this.dayEnd);
 }
 
 class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
@@ -4998,6 +5075,8 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
   final Value<String?> timeZone;
   final Value<bool> showUsHolidays;
   final Value<String?> weekStart;
+  final Value<String?> dayStart;
+  final Value<String?> dayEnd;
   final Value<int> rowid;
   const UserSettingsCompanion({
     this.id = const Value.absent(),
@@ -5009,6 +5088,8 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     this.timeZone = const Value.absent(),
     this.showUsHolidays = const Value.absent(),
     this.weekStart = const Value.absent(),
+    this.dayStart = const Value.absent(),
+    this.dayEnd = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   UserSettingsCompanion.insert({
@@ -5021,6 +5102,8 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     this.timeZone = const Value.absent(),
     this.showUsHolidays = const Value.absent(),
     this.weekStart = const Value.absent(),
+    this.dayStart = const Value.absent(),
+    this.dayEnd = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        owner = Value(owner),
@@ -5035,6 +5118,8 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     Expression<String>? timeZone,
     Expression<bool>? showUsHolidays,
     Expression<String>? weekStart,
+    Expression<String>? dayStart,
+    Expression<String>? dayEnd,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5047,6 +5132,8 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
       if (timeZone != null) 'time_zone': timeZone,
       if (showUsHolidays != null) 'show_us_holidays': showUsHolidays,
       if (weekStart != null) 'week_start': weekStart,
+      if (dayStart != null) 'day_start': dayStart,
+      if (dayEnd != null) 'day_end': dayEnd,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5061,6 +5148,8 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     Value<String?>? timeZone,
     Value<bool>? showUsHolidays,
     Value<String?>? weekStart,
+    Value<String?>? dayStart,
+    Value<String?>? dayEnd,
     Value<int>? rowid,
   }) {
     return UserSettingsCompanion(
@@ -5073,6 +5162,8 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
       timeZone: timeZone ?? this.timeZone,
       showUsHolidays: showUsHolidays ?? this.showUsHolidays,
       weekStart: weekStart ?? this.weekStart,
+      dayStart: dayStart ?? this.dayStart,
+      dayEnd: dayEnd ?? this.dayEnd,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5109,6 +5200,12 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     if (weekStart.present) {
       map['week_start'] = Variable<String>(weekStart.value);
     }
+    if (dayStart.present) {
+      map['day_start'] = Variable<String>(dayStart.value);
+    }
+    if (dayEnd.present) {
+      map['day_end'] = Variable<String>(dayEnd.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5127,6 +5224,8 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
           ..write('timeZone: $timeZone, ')
           ..write('showUsHolidays: $showUsHolidays, ')
           ..write('weekStart: $weekStart, ')
+          ..write('dayStart: $dayStart, ')
+          ..write('dayEnd: $dayEnd, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7962,6 +8061,658 @@ class WeeklyPlansCompanion extends UpdateCompanion<WeeklyPlanRecord> {
   }
 }
 
+class $DailyNotesTable extends DailyNotes
+    with TableInfo<$DailyNotesTable, DailyNoteRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DailyNotesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 15,
+      maxTextLength: 15,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerMeta = const VerificationMeta('owner');
+  @override
+  late final GeneratedColumn<String> owner = GeneratedColumn<String>(
+    'owner',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _clientUpdatedMeta = const VerificationMeta(
+    'clientUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> clientUpdated =
+      GeneratedColumn<DateTime>(
+        'client_updated',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _serverUpdatedMeta = const VerificationMeta(
+    'serverUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> serverUpdated =
+      GeneratedColumn<DateTime>(
+        'server_updated',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<SyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(SyncState.pending.name),
+      ).withConverter<SyncState>($DailyNotesTable.$convertersyncState);
+  @override
+  late final GeneratedColumnWithTypeConverter<LocalDate, String> date =
+      GeneratedColumn<String>(
+        'date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<LocalDate>($DailyNotesTable.$converterdate);
+  static const VerificationMeta _intentionMeta = const VerificationMeta(
+    'intention',
+  );
+  @override
+  late final GeneratedColumn<String> intention = GeneratedColumn<String>(
+    'intention',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String>
+  tomorrowReminders = GeneratedColumn<String>(
+    'tomorrow_reminders',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  ).withConverter<List<String>>($DailyNotesTable.$convertertomorrowReminders);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    date,
+    intention,
+    notes,
+    tomorrowReminders,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'daily_notes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DailyNoteRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner')) {
+      context.handle(
+        _ownerMeta,
+        owner.isAcceptableOrUnknown(data['owner']!, _ownerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('client_updated')) {
+      context.handle(
+        _clientUpdatedMeta,
+        clientUpdated.isAcceptableOrUnknown(
+          data['client_updated']!,
+          _clientUpdatedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_clientUpdatedMeta);
+    }
+    if (data.containsKey('server_updated')) {
+      context.handle(
+        _serverUpdatedMeta,
+        serverUpdated.isAcceptableOrUnknown(
+          data['server_updated']!,
+          _serverUpdatedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('intention')) {
+      context.handle(
+        _intentionMeta,
+        intention.isAcceptableOrUnknown(data['intention']!, _intentionMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DailyNoteRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DailyNoteRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      owner: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      clientUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}client_updated'],
+      )!,
+      serverUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}server_updated'],
+      ),
+      syncState: $DailyNotesTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      date: $DailyNotesTable.$converterdate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}date'],
+        )!,
+      ),
+      intention: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}intention'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      tomorrowReminders: $DailyNotesTable.$convertertomorrowReminders.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}tomorrow_reminders'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $DailyNotesTable createAlias(String alias) {
+    return $DailyNotesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SyncState, String, String> $convertersyncState =
+      const EnumNameConverter<SyncState>(SyncState.values);
+  static TypeConverter<LocalDate, String> $converterdate =
+      const LocalDateConverter();
+  static TypeConverter<List<String>, String> $convertertomorrowReminders =
+      const IdListConverter();
+}
+
+class DailyNoteRecord extends DataClass implements Insertable<DailyNoteRecord> {
+  /// 15 characters, a–z and 0–9, made on the device (see newLocalId) so
+  /// PocketBase accepts it as the record id.
+  final String id;
+
+  /// The account id, or the local profile id in device-only mode.
+  final String owner;
+
+  /// Soft delete: the record stays until the deletion has reached the
+  /// server, so other devices learn about it.
+  final bool deleted;
+
+  /// When this record last changed on a device (UTC).
+  final DateTime clientUpdated;
+
+  /// The server's `updated` time when this device last saw the record
+  /// (UTC); null until it has reached the server.
+  final DateTime? serverUpdated;
+  final SyncState syncState;
+  final LocalDate date;
+  final String? intention;
+  final String? notes;
+
+  /// Reminders for the next day, as a JSON array of short texts. The next
+  /// day's page reads them from this record.
+  final List<String> tomorrowReminders;
+  const DailyNoteRecord({
+    required this.id,
+    required this.owner,
+    required this.deleted,
+    required this.clientUpdated,
+    this.serverUpdated,
+    required this.syncState,
+    required this.date,
+    this.intention,
+    this.notes,
+    required this.tomorrowReminders,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner'] = Variable<String>(owner);
+    map['deleted'] = Variable<bool>(deleted);
+    map['client_updated'] = Variable<DateTime>(clientUpdated);
+    if (!nullToAbsent || serverUpdated != null) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $DailyNotesTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    {
+      map['date'] = Variable<String>(
+        $DailyNotesTable.$converterdate.toSql(date),
+      );
+    }
+    if (!nullToAbsent || intention != null) {
+      map['intention'] = Variable<String>(intention);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    {
+      map['tomorrow_reminders'] = Variable<String>(
+        $DailyNotesTable.$convertertomorrowReminders.toSql(tomorrowReminders),
+      );
+    }
+    return map;
+  }
+
+  DailyNotesCompanion toCompanion(bool nullToAbsent) {
+    return DailyNotesCompanion(
+      id: Value(id),
+      owner: Value(owner),
+      deleted: Value(deleted),
+      clientUpdated: Value(clientUpdated),
+      serverUpdated: serverUpdated == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverUpdated),
+      syncState: Value(syncState),
+      date: Value(date),
+      intention: intention == null && nullToAbsent
+          ? const Value.absent()
+          : Value(intention),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      tomorrowReminders: Value(tomorrowReminders),
+    );
+  }
+
+  factory DailyNoteRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DailyNoteRecord(
+      id: serializer.fromJson<String>(json['id']),
+      owner: serializer.fromJson<String>(json['owner']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      clientUpdated: serializer.fromJson<DateTime>(json['clientUpdated']),
+      serverUpdated: serializer.fromJson<DateTime?>(json['serverUpdated']),
+      syncState: $DailyNotesTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      date: serializer.fromJson<LocalDate>(json['date']),
+      intention: serializer.fromJson<String?>(json['intention']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      tomorrowReminders: serializer.fromJson<List<String>>(
+        json['tomorrowReminders'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner': serializer.toJson<String>(owner),
+      'deleted': serializer.toJson<bool>(deleted),
+      'clientUpdated': serializer.toJson<DateTime>(clientUpdated),
+      'serverUpdated': serializer.toJson<DateTime?>(serverUpdated),
+      'syncState': serializer.toJson<String>(
+        $DailyNotesTable.$convertersyncState.toJson(syncState),
+      ),
+      'date': serializer.toJson<LocalDate>(date),
+      'intention': serializer.toJson<String?>(intention),
+      'notes': serializer.toJson<String?>(notes),
+      'tomorrowReminders': serializer.toJson<List<String>>(tomorrowReminders),
+    };
+  }
+
+  DailyNoteRecord copyWith({
+    String? id,
+    String? owner,
+    bool? deleted,
+    DateTime? clientUpdated,
+    Value<DateTime?> serverUpdated = const Value.absent(),
+    SyncState? syncState,
+    LocalDate? date,
+    Value<String?> intention = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    List<String>? tomorrowReminders,
+  }) => DailyNoteRecord(
+    id: id ?? this.id,
+    owner: owner ?? this.owner,
+    deleted: deleted ?? this.deleted,
+    clientUpdated: clientUpdated ?? this.clientUpdated,
+    serverUpdated: serverUpdated.present
+        ? serverUpdated.value
+        : this.serverUpdated,
+    syncState: syncState ?? this.syncState,
+    date: date ?? this.date,
+    intention: intention.present ? intention.value : this.intention,
+    notes: notes.present ? notes.value : this.notes,
+    tomorrowReminders: tomorrowReminders ?? this.tomorrowReminders,
+  );
+  DailyNoteRecord copyWithCompanion(DailyNotesCompanion data) {
+    return DailyNoteRecord(
+      id: data.id.present ? data.id.value : this.id,
+      owner: data.owner.present ? data.owner.value : this.owner,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      clientUpdated: data.clientUpdated.present
+          ? data.clientUpdated.value
+          : this.clientUpdated,
+      serverUpdated: data.serverUpdated.present
+          ? data.serverUpdated.value
+          : this.serverUpdated,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      date: data.date.present ? data.date.value : this.date,
+      intention: data.intention.present ? data.intention.value : this.intention,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      tomorrowReminders: data.tomorrowReminders.present
+          ? data.tomorrowReminders.value
+          : this.tomorrowReminders,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DailyNoteRecord(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('date: $date, ')
+          ..write('intention: $intention, ')
+          ..write('notes: $notes, ')
+          ..write('tomorrowReminders: $tomorrowReminders')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    date,
+    intention,
+    notes,
+    tomorrowReminders,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DailyNoteRecord &&
+          other.id == this.id &&
+          other.owner == this.owner &&
+          other.deleted == this.deleted &&
+          other.clientUpdated == this.clientUpdated &&
+          other.serverUpdated == this.serverUpdated &&
+          other.syncState == this.syncState &&
+          other.date == this.date &&
+          other.intention == this.intention &&
+          other.notes == this.notes &&
+          other.tomorrowReminders == this.tomorrowReminders);
+}
+
+class DailyNotesCompanion extends UpdateCompanion<DailyNoteRecord> {
+  final Value<String> id;
+  final Value<String> owner;
+  final Value<bool> deleted;
+  final Value<DateTime> clientUpdated;
+  final Value<DateTime?> serverUpdated;
+  final Value<SyncState> syncState;
+  final Value<LocalDate> date;
+  final Value<String?> intention;
+  final Value<String?> notes;
+  final Value<List<String>> tomorrowReminders;
+  final Value<int> rowid;
+  const DailyNotesCompanion({
+    this.id = const Value.absent(),
+    this.owner = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.clientUpdated = const Value.absent(),
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.date = const Value.absent(),
+    this.intention = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.tomorrowReminders = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DailyNotesCompanion.insert({
+    required String id,
+    required String owner,
+    this.deleted = const Value.absent(),
+    required DateTime clientUpdated,
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    required LocalDate date,
+    this.intention = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.tomorrowReminders = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       owner = Value(owner),
+       clientUpdated = Value(clientUpdated),
+       date = Value(date);
+  static Insertable<DailyNoteRecord> custom({
+    Expression<String>? id,
+    Expression<String>? owner,
+    Expression<bool>? deleted,
+    Expression<DateTime>? clientUpdated,
+    Expression<DateTime>? serverUpdated,
+    Expression<String>? syncState,
+    Expression<String>? date,
+    Expression<String>? intention,
+    Expression<String>? notes,
+    Expression<String>? tomorrowReminders,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (owner != null) 'owner': owner,
+      if (deleted != null) 'deleted': deleted,
+      if (clientUpdated != null) 'client_updated': clientUpdated,
+      if (serverUpdated != null) 'server_updated': serverUpdated,
+      if (syncState != null) 'sync_state': syncState,
+      if (date != null) 'date': date,
+      if (intention != null) 'intention': intention,
+      if (notes != null) 'notes': notes,
+      if (tomorrowReminders != null) 'tomorrow_reminders': tomorrowReminders,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DailyNotesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? owner,
+    Value<bool>? deleted,
+    Value<DateTime>? clientUpdated,
+    Value<DateTime?>? serverUpdated,
+    Value<SyncState>? syncState,
+    Value<LocalDate>? date,
+    Value<String?>? intention,
+    Value<String?>? notes,
+    Value<List<String>>? tomorrowReminders,
+    Value<int>? rowid,
+  }) {
+    return DailyNotesCompanion(
+      id: id ?? this.id,
+      owner: owner ?? this.owner,
+      deleted: deleted ?? this.deleted,
+      clientUpdated: clientUpdated ?? this.clientUpdated,
+      serverUpdated: serverUpdated ?? this.serverUpdated,
+      syncState: syncState ?? this.syncState,
+      date: date ?? this.date,
+      intention: intention ?? this.intention,
+      notes: notes ?? this.notes,
+      tomorrowReminders: tomorrowReminders ?? this.tomorrowReminders,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (owner.present) {
+      map['owner'] = Variable<String>(owner.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (clientUpdated.present) {
+      map['client_updated'] = Variable<DateTime>(clientUpdated.value);
+    }
+    if (serverUpdated.present) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $DailyNotesTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(
+        $DailyNotesTable.$converterdate.toSql(date.value),
+      );
+    }
+    if (intention.present) {
+      map['intention'] = Variable<String>(intention.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (tomorrowReminders.present) {
+      map['tomorrow_reminders'] = Variable<String>(
+        $DailyNotesTable.$convertertomorrowReminders.toSql(
+          tomorrowReminders.value,
+        ),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DailyNotesCompanion(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('date: $date, ')
+          ..write('intention: $intention, ')
+          ..write('notes: $notes, ')
+          ..write('tomorrowReminders: $tomorrowReminders, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxEntry> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -9361,6 +10112,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PlannerListsTable plannerLists = $PlannerListsTable(this);
   late final $ListItemsTable listItems = $ListItemsTable(this);
   late final $WeeklyPlansTable weeklyPlans = $WeeklyPlansTable(this);
+  late final $DailyNotesTable dailyNotes = $DailyNotesTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncCursorsTable syncCursors = $SyncCursorsTable(this);
   late final $PendingFilesTable pendingFiles = $PendingFilesTable(this);
@@ -9380,6 +10132,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     plannerLists,
     listItems,
     weeklyPlans,
+    dailyNotes,
     outbox,
     syncCursors,
     pendingFiles,
@@ -11443,6 +12196,8 @@ typedef $$UserSettingsTableCreateCompanionBuilder =
       Value<String?> timeZone,
       Value<bool> showUsHolidays,
       Value<String?> weekStart,
+      Value<String?> dayStart,
+      Value<String?> dayEnd,
       Value<int> rowid,
     });
 typedef $$UserSettingsTableUpdateCompanionBuilder =
@@ -11456,6 +12211,8 @@ typedef $$UserSettingsTableUpdateCompanionBuilder =
       Value<String?> timeZone,
       Value<bool> showUsHolidays,
       Value<String?> weekStart,
+      Value<String?> dayStart,
+      Value<String?> dayEnd,
       Value<int> rowid,
     });
 
@@ -11513,6 +12270,16 @@ class $$UserSettingsTableFilterComposer
     column: $table.weekStart,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get dayStart => $composableBuilder(
+    column: $table.dayStart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dayEnd => $composableBuilder(
+    column: $table.dayEnd,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$UserSettingsTableOrderingComposer
@@ -11568,6 +12335,16 @@ class $$UserSettingsTableOrderingComposer
     column: $table.weekStart,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get dayStart => $composableBuilder(
+    column: $table.dayStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dayEnd => $composableBuilder(
+    column: $table.dayEnd,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UserSettingsTableAnnotationComposer
@@ -11611,6 +12388,12 @@ class $$UserSettingsTableAnnotationComposer
 
   GeneratedColumn<String> get weekStart =>
       $composableBuilder(column: $table.weekStart, builder: (column) => column);
+
+  GeneratedColumn<String> get dayStart =>
+      $composableBuilder(column: $table.dayStart, builder: (column) => column);
+
+  GeneratedColumn<String> get dayEnd =>
+      $composableBuilder(column: $table.dayEnd, builder: (column) => column);
 }
 
 class $$UserSettingsTableTableManager
@@ -11657,6 +12440,8 @@ class $$UserSettingsTableTableManager
                 Value<String?> timeZone = const Value.absent(),
                 Value<bool> showUsHolidays = const Value.absent(),
                 Value<String?> weekStart = const Value.absent(),
+                Value<String?> dayStart = const Value.absent(),
+                Value<String?> dayEnd = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserSettingsCompanion(
                 id: id,
@@ -11668,6 +12453,8 @@ class $$UserSettingsTableTableManager
                 timeZone: timeZone,
                 showUsHolidays: showUsHolidays,
                 weekStart: weekStart,
+                dayStart: dayStart,
+                dayEnd: dayEnd,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -11681,6 +12468,8 @@ class $$UserSettingsTableTableManager
                 Value<String?> timeZone = const Value.absent(),
                 Value<bool> showUsHolidays = const Value.absent(),
                 Value<String?> weekStart = const Value.absent(),
+                Value<String?> dayStart = const Value.absent(),
+                Value<String?> dayEnd = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserSettingsCompanion.insert(
                 id: id,
@@ -11692,6 +12481,8 @@ class $$UserSettingsTableTableManager
                 timeZone: timeZone,
                 showUsHolidays: showUsHolidays,
                 weekStart: weekStart,
+                dayStart: dayStart,
+                dayEnd: dayEnd,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -13063,6 +13854,318 @@ typedef $$WeeklyPlansTableProcessedTableManager =
       WeeklyPlanRecord,
       PrefetchHooks Function()
     >;
+typedef $$DailyNotesTableCreateCompanionBuilder = DailyNotesCompanion Function({
+  required String id,
+  required String owner,
+  Value<bool> deleted,
+  required DateTime clientUpdated,
+  Value<DateTime?> serverUpdated,
+  Value<SyncState> syncState,
+  required LocalDate date,
+  Value<String?> intention,
+  Value<String?> notes,
+  Value<List<String>> tomorrowReminders,
+  Value<int> rowid,
+});
+typedef $$DailyNotesTableUpdateCompanionBuilder = DailyNotesCompanion Function({
+  Value<String> id,
+  Value<String> owner,
+  Value<bool> deleted,
+  Value<DateTime> clientUpdated,
+  Value<DateTime?> serverUpdated,
+  Value<SyncState> syncState,
+  Value<LocalDate> date,
+  Value<String?> intention,
+  Value<String?> notes,
+  Value<List<String>> tomorrowReminders,
+  Value<int> rowid,
+});
+
+class $$DailyNotesTableFilterComposer
+    extends Composer<_$AppDatabase, $DailyNotesTable> {
+  $$DailyNotesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SyncState, SyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<LocalDate, LocalDate, String> get date =>
+      $composableBuilder(
+        column: $table.date,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get intention => $composableBuilder(
+    column: $table.intention,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get tomorrowReminders => $composableBuilder(
+    column: $table.tomorrowReminders,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+}
+
+class $$DailyNotesTableOrderingComposer
+    extends Composer<_$AppDatabase, $DailyNotesTable> {
+  $$DailyNotesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get intention => $composableBuilder(
+    column: $table.intention,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tomorrowReminders => $composableBuilder(
+    column: $table.tomorrowReminders,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DailyNotesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DailyNotesTable> {
+  $$DailyNotesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get owner =>
+      $composableBuilder(column: $table.owner, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<SyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<LocalDate, String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get intention =>
+      $composableBuilder(column: $table.intention, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String>
+  get tomorrowReminders => $composableBuilder(
+    column: $table.tomorrowReminders,
+    builder: (column) => column,
+  );
+}
+
+class $$DailyNotesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DailyNotesTable,
+          DailyNoteRecord,
+          $$DailyNotesTableFilterComposer,
+          $$DailyNotesTableOrderingComposer,
+          $$DailyNotesTableAnnotationComposer,
+          $$DailyNotesTableCreateCompanionBuilder,
+          $$DailyNotesTableUpdateCompanionBuilder,
+          (
+            DailyNoteRecord,
+            BaseReferences<_$AppDatabase, $DailyNotesTable, DailyNoteRecord>,
+          ),
+          DailyNoteRecord,
+          PrefetchHooks Function()
+        > {
+  $$DailyNotesTableTableManager(_$AppDatabase db, $DailyNotesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DailyNotesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DailyNotesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DailyNotesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> owner = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<DateTime> clientUpdated = const Value.absent(),
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                Value<LocalDate> date = const Value.absent(),
+                Value<String?> intention = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<List<String>> tomorrowReminders = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DailyNotesCompanion(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                date: date,
+                intention: intention,
+                notes: notes,
+                tomorrowReminders: tomorrowReminders,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String owner,
+                Value<bool> deleted = const Value.absent(),
+                required DateTime clientUpdated,
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                required LocalDate date,
+                Value<String?> intention = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<List<String>> tomorrowReminders = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DailyNotesCompanion.insert(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                date: date,
+                intention: intention,
+                notes: notes,
+                tomorrowReminders: tomorrowReminders,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DailyNotesTable, DailyNoteRecord>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $DailyNotesTable,
+                    DailyNoteRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DailyNotesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DailyNotesTable,
+      DailyNoteRecord,
+      $$DailyNotesTableFilterComposer,
+      $$DailyNotesTableOrderingComposer,
+      $$DailyNotesTableAnnotationComposer,
+      $$DailyNotesTableCreateCompanionBuilder,
+      $$DailyNotesTableUpdateCompanionBuilder,
+      (
+        DailyNoteRecord,
+        BaseReferences<_$AppDatabase, $DailyNotesTable, DailyNoteRecord>,
+      ),
+      DailyNoteRecord,
+      PrefetchHooks Function()
+    >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> seq,
   required String collection,
@@ -13881,6 +14984,8 @@ class $AppDatabaseManager {
       $$ListItemsTableTableManager(_db, _db.listItems);
   $$WeeklyPlansTableTableManager get weeklyPlans =>
       $$WeeklyPlansTableTableManager(_db, _db.weeklyPlans);
+  $$DailyNotesTableTableManager get dailyNotes =>
+      $$DailyNotesTableTableManager(_db, _db.dailyNotes);
   $$OutboxTableTableManager get outbox =>
       $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncCursorsTableTableManager get syncCursors =>

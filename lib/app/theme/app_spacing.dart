@@ -70,4 +70,10 @@ abstract final class AppSizes {
   /// wrap into two rows.
   static const double weekColumnMinWidth = 120;
   static const double weekDayHeading = 44;
+
+  /// Daily page: the height of one hour on the schedule, the schedule's
+  /// width beside the sections (expanded), and the hour labels' column.
+  static const double dailyHourHeight = 64;
+  static const double dailyScheduleWidth = 380;
+  static const double dailyTimeLabelWidth = 56;
 }

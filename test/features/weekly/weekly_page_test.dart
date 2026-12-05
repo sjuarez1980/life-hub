@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:life_hub/app/layout/breakpoints.dart';
 import 'package:life_hub/app/theme/app_spacing.dart';
+import 'package:life_hub/app/widgets/saved_text_field.dart';
 import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/features/calendar/monthly/calendar_layout.dart';
@@ -386,8 +387,8 @@ void main() {
       tester,
     ) async {
       await start(tester);
-      expect(find.text(ComingLaterCard.mealMessage), findsOneWidget);
-      expect(find.text(ComingLaterCard.workoutMessage), findsOneWidget);
+      expect(find.text(WeeklyComingLater.mealMessage), findsOneWidget);
+      expect(find.text(WeeklyComingLater.workoutMessage), findsOneWidget);
     });
   });
 }

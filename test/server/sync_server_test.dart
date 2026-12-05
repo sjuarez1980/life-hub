@@ -22,6 +22,7 @@ import 'package:life_hub/core/sync/sync_backend.dart';
 import 'package:life_hub/core/sync/sync_service.dart';
 import 'package:life_hub/features/calendar/data/event_repository.dart';
 import 'package:life_hub/features/calendar/domain/occurrence_service.dart';
+import 'package:life_hub/features/daily/data/daily_note_repository.dart';
 import 'package:life_hub/features/lists/data/list_repository.dart';
 import 'package:life_hub/features/notes/data/note_repository.dart';
 import 'package:life_hub/features/settings/data/user_settings_repository.dart';
@@ -620,6 +621,55 @@ void _serverTests() {
       expect(storedTasks.single.data['rolled_from_date'], '2026-11-25');
       final carried = (await TaskRepository(tablet.db, tablet.writer).find(taskId))!;
       expect((carried.dueDate, carried.rolledFromDate), (week, LocalDate(2026, 11, 25)));
+    });
+  });
+
+  group('the daily page (Step 1.6)', () {
+    test('a day note, the schedule hours and a deferred task match on the other device', () async {
+      final phone = await device();
+      final tablet = await device();
+      final day = LocalDate(2026, 12, 4);
+      final notes = DailyNoteRepository(phone.db, phone.writer);
+      await notes.setIntention(day, 'Be patient');
+      await notes.addReminder(day, 'Bring the permission slip');
+      await UserSettingsRepository(phone.db, phone.writer).setDayHours(7, 21);
+      final tasks = TaskRepository(phone.db, phone.writer);
+      final deferred = await tasks.add(
+        TasksCompanion(title: const Value('Clean garage'), dueDate: Value(day)),
+      );
+      final blocked = await tasks.add(
+        TasksCompanion(title: const Value('Write report'), dueDate: Value(day)),
+      );
+      await tasks.deferToTomorrow(deferred, from: day);
+      await tasks.schedule(blocked, day, '09:30');
+      await phone.sync();
+      await tablet.sync();
+      // The tablet adds to the same day's record.
+      await DailyNoteRepository(tablet.db, tablet.writer).setNotes(day, 'Dentist moved to 3');
+      await tablet.sync();
+      await phone.sync();
+
+      final stored = await admin
+          .collection('daily_notes')
+          .getFullList(filter: admin.filter('owner = {:o}', {'o': user.id}));
+      expect(stored, hasLength(1), reason: 'one record for the day');
+      expect(stored.single.data['date'], '2026-12-04');
+      expect(stored.single.data['tomorrow_reminders'], ['Bring the permission slip']);
+      final onPhone = (await notes.find(day))!;
+      expect((onPhone.intention, onPhone.notes), ('Be patient', 'Dentist moved to 3'));
+
+      final hours = await UserSettingsRepository(tablet.db, tablet.writer).read();
+      expect((hours.dayStartHour, hours.dayEndHour), (7, 21));
+      final settings = await admin
+          .collection('user_settings')
+          .getFullList(filter: admin.filter('owner = {:o}', {'o': user.id}));
+      expect((settings.single.data['day_start'], settings.single.data['day_end']), ('07:00', '21:00'));
+
+      final tabletTasks = TaskRepository(tablet.db, tablet.writer);
+      final d = (await tabletTasks.find(deferred))!;
+      expect((d.dueDate, d.rolledFromDate), (LocalDate(2026, 12, 5), day));
+      final b = (await tabletTasks.find(blocked))!;
+      expect((b.dueDate, b.dueTime), (day, '09:30'));
     });
   });
 }

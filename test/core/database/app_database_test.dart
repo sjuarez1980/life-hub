@@ -39,6 +39,7 @@ void main() {
       await db.customStatement('DROP TABLE $table');
     }
     await db.customStatement('DROP TABLE weekly_plans');
+    await db.customStatement('DROP TABLE daily_notes');
     await db.customStatement('PRAGMA user_version = 1');
     await db.close();
 
@@ -87,6 +88,7 @@ void main() {
     }
     await db.customStatement('ALTER TABLE tasks DROP COLUMN reminder_minutes');
     await db.customStatement('DROP TABLE weekly_plans');
+    await db.customStatement('DROP TABLE daily_notes');
     await db.customStatement('PRAGMA user_version = 2');
     await db.close();
 
@@ -141,6 +143,9 @@ void main() {
       "('taskaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Kept')",
     );
     await db.customStatement('DROP TABLE weekly_plans');
+    await db.customStatement('DROP TABLE daily_notes');
+    await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_start');
+    await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_end');
     await db.customStatement('PRAGMA user_version = 3');
     await db.close();
 
@@ -188,6 +193,9 @@ void main() {
       "('settingsaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Europe/London')",
     );
     await db.customStatement('DROP TABLE weekly_plans');
+    await db.customStatement('DROP TABLE daily_notes');
+    await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_start');
+    await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_end');
     await db.customStatement('PRAGMA user_version = 4');
     await db.close();
 
@@ -210,10 +218,13 @@ void main() {
 
     var db = AppDatabase(NativeDatabase(file));
     await db.customStatement('DROP TABLE weekly_plans');
+    await db.customStatement('DROP TABLE daily_notes');
     await db.customStatement(
       'INSERT INTO tasks (id, owner, client_updated, title) VALUES '
       "('taskaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Kept')",
     );
+    await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_start');
+    await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_end');
     await db.customStatement('PRAGMA user_version = 5');
     await db.close();
 
@@ -234,6 +245,49 @@ void main() {
     expect(plan.topPriorities, [const WeeklyPriority('Q4 report', done: true)]);
   });
 
+  test('a version 6 database (before daily notes) gains them and the day hours', () async {
+    final dir = await Directory.systemTemp.createTemp('life_hub_db');
+    addTearDown(() async {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // Left for the system to clean up.
+      }
+    });
+    final file = File('${dir.path}/app.sqlite');
+
+    var db = AppDatabase(NativeDatabase(file));
+    await db.customStatement('DROP TABLE daily_notes');
+    await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_start');
+    await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_end');
+    await db.customStatement(
+      'INSERT INTO user_settings (id, owner, client_updated, week_start) VALUES '
+      "('settingsaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'monday')",
+    );
+    await db.customStatement('PRAGMA user_version = 6');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    final settings = await db.select(db.userSettings).getSingle();
+    expect(
+      (settings.weekStart, settings.dayStart, settings.dayEnd),
+      ('monday', null, null),
+    );
+    await db.into(db.dailyNotes).insert(
+      DailyNotesCompanion.insert(
+        id: 'dayaaaaaaaaaaa1',
+        owner: 'user00000000001',
+        clientUpdated: DateTime.utc(2026, 12, 4),
+        date: LocalDate(2026, 12, 4),
+        tomorrowReminders: const Value(['Call Mom']),
+      ),
+    );
+    final note = await db.select(db.dailyNotes).getSingle();
+    expect(note.date, LocalDate(2026, 12, 4));
+    expect(note.tomorrowReminders, ['Call Mom']);
+  });
+
   test('categories, tags and tasks sync, and are cleared on sign-out', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
@@ -250,6 +304,7 @@ void main() {
         'lists',
         'list_items',
       'weekly_plans',
+        'daily_notes',
       ],
     );
     await db.into(db.taskTags).insert(

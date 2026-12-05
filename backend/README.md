@@ -111,11 +111,12 @@ a migration instead. Name it `<unix-seconds>_<what>.js` so it sorts last.
 | `tags` | `1796342404_tasks.js` | name, color |
 | `tasks` | `1796342404_tasks.js`, `1796342406_notes_lists.js` | title, notes, due_date, due_time, priority, status, category, tags, recurrence, focus_date, section, project_id, person_id, estimated_minutes, completed_at, sort_order, rolled_from_date, reminder_minutes |
 | `events` | `1796342405_events.js` | title, start_date, end_date, start_time, end_time, all_day, category, person_id, location, notes, reminder_minutes, recurrence, exception_dates, linked_type, linked_id, time_zone, series_id, original_date |
-| `user_settings` | `1796342405_events.js`, `1796342407_week_start.js` | time_zone, show_us_holidays, week_start (one record per account) |
+| `user_settings` | `1796342405_events.js`, `1796342407_week_start.js`, `1796342409_daily_notes.js` | time_zone, show_us_holidays, week_start, day_start, day_end ("HH:00"; one record per account) |
 | `notes` | `1796342406_notes_lists.js` | title, content, category, tags, pinned, archived |
 | `lists` | `1796342406_notes_lists.js` | name, list_type, archived, sort_order |
 | `list_items` | `1796342406_notes_lists.js` | list_id, name, quantity, checked, notes, sort_order |
 | `weekly_plans` | `1796342408_weekly_plans.js` | week_start, top_priorities (JSON, up to three {title, done}), focus, notes, reflection (one record per week) |
+| `daily_notes` | `1796342409_daily_notes.js` | date, intention, notes, tomorrow_reminders (JSON list of text; one record per day) |
 
 Conventions in these collections:
 

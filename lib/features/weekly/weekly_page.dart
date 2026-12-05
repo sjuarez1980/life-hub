@@ -4,6 +4,8 @@ import 'package:life_hub/app/routing/app_section.dart';
 import 'package:life_hub/app/shell/page_header.dart';
 import 'package:life_hub/app/theme/app_spacing.dart';
 import 'package:life_hub/app/theme/planner_colors.dart';
+import 'package:life_hub/app/widgets/card_columns.dart';
+import 'package:life_hub/app/widgets/coming_later_card.dart';
 import 'package:life_hub/app/widgets/script_title.dart';
 import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/dates.dart';
@@ -133,14 +135,14 @@ class _Body extends ConsumerWidget {
       ErrandsCard(onComplete: complete),
       WeekNotesCard(weekStart: weekStart, plan: plan),
       const ComingLaterCard(
-        title: ComingLaterCard.mealPlan,
+        title: WeeklyComingLater.mealPlan,
         icon: Icons.restaurant_menu,
-        message: ComingLaterCard.mealMessage,
+        message: WeeklyComingLater.mealMessage,
       ),
       const ComingLaterCard(
-        title: ComingLaterCard.workoutPlan,
+        title: WeeklyComingLater.workoutPlan,
         icon: Icons.fitness_center,
-        message: ComingLaterCard.workoutMessage,
+        message: WeeklyComingLater.workoutMessage,
       ),
     ];
 
@@ -234,7 +236,7 @@ class _Body extends ConsumerWidget {
               row(days.sublist(0, 4)),
               row(days.sublist(4), extra: const SizedBox.shrink()),
               const SizedBox(height: AppSpacing.md),
-              _SideGrid(children: side),
+              CardColumns(children: side),
             ],
           ),
         );
@@ -279,47 +281,6 @@ class _Body extends ConsumerWidget {
         );
     }
   }
-}
-
-/// The planning cards two to a row (one when narrow).
-class _SideGrid extends StatelessWidget {
-  const _SideGrid({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final two = constraints.maxWidth >= AppSizes.agendaPanelWidth * 2;
-      if (!two) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final c in children) ...[
-              c,
-              const SizedBox(height: AppSpacing.sm),
-            ],
-          ],
-        );
-      }
-      final left = [for (var i = 0; i < children.length; i += 2) children[i]];
-      final right = [for (var i = 1; i < children.length; i += 2) children[i]];
-      Widget stack(List<Widget> cards) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final c in cards) ...[c, const SizedBox(height: AppSpacing.sm)],
-        ],
-      );
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: stack(left)),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(child: stack(right)),
-        ],
-      );
-    },
-  );
 }
 
 class _Toolbar extends ConsumerWidget {

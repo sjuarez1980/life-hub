@@ -77,12 +77,9 @@ LocalDate carryTarget(DateRange week, LocalDate today) =>
     today.isBefore(week.from) || today.isAfter(week.to) ? week.from : today;
 
 /// The category named "Errands" (any capitalisation), if there is one.
-final errandsCategoryProvider = Provider.autoDispose<CategoryRecord?>((ref) {
-  final categories = ref.watch(categoriesProvider).value ?? const [];
-  return categories
-      .where((c) => c.name.trim().toLowerCase() == errandsName.toLowerCase())
-      .firstOrNull;
-});
+final errandsCategoryProvider = Provider.autoDispose<CategoryRecord?>(
+  (ref) => ref.watch(categoryNamedProvider(errandsName)),
+);
 
 const errandsName = 'Errands';
 

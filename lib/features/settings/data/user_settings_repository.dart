@@ -31,7 +31,23 @@ class PlannerSettings {
     this.timeZone = TimeZones.defaultZone,
     this.showUsHolidays = false,
     this.weekStart = WeekStart.sunday,
+    this.dayStartHour = defaultDayStart,
+    this.dayEndHour = defaultDayEnd,
   });
+
+  /// The Daily schedule's hours when none are chosen: 6 AM to 10 PM.
+  static const defaultDayStart = 6;
+  static const defaultDayEnd = 22;
+
+  /// "06:00" for 6; the form the server stores.
+  static String hourWire(int hour) => '${hour.toString().padLeft(2, '0')}:00';
+
+  /// The hour in "HH:00", or null for anything else.
+  static int? hourFromWire(String? wire) {
+    final match = RegExp(r'^(\d{2}):00$').firstMatch(wire ?? '');
+    final hour = match == null ? null : int.parse(match.group(1)!);
+    return hour != null && hour <= 24 ? hour : null;
+  }
 
   /// The IANA zone the calendar shows times in.
   final String timeZone;
@@ -40,19 +56,28 @@ class PlannerSettings {
   /// The first day of the week on calendars.
   final WeekStart weekStart;
 
+  /// The hours the Daily schedule shows: from [dayStartHour] (0 to 23) to
+  /// [dayEndHour] (1 to 24), start before end.
+  final int dayStartHour;
+  final int dayEndHour;
+
   @override
   bool operator ==(Object other) =>
       other is PlannerSettings &&
       other.timeZone == timeZone &&
       other.showUsHolidays == showUsHolidays &&
-      other.weekStart == weekStart;
+      other.weekStart == weekStart &&
+      other.dayStartHour == dayStartHour &&
+      other.dayEndHour == dayEndHour;
 
   @override
-  int get hashCode => Object.hash(timeZone, showUsHolidays, weekStart);
+  int get hashCode =>
+      Object.hash(timeZone, showUsHolidays, weekStart, dayStartHour, dayEndHour);
 
   @override
   String toString() =>
-      'PlannerSettings($timeZone, holidays: $showUsHolidays, week starts ${weekStart.label})';
+      'PlannerSettings($timeZone, holidays: $showUsHolidays, week starts ${weekStart.label}, '
+      'day $dayStartHour–$dayEndHour)';
 }
 
 /// Reads and saves the planner's settings: one record per account, synced
@@ -87,6 +112,20 @@ class UserSettingsRepository {
   Future<void> setWeekStart(WeekStart start) =>
       _save(UserSettingsCompanion(weekStart: Value(start.wire)));
 
+  /// Changes the hours the Daily schedule shows. Throws ArgumentError
+  /// unless 0 <= [start] < [end] <= 24.
+  Future<void> setDayHours(int start, int end) {
+    if (start < 0 || end > 24 || start >= end) {
+      throw ArgumentError('The day must start before it ends, within 0 to 24 hours.');
+    }
+    return _save(
+      UserSettingsCompanion(
+        dayStart: Value(PlannerSettings.hourWire(start)),
+        dayEnd: Value(PlannerSettings.hourWire(end)),
+      ),
+    );
+  }
+
   Future<void> _save(UserSettingsCompanion changes) => _writer.transaction(() async {
     final id = idFor(_writer.ownerId);
     final existing = await (_db.select(
@@ -103,10 +142,14 @@ class UserSettingsRepository {
           timeZone: Value(current.timeZone),
           showUsHolidays: Value(current.showUsHolidays),
           weekStart: Value(current.weekStart.wire),
+          dayStart: Value(PlannerSettings.hourWire(current.dayStartHour)),
+          dayEnd: Value(PlannerSettings.hourWire(current.dayEndHour)),
         ).copyWith(
           timeZone: changes.timeZone.present ? changes.timeZone : null,
           showUsHolidays: changes.showUsHolidays.present ? changes.showUsHolidays : null,
           weekStart: changes.weekStart.present ? changes.weekStart : null,
+          dayStart: changes.dayStart.present ? changes.dayStart : null,
+          dayEnd: changes.dayEnd.present ? changes.dayEnd : null,
         ),
       );
     }
@@ -138,7 +181,20 @@ class UserSettingsRepository {
               : TimeZones.defaultZone,
           showUsHolidays: row.showUsHolidays,
           weekStart: WeekStart.fromWire(row.weekStart),
+          dayStartHour: _hours(row).$1,
+          dayEndHour: _hours(row).$2,
         );
+
+  /// The saved hours, or the defaults when they are missing or don't make
+  /// a day (start before end).
+  static (int, int) _hours(UserSettingsRecord row) {
+    final start = PlannerSettings.hourFromWire(row.dayStart);
+    final end = PlannerSettings.hourFromWire(row.dayEnd);
+    if (start == null || end == null || start >= end) {
+      return (PlannerSettings.defaultDayStart, PlannerSettings.defaultDayEnd);
+    }
+    return (start, end);
+  }
 }
 
 /// Keeps the settings record's id in step with its owner when a

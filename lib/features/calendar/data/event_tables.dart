@@ -103,4 +103,9 @@ class UserSettings extends Table with OwnedRecord {
 
   /// "sunday", "monday" or "saturday"; null means Sunday.
   TextColumn get weekStart => text().nullable()();
+
+  /// The hours the Daily schedule shows, as "HH:00" ("24:00" is the end of
+  /// the day); null means 06:00 and 22:00.
+  TextColumn get dayStart => text().nullable()();
+  TextColumn get dayEnd => text().nullable()();
 }

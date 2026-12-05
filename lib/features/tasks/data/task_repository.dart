@@ -109,9 +109,69 @@ class TaskRepository {
 
   Future<void> delete(String id) => _writer.delete(_tasks, id);
 
-  /// Moves a task to another day, keeping its time.
-  Future<void> moveTo(String id, LocalDate day) =>
-      edit(id, TasksCompanion(dueDate: Value(day)));
+  /// Moves a task to another day, keeping its time. When it was on Today's
+  /// Focus for [leavingFocusOf] (the day it is moved away from), it comes
+  /// off that day's focus.
+  Future<void> moveTo(String id, LocalDate day, {LocalDate? leavingFocusOf}) =>
+      _writer.transaction(() async {
+        final task = await find(id);
+        if (task == null) throw StateError('No task $id.');
+        final leaves = leavingFocusOf != null &&
+            task.focusDate == leavingFocusOf &&
+            day != leavingFocusOf;
+        await edit(
+          id,
+          TasksCompanion(
+            dueDate: Value(day),
+            focusDate: leaves ? const Value(null) : const Value.absent(),
+          ),
+        );
+      });
+
+  /// Puts a task in a time slot: due on [day] at [time] ("HH:MM").
+  Future<void> schedule(String id, LocalDate day, String time) {
+    if (!RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(time)) {
+      throw ArgumentError.value(time, 'time', 'Not an HH:MM time');
+    }
+    return edit(id, TasksCompanion(dueDate: Value(day), dueTime: Value(time)));
+  }
+
+  /// Takes a task out of its time slot; it stays due on its day.
+  Future<void> unschedule(String id) =>
+      edit(id, const TasksCompanion(dueTime: Value(null)));
+
+  /// Defers a task from [from] to the next day. It is carried, not copied:
+  /// its due date changes and [TaskRecord.rolledFromDate] keeps the first
+  /// day it was put off. If it was on [from]'s focus it stays on the focus,
+  /// for the next day.
+  Future<void> deferToTomorrow(String id, {required LocalDate from}) =>
+      _writer.transaction(() async {
+        final task = await find(id);
+        if (task == null) throw StateError('No task $id.');
+        final next = from.addDays(1);
+        await edit(
+          id,
+          TasksCompanion(
+            dueDate: Value(next),
+            rolledFromDate: Value(task.rolledFromDate ?? task.dueDate ?? from),
+            focusDate: task.focusDate == from ? Value(next) : const Value.absent(),
+          ),
+        );
+      });
+
+  /// Carries one unfinished task to [target] (see [carryForward]).
+  Future<void> carry(String id, LocalDate target) => _writer.transaction(() async {
+    final task = await find(id);
+    if (task == null) throw StateError('No task $id.');
+    if (task.dueDate == target) return;
+    await edit(
+      id,
+      TasksCompanion(
+        dueDate: Value(target),
+        rolledFromDate: Value(task.rolledFromDate ?? task.dueDate),
+      ),
+    );
+  });
 
   /// Carries unfinished work forward: every open task due from [from] to
   /// [to] moves to [target]. The task itself moves (its due date changes);
@@ -137,13 +197,7 @@ class TaskRepository {
     final moved = <String>[];
     for (final task in open) {
       if (task.dueDate == target) continue;
-      await edit(
-        task.id,
-        TasksCompanion(
-          dueDate: Value(target),
-          rolledFromDate: Value(task.rolledFromDate ?? task.dueDate),
-        ),
-      );
+      await carry(task.id, target);
       moved.add(task.id);
     }
     return moved;

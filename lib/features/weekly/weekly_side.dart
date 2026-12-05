@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:life_hub/app/theme/app_spacing.dart';
@@ -8,6 +6,7 @@ import 'package:life_hub/app/widgets/checklist_row.dart';
 import 'package:life_hub/app/widgets/empty_state.dart';
 import 'package:life_hub/app/widgets/planner_card.dart';
 import 'package:life_hub/app/widgets/progress_ring.dart';
+import 'package:life_hub/app/widgets/saved_text_field.dart';
 import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/core/domain/planner_category.dart';
@@ -31,94 +30,6 @@ String priorityProgressText(({int planned, int done}) progress) =>
     ? 'No priorities set yet.'
     : '${progress.done} of ${progress.planned} '
           '${progress.planned == 1 ? 'priority' : 'priorities'} done';
-
-/// A text field that saves what is typed: shortly after typing stops, when
-/// it loses focus, and when it goes away. Shows changes made elsewhere
-/// (another device) while it isn't being edited.
-class SavedTextField extends StatefulWidget {
-  const SavedTextField({
-    required this.value,
-    required this.onSave,
-    this.label,
-    this.hint,
-    this.maxLines = 1,
-    this.dense = false,
-    super.key,
-  });
-
-  /// How long typing must pause before saving.
-  static const saveDelay = Duration(milliseconds: 600);
-
-  final String value;
-  final void Function(String text) onSave;
-  final String? label;
-  final String? hint;
-  final int? maxLines;
-  final bool dense;
-
-  @override
-  State<SavedTextField> createState() => _SavedTextFieldState();
-}
-
-class _SavedTextFieldState extends State<SavedTextField> {
-  late final _controller = TextEditingController(text: widget.value);
-  final _focus = FocusNode();
-  Timer? _timer;
-  late String _saved = widget.value;
-
-  @override
-  void initState() {
-    super.initState();
-    _focus.addListener(() {
-      if (!_focus.hasFocus) _save();
-    });
-  }
-
-  @override
-  void didUpdateWidget(SavedTextField old) {
-    super.didUpdateWidget(old);
-    if (widget.value != old.value && !_focus.hasFocus && _timer == null) {
-      _controller.text = widget.value;
-      _saved = widget.value;
-    }
-  }
-
-  void _save() {
-    _timer?.cancel();
-    _timer = null;
-    final text = _controller.text;
-    if (text.trim() == _saved.trim()) return;
-    _saved = text;
-    widget.onSave(text);
-  }
-
-  @override
-  void dispose() {
-    _save();
-    _focus.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => TextField(
-    controller: _controller,
-    focusNode: _focus,
-    maxLines: widget.maxLines,
-    minLines: 1,
-    textCapitalization: TextCapitalization.sentences,
-    decoration: InputDecoration(
-      labelText: widget.label,
-      hintText: widget.hint,
-      isDense: widget.dense,
-    ),
-    onChanged: (_) {
-      _timer?.cancel();
-      _timer = Timer(SavedTextField.saveDelay, _save);
-    },
-    onSubmitted: (_) => _save(),
-  );
-}
 
 /// The week's top three priorities and focus statement.
 class PrioritiesCard extends ConsumerWidget {
@@ -337,34 +248,6 @@ class WeekNotesCard extends ConsumerWidget {
   );
 }
 
-/// A part of the week that a later section fills (meal plan, workouts).
-class ComingLaterCard extends StatelessWidget {
-  const ComingLaterCard({
-    required this.title,
-    required this.icon,
-    required this.message,
-    super.key,
-  });
-
-  static const mealPlan = 'Meal plan';
-  static const mealMessage =
-      'Your meals for the week will show here once the Meal Planner is ready.';
-  static const workoutPlan = 'Workout plan';
-  static const workoutMessage =
-      'Your workouts for the week will show here once Fitness is ready.';
-
-  final String title;
-  final IconData icon;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) => PlannerCard(
-    title: title,
-    icon: icon,
-    child: EmptyState(icon: icon, message: message),
-  );
-}
-
 /// Planned vs completed, and the link to the week's reflection.
 class ReflectionCard extends ConsumerWidget {
   const ReflectionCard({
@@ -522,4 +405,14 @@ class _Muted extends StatelessWidget {
     style: Theme.of(context).textTheme.bodyMedium
         ?.copyWith(color: PlannerColors.of(context).mutedText),
   );
+}
+
+/// What the Weekly page's meal and workout placeholders say.
+abstract final class WeeklyComingLater {
+  static const mealPlan = 'Meal plan';
+  static const mealMessage =
+      'Your meals for the week will show here once the Meal Planner is ready.';
+  static const workoutPlan = 'Workout plan';
+  static const workoutMessage =
+      'Your workouts for the week will show here once Fitness is ready.';
 }
