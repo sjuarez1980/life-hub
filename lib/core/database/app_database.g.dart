@@ -7258,6 +7258,710 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRecord> {
   }
 }
 
+class $WeeklyPlansTable extends WeeklyPlans
+    with TableInfo<$WeeklyPlansTable, WeeklyPlanRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WeeklyPlansTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 15,
+      maxTextLength: 15,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerMeta = const VerificationMeta('owner');
+  @override
+  late final GeneratedColumn<String> owner = GeneratedColumn<String>(
+    'owner',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _clientUpdatedMeta = const VerificationMeta(
+    'clientUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> clientUpdated =
+      GeneratedColumn<DateTime>(
+        'client_updated',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _serverUpdatedMeta = const VerificationMeta(
+    'serverUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> serverUpdated =
+      GeneratedColumn<DateTime>(
+        'server_updated',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<SyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(SyncState.pending.name),
+      ).withConverter<SyncState>($WeeklyPlansTable.$convertersyncState);
+  @override
+  late final GeneratedColumnWithTypeConverter<LocalDate, String> weekStart =
+      GeneratedColumn<String>(
+        'week_start',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<LocalDate>($WeeklyPlansTable.$converterweekStart);
+  @override
+  late final GeneratedColumnWithTypeConverter<List<WeeklyPriority>, String>
+  topPriorities =
+      GeneratedColumn<String>(
+        'top_priorities',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<WeeklyPriority>>(
+        $WeeklyPlansTable.$convertertopPriorities,
+      );
+  static const VerificationMeta _focusMeta = const VerificationMeta('focus');
+  @override
+  late final GeneratedColumn<String> focus = GeneratedColumn<String>(
+    'focus',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reflectionMeta = const VerificationMeta(
+    'reflection',
+  );
+  @override
+  late final GeneratedColumn<String> reflection = GeneratedColumn<String>(
+    'reflection',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    weekStart,
+    topPriorities,
+    focus,
+    notes,
+    reflection,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'weekly_plans';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WeeklyPlanRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner')) {
+      context.handle(
+        _ownerMeta,
+        owner.isAcceptableOrUnknown(data['owner']!, _ownerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('client_updated')) {
+      context.handle(
+        _clientUpdatedMeta,
+        clientUpdated.isAcceptableOrUnknown(
+          data['client_updated']!,
+          _clientUpdatedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_clientUpdatedMeta);
+    }
+    if (data.containsKey('server_updated')) {
+      context.handle(
+        _serverUpdatedMeta,
+        serverUpdated.isAcceptableOrUnknown(
+          data['server_updated']!,
+          _serverUpdatedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('focus')) {
+      context.handle(
+        _focusMeta,
+        focus.isAcceptableOrUnknown(data['focus']!, _focusMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('reflection')) {
+      context.handle(
+        _reflectionMeta,
+        reflection.isAcceptableOrUnknown(data['reflection']!, _reflectionMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WeeklyPlanRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WeeklyPlanRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      owner: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      clientUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}client_updated'],
+      )!,
+      serverUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}server_updated'],
+      ),
+      syncState: $WeeklyPlansTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      weekStart: $WeeklyPlansTable.$converterweekStart.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}week_start'],
+        )!,
+      ),
+      topPriorities: $WeeklyPlansTable.$convertertopPriorities.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}top_priorities'],
+        )!,
+      ),
+      focus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}focus'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      reflection: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reflection'],
+      ),
+    );
+  }
+
+  @override
+  $WeeklyPlansTable createAlias(String alias) {
+    return $WeeklyPlansTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SyncState, String, String> $convertersyncState =
+      const EnumNameConverter<SyncState>(SyncState.values);
+  static TypeConverter<LocalDate, String> $converterweekStart =
+      const LocalDateConverter();
+  static TypeConverter<List<WeeklyPriority>, String> $convertertopPriorities =
+      const WeeklyPriorityListConverter();
+}
+
+class WeeklyPlanRecord extends DataClass
+    implements Insertable<WeeklyPlanRecord> {
+  /// 15 characters, a–z and 0–9, made on the device (see newLocalId) so
+  /// PocketBase accepts it as the record id.
+  final String id;
+
+  /// The account id, or the local profile id in device-only mode.
+  final String owner;
+
+  /// Soft delete: the record stays until the deletion has reached the
+  /// server, so other devices learn about it.
+  final bool deleted;
+
+  /// When this record last changed on a device (UTC).
+  final DateTime clientUpdated;
+
+  /// The server's `updated` time when this device last saw the record
+  /// (UTC); null until it has reached the server.
+  final DateTime? serverUpdated;
+  final SyncState syncState;
+
+  /// The week's first day.
+  final LocalDate weekStart;
+
+  /// Up to three, as a JSON array.
+  final List<WeeklyPriority> topPriorities;
+  final String? focus;
+  final String? notes;
+  final String? reflection;
+  const WeeklyPlanRecord({
+    required this.id,
+    required this.owner,
+    required this.deleted,
+    required this.clientUpdated,
+    this.serverUpdated,
+    required this.syncState,
+    required this.weekStart,
+    required this.topPriorities,
+    this.focus,
+    this.notes,
+    this.reflection,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner'] = Variable<String>(owner);
+    map['deleted'] = Variable<bool>(deleted);
+    map['client_updated'] = Variable<DateTime>(clientUpdated);
+    if (!nullToAbsent || serverUpdated != null) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $WeeklyPlansTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    {
+      map['week_start'] = Variable<String>(
+        $WeeklyPlansTable.$converterweekStart.toSql(weekStart),
+      );
+    }
+    {
+      map['top_priorities'] = Variable<String>(
+        $WeeklyPlansTable.$convertertopPriorities.toSql(topPriorities),
+      );
+    }
+    if (!nullToAbsent || focus != null) {
+      map['focus'] = Variable<String>(focus);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || reflection != null) {
+      map['reflection'] = Variable<String>(reflection);
+    }
+    return map;
+  }
+
+  WeeklyPlansCompanion toCompanion(bool nullToAbsent) {
+    return WeeklyPlansCompanion(
+      id: Value(id),
+      owner: Value(owner),
+      deleted: Value(deleted),
+      clientUpdated: Value(clientUpdated),
+      serverUpdated: serverUpdated == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverUpdated),
+      syncState: Value(syncState),
+      weekStart: Value(weekStart),
+      topPriorities: Value(topPriorities),
+      focus: focus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(focus),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      reflection: reflection == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reflection),
+    );
+  }
+
+  factory WeeklyPlanRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WeeklyPlanRecord(
+      id: serializer.fromJson<String>(json['id']),
+      owner: serializer.fromJson<String>(json['owner']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      clientUpdated: serializer.fromJson<DateTime>(json['clientUpdated']),
+      serverUpdated: serializer.fromJson<DateTime?>(json['serverUpdated']),
+      syncState: $WeeklyPlansTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      weekStart: serializer.fromJson<LocalDate>(json['weekStart']),
+      topPriorities: serializer.fromJson<List<WeeklyPriority>>(
+        json['topPriorities'],
+      ),
+      focus: serializer.fromJson<String?>(json['focus']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      reflection: serializer.fromJson<String?>(json['reflection']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner': serializer.toJson<String>(owner),
+      'deleted': serializer.toJson<bool>(deleted),
+      'clientUpdated': serializer.toJson<DateTime>(clientUpdated),
+      'serverUpdated': serializer.toJson<DateTime?>(serverUpdated),
+      'syncState': serializer.toJson<String>(
+        $WeeklyPlansTable.$convertersyncState.toJson(syncState),
+      ),
+      'weekStart': serializer.toJson<LocalDate>(weekStart),
+      'topPriorities': serializer.toJson<List<WeeklyPriority>>(topPriorities),
+      'focus': serializer.toJson<String?>(focus),
+      'notes': serializer.toJson<String?>(notes),
+      'reflection': serializer.toJson<String?>(reflection),
+    };
+  }
+
+  WeeklyPlanRecord copyWith({
+    String? id,
+    String? owner,
+    bool? deleted,
+    DateTime? clientUpdated,
+    Value<DateTime?> serverUpdated = const Value.absent(),
+    SyncState? syncState,
+    LocalDate? weekStart,
+    List<WeeklyPriority>? topPriorities,
+    Value<String?> focus = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    Value<String?> reflection = const Value.absent(),
+  }) => WeeklyPlanRecord(
+    id: id ?? this.id,
+    owner: owner ?? this.owner,
+    deleted: deleted ?? this.deleted,
+    clientUpdated: clientUpdated ?? this.clientUpdated,
+    serverUpdated: serverUpdated.present
+        ? serverUpdated.value
+        : this.serverUpdated,
+    syncState: syncState ?? this.syncState,
+    weekStart: weekStart ?? this.weekStart,
+    topPriorities: topPriorities ?? this.topPriorities,
+    focus: focus.present ? focus.value : this.focus,
+    notes: notes.present ? notes.value : this.notes,
+    reflection: reflection.present ? reflection.value : this.reflection,
+  );
+  WeeklyPlanRecord copyWithCompanion(WeeklyPlansCompanion data) {
+    return WeeklyPlanRecord(
+      id: data.id.present ? data.id.value : this.id,
+      owner: data.owner.present ? data.owner.value : this.owner,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      clientUpdated: data.clientUpdated.present
+          ? data.clientUpdated.value
+          : this.clientUpdated,
+      serverUpdated: data.serverUpdated.present
+          ? data.serverUpdated.value
+          : this.serverUpdated,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      weekStart: data.weekStart.present ? data.weekStart.value : this.weekStart,
+      topPriorities: data.topPriorities.present
+          ? data.topPriorities.value
+          : this.topPriorities,
+      focus: data.focus.present ? data.focus.value : this.focus,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      reflection: data.reflection.present
+          ? data.reflection.value
+          : this.reflection,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WeeklyPlanRecord(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('weekStart: $weekStart, ')
+          ..write('topPriorities: $topPriorities, ')
+          ..write('focus: $focus, ')
+          ..write('notes: $notes, ')
+          ..write('reflection: $reflection')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    weekStart,
+    topPriorities,
+    focus,
+    notes,
+    reflection,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WeeklyPlanRecord &&
+          other.id == this.id &&
+          other.owner == this.owner &&
+          other.deleted == this.deleted &&
+          other.clientUpdated == this.clientUpdated &&
+          other.serverUpdated == this.serverUpdated &&
+          other.syncState == this.syncState &&
+          other.weekStart == this.weekStart &&
+          other.topPriorities == this.topPriorities &&
+          other.focus == this.focus &&
+          other.notes == this.notes &&
+          other.reflection == this.reflection);
+}
+
+class WeeklyPlansCompanion extends UpdateCompanion<WeeklyPlanRecord> {
+  final Value<String> id;
+  final Value<String> owner;
+  final Value<bool> deleted;
+  final Value<DateTime> clientUpdated;
+  final Value<DateTime?> serverUpdated;
+  final Value<SyncState> syncState;
+  final Value<LocalDate> weekStart;
+  final Value<List<WeeklyPriority>> topPriorities;
+  final Value<String?> focus;
+  final Value<String?> notes;
+  final Value<String?> reflection;
+  final Value<int> rowid;
+  const WeeklyPlansCompanion({
+    this.id = const Value.absent(),
+    this.owner = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.clientUpdated = const Value.absent(),
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.weekStart = const Value.absent(),
+    this.topPriorities = const Value.absent(),
+    this.focus = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.reflection = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WeeklyPlansCompanion.insert({
+    required String id,
+    required String owner,
+    this.deleted = const Value.absent(),
+    required DateTime clientUpdated,
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    required LocalDate weekStart,
+    this.topPriorities = const Value.absent(),
+    this.focus = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.reflection = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       owner = Value(owner),
+       clientUpdated = Value(clientUpdated),
+       weekStart = Value(weekStart);
+  static Insertable<WeeklyPlanRecord> custom({
+    Expression<String>? id,
+    Expression<String>? owner,
+    Expression<bool>? deleted,
+    Expression<DateTime>? clientUpdated,
+    Expression<DateTime>? serverUpdated,
+    Expression<String>? syncState,
+    Expression<String>? weekStart,
+    Expression<String>? topPriorities,
+    Expression<String>? focus,
+    Expression<String>? notes,
+    Expression<String>? reflection,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (owner != null) 'owner': owner,
+      if (deleted != null) 'deleted': deleted,
+      if (clientUpdated != null) 'client_updated': clientUpdated,
+      if (serverUpdated != null) 'server_updated': serverUpdated,
+      if (syncState != null) 'sync_state': syncState,
+      if (weekStart != null) 'week_start': weekStart,
+      if (topPriorities != null) 'top_priorities': topPriorities,
+      if (focus != null) 'focus': focus,
+      if (notes != null) 'notes': notes,
+      if (reflection != null) 'reflection': reflection,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WeeklyPlansCompanion copyWith({
+    Value<String>? id,
+    Value<String>? owner,
+    Value<bool>? deleted,
+    Value<DateTime>? clientUpdated,
+    Value<DateTime?>? serverUpdated,
+    Value<SyncState>? syncState,
+    Value<LocalDate>? weekStart,
+    Value<List<WeeklyPriority>>? topPriorities,
+    Value<String?>? focus,
+    Value<String?>? notes,
+    Value<String?>? reflection,
+    Value<int>? rowid,
+  }) {
+    return WeeklyPlansCompanion(
+      id: id ?? this.id,
+      owner: owner ?? this.owner,
+      deleted: deleted ?? this.deleted,
+      clientUpdated: clientUpdated ?? this.clientUpdated,
+      serverUpdated: serverUpdated ?? this.serverUpdated,
+      syncState: syncState ?? this.syncState,
+      weekStart: weekStart ?? this.weekStart,
+      topPriorities: topPriorities ?? this.topPriorities,
+      focus: focus ?? this.focus,
+      notes: notes ?? this.notes,
+      reflection: reflection ?? this.reflection,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (owner.present) {
+      map['owner'] = Variable<String>(owner.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (clientUpdated.present) {
+      map['client_updated'] = Variable<DateTime>(clientUpdated.value);
+    }
+    if (serverUpdated.present) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $WeeklyPlansTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (weekStart.present) {
+      map['week_start'] = Variable<String>(
+        $WeeklyPlansTable.$converterweekStart.toSql(weekStart.value),
+      );
+    }
+    if (topPriorities.present) {
+      map['top_priorities'] = Variable<String>(
+        $WeeklyPlansTable.$convertertopPriorities.toSql(topPriorities.value),
+      );
+    }
+    if (focus.present) {
+      map['focus'] = Variable<String>(focus.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (reflection.present) {
+      map['reflection'] = Variable<String>(reflection.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WeeklyPlansCompanion(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('weekStart: $weekStart, ')
+          ..write('topPriorities: $topPriorities, ')
+          ..write('focus: $focus, ')
+          ..write('notes: $notes, ')
+          ..write('reflection: $reflection, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxEntry> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -8656,6 +9360,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $NotesTable notes = $NotesTable(this);
   late final $PlannerListsTable plannerLists = $PlannerListsTable(this);
   late final $ListItemsTable listItems = $ListItemsTable(this);
+  late final $WeeklyPlansTable weeklyPlans = $WeeklyPlansTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncCursorsTable syncCursors = $SyncCursorsTable(this);
   late final $PendingFilesTable pendingFiles = $PendingFilesTable(this);
@@ -8674,6 +9379,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     notes,
     plannerLists,
     listItems,
+    weeklyPlans,
     outbox,
     syncCursors,
     pendingFiles,
@@ -12016,6 +12722,347 @@ typedef $$ListItemsTableProcessedTableManager =
       ListItemRecord,
       PrefetchHooks Function()
     >;
+typedef $$WeeklyPlansTableCreateCompanionBuilder =
+    WeeklyPlansCompanion Function({
+      required String id,
+      required String owner,
+      Value<bool> deleted,
+      required DateTime clientUpdated,
+      Value<DateTime?> serverUpdated,
+      Value<SyncState> syncState,
+      required LocalDate weekStart,
+      Value<List<WeeklyPriority>> topPriorities,
+      Value<String?> focus,
+      Value<String?> notes,
+      Value<String?> reflection,
+      Value<int> rowid,
+    });
+typedef $$WeeklyPlansTableUpdateCompanionBuilder =
+    WeeklyPlansCompanion Function({
+      Value<String> id,
+      Value<String> owner,
+      Value<bool> deleted,
+      Value<DateTime> clientUpdated,
+      Value<DateTime?> serverUpdated,
+      Value<SyncState> syncState,
+      Value<LocalDate> weekStart,
+      Value<List<WeeklyPriority>> topPriorities,
+      Value<String?> focus,
+      Value<String?> notes,
+      Value<String?> reflection,
+      Value<int> rowid,
+    });
+
+class $$WeeklyPlansTableFilterComposer
+    extends Composer<_$AppDatabase, $WeeklyPlansTable> {
+  $$WeeklyPlansTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SyncState, SyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<LocalDate, LocalDate, String> get weekStart =>
+      $composableBuilder(
+        column: $table.weekStart,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<
+    List<WeeklyPriority>,
+    List<WeeklyPriority>,
+    String
+  >
+  get topPriorities => $composableBuilder(
+    column: $table.topPriorities,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get focus => $composableBuilder(
+    column: $table.focus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reflection => $composableBuilder(
+    column: $table.reflection,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WeeklyPlansTableOrderingComposer
+    extends Composer<_$AppDatabase, $WeeklyPlansTable> {
+  $$WeeklyPlansTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get weekStart => $composableBuilder(
+    column: $table.weekStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get topPriorities => $composableBuilder(
+    column: $table.topPriorities,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get focus => $composableBuilder(
+    column: $table.focus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reflection => $composableBuilder(
+    column: $table.reflection,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WeeklyPlansTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WeeklyPlansTable> {
+  $$WeeklyPlansTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get owner =>
+      $composableBuilder(column: $table.owner, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<SyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<LocalDate, String> get weekStart =>
+      $composableBuilder(column: $table.weekStart, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<WeeklyPriority>, String>
+  get topPriorities => $composableBuilder(
+    column: $table.topPriorities,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get focus =>
+      $composableBuilder(column: $table.focus, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get reflection => $composableBuilder(
+    column: $table.reflection,
+    builder: (column) => column,
+  );
+}
+
+class $$WeeklyPlansTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WeeklyPlansTable,
+          WeeklyPlanRecord,
+          $$WeeklyPlansTableFilterComposer,
+          $$WeeklyPlansTableOrderingComposer,
+          $$WeeklyPlansTableAnnotationComposer,
+          $$WeeklyPlansTableCreateCompanionBuilder,
+          $$WeeklyPlansTableUpdateCompanionBuilder,
+          (
+            WeeklyPlanRecord,
+            BaseReferences<_$AppDatabase, $WeeklyPlansTable, WeeklyPlanRecord>,
+          ),
+          WeeklyPlanRecord,
+          PrefetchHooks Function()
+        > {
+  $$WeeklyPlansTableTableManager(_$AppDatabase db, $WeeklyPlansTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WeeklyPlansTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WeeklyPlansTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WeeklyPlansTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> owner = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<DateTime> clientUpdated = const Value.absent(),
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                Value<LocalDate> weekStart = const Value.absent(),
+                Value<List<WeeklyPriority>> topPriorities =
+                    const Value.absent(),
+                Value<String?> focus = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> reflection = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WeeklyPlansCompanion(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                weekStart: weekStart,
+                topPriorities: topPriorities,
+                focus: focus,
+                notes: notes,
+                reflection: reflection,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String owner,
+                Value<bool> deleted = const Value.absent(),
+                required DateTime clientUpdated,
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                required LocalDate weekStart,
+                Value<List<WeeklyPriority>> topPriorities =
+                    const Value.absent(),
+                Value<String?> focus = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> reflection = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WeeklyPlansCompanion.insert(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                weekStart: weekStart,
+                topPriorities: topPriorities,
+                focus: focus,
+                notes: notes,
+                reflection: reflection,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WeeklyPlansTable, WeeklyPlanRecord>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $WeeklyPlansTable,
+                    WeeklyPlanRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WeeklyPlansTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WeeklyPlansTable,
+      WeeklyPlanRecord,
+      $$WeeklyPlansTableFilterComposer,
+      $$WeeklyPlansTableOrderingComposer,
+      $$WeeklyPlansTableAnnotationComposer,
+      $$WeeklyPlansTableCreateCompanionBuilder,
+      $$WeeklyPlansTableUpdateCompanionBuilder,
+      (
+        WeeklyPlanRecord,
+        BaseReferences<_$AppDatabase, $WeeklyPlansTable, WeeklyPlanRecord>,
+      ),
+      WeeklyPlanRecord,
+      PrefetchHooks Function()
+    >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> seq,
   required String collection,
@@ -12832,6 +13879,8 @@ class $AppDatabaseManager {
       $$PlannerListsTableTableManager(_db, _db.plannerLists);
   $$ListItemsTableTableManager get listItems =>
       $$ListItemsTableTableManager(_db, _db.listItems);
+  $$WeeklyPlansTableTableManager get weeklyPlans =>
+      $$WeeklyPlansTableTableManager(_db, _db.weeklyPlans);
   $$OutboxTableTableManager get outbox =>
       $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncCursorsTableTableManager get syncCursors =>

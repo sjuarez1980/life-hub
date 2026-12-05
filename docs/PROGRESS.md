@@ -120,6 +120,17 @@
 - [x] Unit, widget and golden tests: grid at three sizes, overflow, week start, filters, agenda, drag and drop, rescheduling
 - [ ] The dashboard's calendar card reuses `MonthGrid` once the dashboard is built
 
+### Step 1.5 — The Weekly page
+
+- [x] Backend migration `1796342408_weekly_plans.js` via `createOwnedCollection()`: week_start (plain date), top_priorities (JSON list of three with done flags), focus, notes, reflection. Drift schema version 6, upgrade from 5. One plan per week, id derived from the owner and week start so two devices make one record; nothing is saved until something is written
+- [x] Expanded: seven day columns with events and tasks and the planning area beside them (when the page is wide enough for 120dp columns); medium: the days in two rows with the planning area below; compact: a day-by-day list with sticky day headings
+- [x] Planning area: Top 3 priorities with a focus statement, deadlines this week (open high-priority tasks), errands (tasks in an "Errands" category, with a button to create it), notes, and meal plan and workout plan placeholders for later phases
+- [x] Move tasks between days by drag (medium/expanded, long-press on touch) or the "Move to…" menu on every task (all sizes, including "Another day…"); tick tasks done in place
+- [x] "Carry forward N unfinished" moves the previous week's open tasks to today (or the shown week's first day) by changing their due date, never copying; rolled_from_date keeps the first day a task was put off; completed tasks stay where they were
+- [x] Planned vs completed for priorities and the week's tasks; "Write this week's reflection" opens a writer that saves to the plan
+- [x] Unit, widget, backend access and real-server tests: carry-forward (no duplicates, history kept, idempotent), moving, layout at compact/medium/1600/1920, plan saving and syncing
+- [ ] Duplicate a previous weekly template (SPEC section 5), not part of this step
+
 ## Phase 2 — Family and household
 
 ## Phase 3 — Personal management

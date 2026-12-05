@@ -38,6 +38,7 @@ void main() {
     ]) {
       await db.customStatement('DROP TABLE $table');
     }
+    await db.customStatement('DROP TABLE weekly_plans');
     await db.customStatement('PRAGMA user_version = 1');
     await db.close();
 
@@ -85,6 +86,7 @@ void main() {
       await db.customStatement('DROP TABLE $table');
     }
     await db.customStatement('ALTER TABLE tasks DROP COLUMN reminder_minutes');
+    await db.customStatement('DROP TABLE weekly_plans');
     await db.customStatement('PRAGMA user_version = 2');
     await db.close();
 
@@ -138,6 +140,7 @@ void main() {
       'INSERT INTO tasks (id, owner, client_updated, title) VALUES '
       "('taskaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Kept')",
     );
+    await db.customStatement('DROP TABLE weekly_plans');
     await db.customStatement('PRAGMA user_version = 3');
     await db.close();
 
@@ -184,6 +187,7 @@ void main() {
       'INSERT INTO user_settings (id, owner, client_updated, time_zone) VALUES '
       "('settingsaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Europe/London')",
     );
+    await db.customStatement('DROP TABLE weekly_plans');
     await db.customStatement('PRAGMA user_version = 4');
     await db.close();
 
@@ -191,6 +195,43 @@ void main() {
     addTearDown(db.close);
     final settings = await db.select(db.userSettings).getSingle();
     expect((settings.timeZone, settings.weekStart), ('Europe/London', null));
+  });
+
+  test('a version 5 database (before weekly plans) gains them, keeping tasks', () async {
+    final dir = await Directory.systemTemp.createTemp('life_hub_db');
+    addTearDown(() async {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // Left for the system to clean up.
+      }
+    });
+    final file = File('${dir.path}/app.sqlite');
+
+    var db = AppDatabase(NativeDatabase(file));
+    await db.customStatement('DROP TABLE weekly_plans');
+    await db.customStatement(
+      'INSERT INTO tasks (id, owner, client_updated, title) VALUES '
+      "('taskaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Kept')",
+    );
+    await db.customStatement('PRAGMA user_version = 5');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    expect((await db.select(db.tasks).getSingle()).title, 'Kept');
+    await db.into(db.weeklyPlans).insert(
+      WeeklyPlansCompanion.insert(
+        id: 'weekaaaaaaaaaa1',
+        owner: 'user00000000001',
+        clientUpdated: DateTime.utc(2026, 12, 4),
+        weekStart: LocalDate(2026, 11, 29),
+        topPriorities: const Value([WeeklyPriority('Q4 report', done: true)]),
+      ),
+    );
+    final plan = await db.select(db.weeklyPlans).getSingle();
+    expect(plan.weekStart, LocalDate(2026, 11, 29));
+    expect(plan.topPriorities, [const WeeklyPriority('Q4 report', done: true)]);
   });
 
   test('categories, tags and tasks sync, and are cleared on sign-out', () async {
@@ -208,6 +249,7 @@ void main() {
         'notes',
         'lists',
         'list_items',
+      'weekly_plans',
       ],
     );
     await db.into(db.taskTags).insert(

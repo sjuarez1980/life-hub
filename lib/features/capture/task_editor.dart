@@ -17,9 +17,15 @@ Future<String?> showTaskEditor(
   TaskRecord? task,
   String? title,
   LocalDate? due,
+  String? category,
 }) => showAdaptiveEditor<String>(
   context,
-  builder: (_) => TaskEditor(task: task, initialTitle: title, initialDue: due),
+  builder: (_) => TaskEditor(
+    task: task,
+    initialTitle: title,
+    initialDue: due,
+    initialCategory: category,
+  ),
 );
 
 /// Planner sections a task can belong to.
@@ -43,11 +49,20 @@ const reminderChoices = {
 /// Every task field from Step 1.1 and the reminder from Step 1.3.
 /// (Projects and people get pickers once those sections exist.)
 class TaskEditor extends ConsumerStatefulWidget {
-  const TaskEditor({this.task, this.initialTitle, this.initialDue, super.key});
+  const TaskEditor({
+    this.task,
+    this.initialTitle,
+    this.initialDue,
+    this.initialCategory,
+    super.key,
+  });
 
   final TaskRecord? task;
   final String? initialTitle;
   final LocalDate? initialDue;
+
+  /// A category id for a new task (such as Errands).
+  final String? initialCategory;
 
   static const newTitle = 'New task';
   static const editTitle = 'Edit task';
@@ -109,7 +124,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
     _time = t?.dueTime;
     _priority = t?.priority ?? TaskPriority.none;
     _status = t?.status ?? TaskStatus.notStarted;
-    _category = t?.category;
+    _category = t == null ? widget.initialCategory : t.category;
     _tags = [...?t?.tags];
     _repeat = RepeatChoice.fromRule(t?.recurrence, t?.dueDate ?? today);
     _focus = t?.focusDate != null;

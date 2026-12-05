@@ -28,6 +28,7 @@ import 'package:life_hub/features/settings/data/user_settings_repository.dart';
 import 'package:life_hub/features/tasks/data/default_categories.dart';
 import 'package:life_hub/features/tasks/data/task_repository.dart';
 import 'package:life_hub/features/tasks/domain/recurrence.dart';
+import 'package:life_hub/features/weekly/data/weekly_plan_repository.dart';
 import 'package:pocketbase/pocketbase.dart';
 
 import '../helpers/fake_sync_backend.dart';
@@ -567,6 +568,58 @@ void _serverTests() {
           .collection('lists')
           .getFullList(filter: admin.filter('owner = {:o}', {'o': user.id}));
       expect(storedLists.map((l) => l.data['list_type']), ['todo']);
+    });
+  });
+
+  group('the weekly plan (Step 1.5)', () {
+    test('two devices planning one week share one plan; carried tasks move', () async {
+      final phone = await device();
+      final tablet = await device();
+      final week = LocalDate(2026, 11, 29);
+      final phonePlans = WeeklyPlanRepository(phone.db, phone.writer);
+      await phonePlans.setPriority(week, 0, const WeeklyPriority('Q4 report', done: true));
+      await phonePlans.setFocus(week, 'Finish strong');
+      final tasks = TaskRepository(phone.db, phone.writer);
+      final taskId = await tasks.add(
+        TasksCompanion(title: const Value('Call the plumber'), dueDate: Value(LocalDate(2026, 11, 25))),
+      );
+      await phone.sync();
+      // The tablet picks the plan up, then adds to the same record.
+      await tablet.sync();
+      await WeeklyPlanRepository(tablet.db, tablet.writer).setNotes(week, 'Trash on Tuesday');
+      await tablet.sync();
+      await phone.sync();
+
+      final stored = await admin
+          .collection('weekly_plans')
+          .getFullList(filter: admin.filter('owner = {:o}', {'o': user.id}));
+      expect(stored, hasLength(1), reason: 'one record for the week');
+      expect(stored.single.data['week_start'], '2026-11-29');
+      expect(stored.single.data['top_priorities'], [
+        {'title': 'Q4 report', 'done': true},
+        {'title': '', 'done': false},
+        {'title': '', 'done': false},
+      ]);
+      expect(stored.single.data['notes'], 'Trash on Tuesday');
+      final onTablet = (await WeeklyPlanRepository(tablet.db, tablet.writer).find(week))!;
+      expect(onTablet.toString(), (await phonePlans.find(week))!.toString());
+      expect((onTablet.focus, onTablet.notes), ('Finish strong', 'Trash on Tuesday'));
+
+      await tasks.carryForward(
+        from: LocalDate(2026, 11, 22),
+        to: LocalDate(2026, 11, 28),
+        target: week,
+      );
+      await phone.sync();
+      await tablet.sync();
+      final storedTasks = await admin
+          .collection('tasks')
+          .getFullList(filter: admin.filter('owner = {:o}', {'o': user.id}));
+      expect(storedTasks, hasLength(1), reason: 'moved, not copied');
+      expect(storedTasks.single.data['due_date'], '2026-11-29');
+      expect(storedTasks.single.data['rolled_from_date'], '2026-11-25');
+      final carried = (await TaskRepository(tablet.db, tablet.writer).find(taskId))!;
+      expect((carried.dueDate, carried.rolledFromDate), (week, LocalDate(2026, 11, 25)));
     });
   });
 }

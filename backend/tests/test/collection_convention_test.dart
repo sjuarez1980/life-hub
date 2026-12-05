@@ -136,6 +136,17 @@ void main() {
     expect(type('tasks', 'reminder_minutes'), 'json');
   });
 
+  test('weekly_plans has its fields', () {
+    String? type(String name) => field(byName('weekly_plans'), name)?['type'] as String?;
+    expect({
+      for (final f in ['week_start', 'top_priorities', 'focus', 'notes', 'reflection'])
+        f: type(f),
+    }, {
+      'week_start': 'text', 'top_priorities': 'json', 'focus': 'text',
+      'notes': 'text', 'reflection': 'text',
+    });
+  });
+
   test('users: no public sign-up, each user sees only themselves', () {
     final users = byName('users');
     expect(users['createRule'], isNull, reason: 'null = superusers only');

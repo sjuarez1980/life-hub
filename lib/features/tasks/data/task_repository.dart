@@ -69,6 +69,23 @@ class TaskRepository {
   Stream<List<TaskRecord>> watchByPerson(String personId) =>
       _watch((t) => t.personId.equals(personId) & _notArchived(t), _bySortOrder);
 
+  /// Open tasks due from [from] to [to], both included, by date then time.
+  Stream<List<TaskRecord>> watchOpenBetween(LocalDate from, LocalDate to) => _watch(
+    (t) =>
+        t.dueDate.isBiggerOrEqualValue(from.toString()) &
+        t.dueDate.isSmallerOrEqualValue(to.toString()) &
+        _open(t),
+    _byDay,
+  );
+
+  /// Tasks in a category that aren't archived: dated ones by date first,
+  /// then undated ones.
+  Stream<List<TaskRecord>> watchByCategory(String categoryId) =>
+      _watch((t) => t.category.equals(categoryId) & _notArchived(t), (t) => [
+        OrderingTerm.asc(t.dueDate.isNull()),
+        ..._byDay(t),
+      ]);
+
   /// Every task that isn't archived, newest first (debug list).
   Stream<List<TaskRecord>> watchAll() => _watch(
     _notArchived,
@@ -91,6 +108,46 @@ class TaskRepository {
       _writer.update(_tasks, id, changes);
 
   Future<void> delete(String id) => _writer.delete(_tasks, id);
+
+  /// Moves a task to another day, keeping its time.
+  Future<void> moveTo(String id, LocalDate day) =>
+      edit(id, TasksCompanion(dueDate: Value(day)));
+
+  /// Carries unfinished work forward: every open task due from [from] to
+  /// [to] moves to [target]. The task itself moves (its due date changes);
+  /// nothing is copied, so running this twice moves nothing more.
+  /// [TaskRecord.rolledFromDate] keeps the first date a task was carried
+  /// from, so a task carried again still shows where it started. Returns
+  /// the ids moved.
+  Future<List<String>> carryForward({
+    required LocalDate from,
+    required LocalDate to,
+    required LocalDate target,
+  }) => _writer.transaction(() async {
+    final open = await (_db.select(_tasks)
+          ..where(
+            (t) =>
+                t.deleted.equals(false) &
+                t.dueDate.isBiggerOrEqualValue(from.toString()) &
+                t.dueDate.isSmallerOrEqualValue(to.toString()) &
+                _open(t),
+          )
+          ..orderBy([for (final term in _byDay(_tasks)) (_) => term]))
+        .get();
+    final moved = <String>[];
+    for (final task in open) {
+      if (task.dueDate == target) continue;
+      await edit(
+        task.id,
+        TasksCompanion(
+          dueDate: Value(target),
+          rolledFromDate: Value(task.rolledFromDate ?? task.dueDate),
+        ),
+      );
+      moved.add(task.id);
+    }
+    return moved;
+  });
 
   /// Puts a task on (or, with null, takes it off) Today's Focus.
   Future<void> setFocus(String id, LocalDate? date) =>

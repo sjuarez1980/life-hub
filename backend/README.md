@@ -115,6 +115,7 @@ a migration instead. Name it `<unix-seconds>_<what>.js` so it sorts last.
 | `notes` | `1796342406_notes_lists.js` | title, content, category, tags, pinned, archived |
 | `lists` | `1796342406_notes_lists.js` | name, list_type, archived, sort_order |
 | `list_items` | `1796342406_notes_lists.js` | list_id, name, quantity, checked, notes, sort_order |
+| `weekly_plans` | `1796342408_weekly_plans.js` | week_start, top_priorities (JSON, up to three {title, done}), focus, notes, reflection (one record per week) |
 
 Conventions in these collections:
 

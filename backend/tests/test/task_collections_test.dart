@@ -5,8 +5,8 @@ import 'package:test/test.dart';
 
 import 'support/pb.dart';
 
-/// Step 1.1–1.3 collections: categories, tags, tasks, events,
-/// user_settings, notes, lists and list_items. Each one is private to its owner, and the server checks
+/// Step 1.1–1.5 collections: categories, tags, tasks, events,
+/// user_settings, notes, lists, list_items and weekly_plans. Each one is private to its owner, and the server checks
 /// the shape of what it stores.
 void main() {
   late Pb superuser;
@@ -38,6 +38,7 @@ void main() {
       'notes' => {'title': 'Gate code', 'content': '4321'},
       'lists' => {'name': 'Groceries', 'list_type': 'grocery'},
       'list_items' => {'list_id': 'listaaaaaaaaaa1', 'name': 'Milk'},
+      'weekly_plans' => {'week_start': '2026-11-29', 'focus': 'Finish the quarter'},
       _ => {'title': 'Call the dentist', 'priority': 'none', 'status': 'not_started'},
     },
   };
@@ -45,6 +46,7 @@ void main() {
   String nameField(String collection) => switch (collection) {
     'tasks' || 'events' || 'notes' => 'title',
     'user_settings' => 'time_zone',
+    'weekly_plans' => 'focus',
     _ => 'name',
   };
 
@@ -61,6 +63,7 @@ void main() {
     'notes',
     'lists',
     'list_items',
+    'weekly_plans',
   ]) {
     group(collection, () {
       final records = '/api/collections/$collection/records';
@@ -362,6 +365,35 @@ void main() {
       });
       expect(res.status, 200, reason: '$res');
       expect(res.json['reminder_minutes'], [0, 15]);
+    });
+  });
+
+  group('weekly plans: what the server accepts', () {
+    const records = '/api/collections/weekly_plans/records';
+
+    test('a plan with three priorities, notes and a reflection', () async {
+      final res = await a.client.post(records, {
+        ...sample('weekly_plans', a.id),
+        'top_priorities': [
+          {'title': 'Q4 report', 'done': true},
+          {'title': 'Book flights', 'done': false},
+          {'title': 'Call Mom', 'done': false},
+        ],
+        'notes': 'Trash goes out Tuesday',
+        'reflection': 'Good week.',
+      });
+      expect(res.status, 200, reason: '$res');
+      expect((res.json['top_priorities']! as List).length, 3);
+    });
+
+    test('a plan needs its week as a plain date', () async {
+      for (final week in ['', '2026-11-29T00:00:00Z', 'next week']) {
+        final res = await a.client.post(records, {
+          ...sample('weekly_plans', a.id),
+          'week_start': week,
+        });
+        expect(res.status, 400, reason: '"$week": $res');
+      }
     });
   });
 }

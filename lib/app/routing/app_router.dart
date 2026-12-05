@@ -20,6 +20,7 @@ import 'package:life_hub/features/settings/change_email_page.dart';
 import 'package:life_hub/features/settings/change_password_page.dart';
 import 'package:life_hub/features/settings/connect_server_page.dart';
 import 'package:life_hub/features/settings/settings_page.dart';
+import 'package:life_hub/features/weekly/weekly_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Debug-only route to the design gallery.
@@ -123,9 +124,11 @@ GoRouter createAppRouter({
                     path: section.path,
                     name: section.name,
                     pageBuilder: (context, state) => page(
-                      section == AppSection.monthly
-                          ? const MonthlyPage()
-                          : SectionPage(section: section),
+                      switch (section) {
+                        AppSection.monthly => const MonthlyPage(),
+                        AppSection.weekly => const WeeklyPage(),
+                        _ => SectionPage(section: section),
+                      },
                     ),
                   ),
               ],

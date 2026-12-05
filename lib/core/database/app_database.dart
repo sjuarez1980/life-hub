@@ -6,12 +6,14 @@ import 'package:life_hub/features/calendar/data/event_tables.dart';
 import 'package:life_hub/features/lists/data/list_tables.dart';
 import 'package:life_hub/features/notes/data/note_tables.dart';
 import 'package:life_hub/features/tasks/data/task_tables.dart';
+import 'package:life_hub/features/weekly/data/weekly_tables.dart';
 
 export 'package:life_hub/core/database/tables.dart';
 export 'package:life_hub/features/calendar/data/event_tables.dart';
 export 'package:life_hub/features/lists/data/list_tables.dart';
 export 'package:life_hub/features/notes/data/note_tables.dart';
 export 'package:life_hub/features/tasks/data/task_tables.dart';
+export 'package:life_hub/features/weekly/data/weekly_tables.dart';
 
 part 'app_database.g.dart';
 
@@ -29,6 +31,7 @@ part 'app_database.g.dart';
     Notes,
     PlannerLists,
     ListItems,
+    WeeklyPlans,
     Outbox,
     SyncCursors,
     PendingFiles,
@@ -39,7 +42,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   /// Version 2 (Step 1.1): categories, tags and tasks.
   static const _tasksVersion = 2;
@@ -52,6 +55,9 @@ class AppDatabase extends _$AppDatabase implements LocalData {
 
   /// Version 5 (Step 1.4): the week-start setting.
   static const _weekStartVersion = 5;
+
+  /// Version 6 (Step 1.5): weekly plans.
+  static const _weeklyPlansVersion = 6;
 
   /// Every table that syncs with the server. Each table's name is its
   /// server collection's name. Add new synced tables here.
@@ -66,6 +72,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     notes,
     plannerLists,
     listItems,
+    weeklyPlans,
   ];
 
   /// File fields per collection. They hold the server's file name and
@@ -81,6 +88,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     'tasks': {'tags', 'reminder_minutes'},
     'events': {'reminder_minutes', 'exception_dates'},
     'notes': {'tags'},
+    'weekly_plans': {'top_priorities'},
   };
 
   /// The synced table for a collection name, or null.
@@ -115,6 +123,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
         // Settings tables created above already have the column.
         await m.addColumn(userSettings, userSettings.weekStart);
       }
+      if (from < _weeklyPlansVersion) await m.createTable(weeklyPlans);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

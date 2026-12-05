@@ -61,4 +61,13 @@ abstract final class AppSizes {
 
   /// Calendar: the preview that follows the pointer while dragging.
   static const double dragPreviewWidth = 160;
+
+  /// Weekly page: the least height of a row of day columns (medium), and
+  /// the height of a day's sticky heading in the day-by-day list (compact).
+  static const double weekRowMin = 180;
+
+  /// Weekly page: the narrowest a day column may be before the days
+  /// wrap into two rows.
+  static const double weekColumnMinWidth = 120;
+  static const double weekDayHeading = 44;
 }

@@ -8,6 +8,7 @@ import 'package:life_hub/app/widgets/empty_state.dart';
 import 'package:life_hub/app/widgets/script_title.dart';
 import 'package:life_hub/features/calendar/monthly/monthly_page.dart';
 import 'package:life_hub/features/settings/settings_page.dart';
+import 'package:life_hub/features/weekly/weekly_page.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -16,6 +17,7 @@ import '../../helpers/pump_app.dart';
 Finder pageOf(AppSection section) => switch (section) {
   AppSection.settings => find.byType(SettingsPage),
   AppSection.monthly => find.byType(MonthlyPage),
+  AppSection.weekly => find.byType(WeeklyPage),
   _ => find.text(section.emptyMessage),
 };
 
@@ -39,7 +41,7 @@ void main() {
         expect(find.widgetWithText(ScriptTitle, section.label), findsOneWidget);
       }
       expect(pageOf(section), findsOneWidget);
-      if (section != AppSection.settings && section != AppSection.monthly) {
+      if (!{AppSection.settings, AppSection.monthly, AppSection.weekly}.contains(section)) {
         expect(find.byType(EmptyState), findsOneWidget);
       }
 
