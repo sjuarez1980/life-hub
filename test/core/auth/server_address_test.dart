@@ -87,4 +87,17 @@ void main() {
     expect(releaseWithoutServer.allowsDeviceOnly, isTrue);
     expect(webDebug.allowsDeviceOnly, isFalse);
   });
+
+  test('emailed link pages talk to the server that served them', () {
+    final page = Uri.parse('https://lifehub.example.com/reset-password/abc');
+    const releaseWeb = AppEnvironment(
+      isWeb: true,
+      isDebug: false,
+      releaseServerUrl: 'https://other.example.com',
+    );
+    expect(ServerAddress.linkServerUrl(releaseWeb, page), 'https://lifehub.example.com');
+    expect(ServerAddress.linkServerUrl(webDebug, page), ServerAddress.browserUrl);
+    expect(ServerAddress.linkServerUrl(androidDebug, page), ServerAddress.emulatorUrl);
+    expect(ServerAddress.linkServerUrl(releaseWithoutServer, page), 'https://lifehub.example.com');
+  });
 }

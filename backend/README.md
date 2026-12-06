@@ -9,7 +9,7 @@ git as JS migrations; the server applies them on start.
 | `pb_hooks/` | Server hooks (`*.pb.js`) and shared JS in `lib/` |
 | `scripts/` | Download and run PocketBase on Windows |
 | `tests/` | Dart access-rule tests against the running local server |
-| `docker/` | Dockerfile and compose file for deployment (later) |
+| `docker/` | Dockerfile, compose file and `.env.example` for the Dockge stack |
 | `bin/`, `pb_data/` | The PocketBase binary and local database — gitignored |
 
 ## Local development
@@ -63,9 +63,14 @@ Each person owns their password; the admin never needs to know it.
 - **Forgot password** and **Change email** send emails, so they need mail set
   up: Dashboard → *Settings → Mail settings* (SMTP server, sender address).
   Also set *Settings → Application → Application URL* to the server's public
-  address: the links in those emails open pages on your server
-  (`/_/#/auth/confirm-password-reset/...`) where the person chooses the new
-  password or confirms the new email. Until mail is set up, the app still
+  address: the links in those emails open the web app's own pages
+  (`/reset-password/<token>` and `/confirm-email/<token>`, set by migration
+  `1796342414_email_links.js`) where the person chooses the new password or
+  confirms the new email. They never point at the Dashboard (`/_/`), which
+  the proxy blocks from outside the LAN.
+- **New accounts without a temporary password:** create the account with a
+  random password you throw away, then use *Send password reset email* on
+  the record; the person chooses their own (docs/DEPLOYMENT.md, part G). Until mail is set up, the app still
   says "a link is on its way", but nothing arrives.
 
 ## Schema rules
@@ -178,9 +183,15 @@ dart pub get
 dart test
 ```
 
-## Deployment (later)
+## Deployment
 
-`docker/compose.yaml` builds an image with the same PocketBase version, our
-migrations and hooks. It serves the Flutter web build (`build/web`) as
-`pb_public`, with `index.html` fallback so typed URLs like `/weekly` work.
-See the comments at the top of `docker/compose.yaml`.
+`scripts/build-release.ps1 -Domain <your domain>` builds the web app and
+assembles `build/stack/lifehub`: the `docker/` files plus `pb_migrations`,
+`pb_hooks` and the web build as `pb_public`. That folder is the Dockge stack
+(build context) on the NAS. The image runs the same pinned PocketBase as user
+568 (TrueNAS apps), with migrations applied on start, the database on the
+bind mount `/mnt/olympus/stacks/lifehub/pb_data`, settings encrypted with
+`PB_ENCRYPTION_KEY` from the stack's `.env`, and a health check on
+`/api/health`. Every step by hand (TrueNAS, Dockge, Nginx Proxy Manager,
+PocketBase settings, Android signing) is in `docs/DEPLOYMENT.md`;
+`scripts/smoke-test.ps1` checks the live site afterwards.

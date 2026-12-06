@@ -16,6 +16,9 @@ class AuthFailure implements Exception {
       'This server is on your local network, so The Life Hub needs your '
       'permission to reach it. Allow "local network" access for The Life Hub '
       "in your phone's Settings, then try again.";
+  static const linkExpired =
+      'This link has expired or was already used. Ask for a new one from the '
+      'sign-in screen ("Forgot password?") or in Settings.';
   static const tooManyAttempts =
       'Too many attempts. Wait a minute, then try again.';
 
@@ -32,6 +35,7 @@ class AuthFailure implements Exception {
     if (error.statusCode == 429) return const AuthFailure(tooManyAttempts);
     if (error.statusCode == 400) {
       final fields = _fieldErrors(error);
+      if (fields.containsKey('token')) return const AuthFailure(linkExpired);
       if (fields.containsKey('oldPassword')) {
         return const AuthFailure(wrongCurrentPassword);
       }

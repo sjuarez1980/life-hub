@@ -40,6 +40,14 @@ abstract final class ServerAddress {
   static const String emulatorUrl = 'http://10.0.2.2:$localPort';
   static const String browserUrl = 'http://127.0.0.1:$localPort';
 
+  /// The server an emailed link page talks to. A release web app is served
+  /// by the server itself, so that is the page's own origin ([page]);
+  /// otherwise the build's default server.
+  static String linkServerUrl(AppEnvironment env, Uri page) {
+    if (env.isWeb && !env.isDebug) return page.origin;
+    return defaultUrl(env) ?? page.origin;
+  }
+
   /// The server a build uses unless "Advanced" says otherwise, or null when
   /// a release build has no SERVER_URL (the address must be typed in).
   static String? defaultUrl(

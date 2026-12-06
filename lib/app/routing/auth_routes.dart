@@ -6,6 +6,10 @@ abstract final class AuthRoutes {
   static const signIn = '/sign-in';
   static const setPassword = '/set-password';
 
+  /// Pages that emailed links open (followed by `/<token>`), in any state.
+  static const resetPassword = '/reset-password';
+  static const confirmEmail = '/confirm-email';
+
   static const settings = '/settings';
   static const account = '/settings/account';
   static const changePassword = '/settings/account/password';
@@ -34,16 +38,23 @@ abstract final class AuthRoutes {
     return from;
   }
 
+  /// Whether [path] is a page an emailed link opens.
+  static bool isEmailLink(String path) =>
+      path.startsWith('$resetPassword/') || path.startsWith('$confirmEmail/');
+
   /// Where [state] must go instead of [uri], or null to stay.
   ///
   /// - First launch (or after signing out): the welcome screen.
   /// - A server session that ended: the sign-in screen.
   /// - A temporary password: the "choose your password" screen.
   /// - Signed in or device-only: into the app.
+  /// - Emailed links (choose a password, confirm an email) open in any
+  ///   state.
   /// - A device-only planner moving to a server ([connecting]): the connect
   ///   screen, until it has moved.
   static String? redirect(AuthState state, Uri uri, {bool connecting = false}) {
     final path = uri.path;
+    if (isEmailLink(path)) return null;
     final from = _entry.contains(path)
         ? uri.queryParameters['from']
         : uri.toString();

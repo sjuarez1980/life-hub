@@ -1,0 +1,10 @@
+# Copy to android/key.properties (gitignored) and fill in. See
+# docs/DEPLOYMENT.md, "Android release signing".
+#
+# storeFile: the full path to the upload keystore, OUTSIDE this repository,
+# with forward slashes, e.g. C:/Users/you/keys/lifehub-upload.jks
+storeFile=
+storePassword=
+keyAlias=upload
+# The same as storePassword for a PKCS12 keystore (keytool's default).
+keyPassword=

@@ -50,4 +50,16 @@ void main() {
     expect(message(ClientException(statusCode: 500)), contains('error 500'));
     expect(message(StateError('x')), contains('Something went wrong'));
   });
+
+  test('an expired or used link says how to get a new one', () {
+    final error = ClientException(
+      statusCode: 400,
+      response: {
+        'data': {
+          'token': {'code': 'validation_invalid_token', 'message': 'Invalid or expired token.'},
+        },
+      },
+    );
+    expect(message(error), AuthFailure.linkExpired);
+  });
 }

@@ -1,0 +1,7 @@
+# The stack folder on the NAS also holds the live database and secrets;
+# none of that belongs in the image.
+pb_data/
+.env
+.env.*
+*.md
+compose.yaml

@@ -1,32 +1,44 @@
-# The Life Hub backend for deployment (not used for local development;
-# use backend/scripts/run-local.ps1 for that).
+# The Life Hub stack for Dockge on TrueNAS.
 #
-#   cd backend/docker
-#   copy .env.example .env      # then fill in PB_ENCRYPTION_KEY
-#   flutter build web           # from the repo root, fills build/web
-#   docker compose up -d --build
-#
-# Put a reverse proxy with HTTPS (Caddy, Traefik, nginx...) in front of it.
+# scripts/build-release.ps1 puts this file, the Dockerfile, the migrations,
+# hooks and the web app in build/stack/lifehub. Copy that folder's contents
+# to /mnt/olympus/stacks/lifehub, create .env there from .env.example, and
+# deploy the stack in Dockge (it builds the image on the NAS).
+# See docs/DEPLOYMENT.md.
 
-name: life-hub
+name: lifehub
 
 services:
   pocketbase:
     build:
-      context: ..
-      dockerfile: docker/Dockerfile
-    image: life-hub-pocketbase:0.40.6
+      context: .
+      args:
+        PUID: ${PUID:-568}
+        PGID: ${PGID:-568}
+    image: lifehub-server:local
+    container_name: lifehub
     restart: unless-stopped
-    env_file:
-      - path: .env
-        required: true
+    environment:
+      # Encrypts the app settings (mail password) in the database. Exactly
+      # 32 characters; never change it once the server holds data.
+      PB_ENCRYPTION_KEY: ${PB_ENCRYPTION_KEY:?Set PB_ENCRYPTION_KEY in .env}
+      TZ: ${TZ:-America/Denver}
     ports:
-      - "127.0.0.1:8080:8080"
+      # Nginx Proxy Manager forwards lifehub.<domain> to this port on the NAS.
+      - "${LIFEHUB_PORT:-8090}:8080"
     volumes:
-      # Database and uploaded files. Back this volume up.
-      - pb_data:/pb/pb_data
-      # The Flutter web app, served at / (read-only).
-      - ../../build/web:/pb/pb_public:ro
-
-volumes:
-  pb_data:
+      # Database, uploaded files and PocketBase's own backups. A TrueNAS
+      # dataset owned by apps (568:568); snapshot and replicate it.
+      - /mnt/olympus/stacks/lifehub/pb_data:/pb/pb_data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -92,4 +92,20 @@ void main() {
     expect(AuthRoutes.safeFrom('/'), isNull);
     expect(AuthRoutes.safeFrom(null), isNull);
   });
+
+  test('emailed links open in every state', () {
+    for (final state in <AuthState>[
+      const ChoosingMode(),
+      const DeviceOnly('abcdefghij12345'),
+      const SessionEnded(),
+      const PasswordChangeRequired(account),
+      const SignedIn(account),
+    ]) {
+      expect(go(state, '/reset-password/abc123'), isNull, reason: '$state');
+      expect(go(state, '/confirm-email/abc123'), isNull, reason: '$state');
+    }
+    // Without a token they are ordinary unknown pages.
+    expect(AuthRoutes.isEmailLink('/reset-password'), isFalse);
+    expect(go(const ChoosingMode(), '/reset-password'), startsWith('/welcome'));
+  });
 }

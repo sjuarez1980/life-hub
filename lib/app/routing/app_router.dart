@@ -8,6 +8,7 @@ import 'package:life_hub/app/shell/not_found_page.dart';
 import 'package:life_hub/app/shell/section_page.dart';
 import 'package:life_hub/app/shell/side_menu_controller.dart';
 import 'package:life_hub/core/auth/auth_controller.dart';
+import 'package:life_hub/features/auth/email_link_screens.dart';
 import 'package:life_hub/features/auth/set_password_screen.dart';
 import 'package:life_hub/features/auth/sign_in_screen.dart';
 import 'package:life_hub/features/auth/welcome_screen.dart';
@@ -81,6 +82,16 @@ GoRouter createAppRouter({
       GoRoute(
         path: AuthRoutes.setPassword,
         pageBuilder: (context, state) => page(const SetPasswordScreen()),
+      ),
+      GoRoute(
+        path: '${AuthRoutes.resetPassword}/:token',
+        pageBuilder: (context, state) =>
+            page(ResetPasswordScreen(token: state.pathParameters['token']!)),
+      ),
+      GoRoute(
+        path: '${AuthRoutes.confirmEmail}/:token',
+        pageBuilder: (context, state) =>
+            page(ConfirmEmailScreen(token: state.pathParameters['token']!)),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => AppShell(

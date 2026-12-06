@@ -1,5 +1,10 @@
-# The Life Hub backend: PocketBase with our migrations and hooks.
-# Build from backend/docker with `docker compose build` (context: backend/).
+# The Life Hub server: the pinned PocketBase with our migrations, hooks and
+# the Flutter web app baked in.
+#
+# The build context is the stack folder that scripts/build-release.ps1
+# assembles (build/stack/lifehub), which holds this file, compose.yaml,
+# pb_migrations/, pb_hooks/ and pb_public/ (the web build). On the server
+# that folder is the Dockge stack /mnt/olympus/stacks/lifehub.
 #
 # Keep PB_VERSION in step with $Version in backend/scripts/get-pocketbase.ps1
 # (backend/tests/test/pinned_version_test.dart checks this).
@@ -9,9 +14,14 @@ FROM alpine:3.25
 ARG PB_VERSION=0.40.6
 # Set automatically by `docker buildx` / compose (amd64 or arm64).
 ARG TARGETARCH=amd64
+# The user the server runs as. 568 is TrueNAS's "apps" user, so the
+# pb_data dataset can be owned by apps:apps.
+ARG PUID=568
+ARG PGID=568
 
-RUN apk add --no-cache ca-certificates unzip wget \
- && addgroup -S pocketbase && adduser -S -G pocketbase pocketbase
+RUN apk add --no-cache ca-certificates tzdata unzip wget \
+ && addgroup -S -g "${PGID}" lifehub \
+ && adduser -S -D -H -u "${PUID}" -G lifehub lifehub
 
 WORKDIR /pb
 
@@ -27,19 +37,18 @@ RUN set -eux; \
 
 COPY pb_migrations /pb/pb_migrations
 COPY pb_hooks /pb/pb_hooks
+COPY pb_public /pb/pb_public
 
-# pb_data (database and uploads) and pb_public (the Flutter web build) are
-# mounted at run time; see compose.yaml.
-RUN mkdir -p /pb/pb_data /pb/pb_public && chown -R pocketbase:pocketbase /pb/pb_data
-USER pocketbase
+# pb_data (database, uploads, backups) is a bind mount; see compose.yaml.
+RUN mkdir -p /pb/pb_data && chown -R "${PUID}:${PGID}" /pb/pb_data
+USER ${PUID}:${PGID}
 
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -q --spider http://127.0.0.1:8080/api/health || exit 1
 
 # --indexFallback (on by default) serves index.html for unknown paths, so
-# typed web-app URLs like /weekly work. Auto-migrations are off: the schema
-# comes only from pb_migrations.
+# typed web-app addresses like /weekly work. Auto-migrations are off: the
+# schema comes only from pb_migrations. App settings (mail password and so
+# on) are encrypted with PB_ENCRYPTION_KEY.
 ENTRYPOINT ["/pb/pocketbase", "serve", \
   "--http=0.0.0.0:8080", \
   "--dir=/pb/pb_data", \

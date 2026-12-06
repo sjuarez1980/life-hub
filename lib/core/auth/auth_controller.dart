@@ -269,6 +269,38 @@ class AuthController extends ChangeNotifier {
     }
   }
 
+  /// Finishes a "choose your password" email link (a new account or a
+  /// forgotten password): sets [password] with the link's [token]. Nobody
+  /// needs to be signed in. Throws [AuthFailure].
+  Future<void> confirmPasswordReset({
+    required String serverUrl,
+    required String token,
+    required String password,
+  }) async {
+    final pb = _factory(serverUrl, AuthStore());
+    try {
+      await pb.collection(usersCollection).confirmPasswordReset(token, password, password);
+    } catch (error) {
+      throw AuthFailure.from(error);
+    }
+  }
+
+  /// Finishes a "confirm your new email" link, which needs the account's
+  /// [password]. Sessions on other devices end (the server signs them out).
+  /// Throws [AuthFailure].
+  Future<void> confirmEmailChange({
+    required String serverUrl,
+    required String token,
+    required String password,
+  }) async {
+    final pb = _factory(serverUrl, AuthStore());
+    try {
+      await pb.collection(usersCollection).confirmEmailChange(token, password);
+    } catch (error) {
+      throw AuthFailure.from(error, badRequest: AuthFailure.wrongCurrentPassword);
+    }
+  }
+
   /// Refreshes the session token. Offline is fine (the app keeps working
   /// from local data); a rejected token ends the session.
   Future<void> refreshSession() async {
