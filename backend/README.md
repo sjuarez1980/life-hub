@@ -127,6 +127,9 @@ a migration instead. Name it `<unix-seconds>_<what>.js` so it sorts last.
 | `activities` | `1796342416_family_calendar.js` | person_id, name (required), season_start, season_end (plain dates, required), schedule (JSON list of weekly times {id, kind, days, start_time, end_time, location, event_id}; each is one repeating event linked back with linked_type "activity", made once and kept in step by the app), location, coach (JSON {name, role, phone}), notes, category, reminder_minutes, packing_list_id |
 | `home_projects` | `1796342418_home_projects.js` | name (required), area (room or area), description, priority (none/low/medium/high), budget_cents (whole cents, not negative), start_date, target_date (plain dates), status (idea, planned, in_progress, on_hold, done), notes, materials_list_id (a list of type home_projects in Lists), sort_order (order within its status column) |
 | `project_photos` | `1796342418_home_projects.js` | project_id (required), label (before, after, other), caption, name, mime_type, size, file (protected, up to 20 MB; removed when the record is deleted) |
+| `maintenance_items` | `1796342419_home_maintenance.js` | name (required), interval_count (1–1000) and interval_unit (days, weeks, months, years), last_completed, next_due (plain dates; next_due is worked out by the app from last_completed and the interval, or is the first due day for something never done), provider_name, provider_phone, notes, starter_key (the starter checklist entry it came from). Due days are shown on the calendar and reminded by the app, never stored as events |
+| `maintenance_logs` | `1796342419_home_maintenance.js` | item_id (required), date (required, plain date), cost_cents (whole cents, not negative), notes: one record each time an item is done |
+| `maintenance_receipts` | `1796342419_home_maintenance.js` | item_id (required), log_id (the history entry it came with, if any), name, mime_type, size, file (protected, up to 20 MB; removed when the record is deleted) |
 
 Conventions in these collections:
 
@@ -169,6 +172,7 @@ Conventions in these collections:
 | `note_attachments.pb.js` | When a note attachment is deleted (soft delete), removes its stored file so deleted photos don't stay on the server. |
 | `family_members.pb.js` | When a family profile is deleted (soft delete), removes its photo from the server. |
 | `project_photos.pb.js` | When a project photo is deleted (soft delete), removes its stored file from the server. |
+| `maintenance_receipts.pb.js` | When a maintenance receipt is deleted (soft delete), removes its stored file from the server. |
 | `web_headers.pb.js` | Adds the COOP/COEP headers the web app's database wants, on everything except `/api/` and `/_/` |
 
 Sync uses `updated` (the server's time) only as a cursor for "what changed

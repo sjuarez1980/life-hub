@@ -114,6 +114,9 @@ abstract final class AppSizes {
   static const double projectPhotoTile = 140;
   static const double compareHeight = 320;
 
+  /// The Maintenance list's widest; wider windows center it.
+  static const double maintenanceListMaxWidth = 900;
+
   /// The narrowest a Family page header card gets before the cards stack.
   static const double familyOverviewMinWidth = 280;
 }

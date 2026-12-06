@@ -14850,6 +14850,2317 @@ class ProjectPhotosCompanion extends UpdateCompanion<ProjectPhotoRecord> {
   }
 }
 
+class $MaintenanceItemsTable extends MaintenanceItems
+    with TableInfo<$MaintenanceItemsTable, MaintenanceItemRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MaintenanceItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 15,
+      maxTextLength: 15,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerMeta = const VerificationMeta('owner');
+  @override
+  late final GeneratedColumn<String> owner = GeneratedColumn<String>(
+    'owner',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _clientUpdatedMeta = const VerificationMeta(
+    'clientUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> clientUpdated =
+      GeneratedColumn<DateTime>(
+        'client_updated',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _serverUpdatedMeta = const VerificationMeta(
+    'serverUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> serverUpdated =
+      GeneratedColumn<DateTime>(
+        'server_updated',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<SyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(SyncState.pending.name),
+      ).withConverter<SyncState>($MaintenanceItemsTable.$convertersyncState);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 200,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _intervalCountMeta = const VerificationMeta(
+    'intervalCount',
+  );
+  @override
+  late final GeneratedColumn<int> intervalCount = GeneratedColumn<int>(
+    'interval_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<IntervalUnit, String>
+  intervalUnit = GeneratedColumn<String>(
+    'interval_unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(IntervalUnit.years.wire),
+  ).withConverter<IntervalUnit>($MaintenanceItemsTable.$converterintervalUnit);
+  @override
+  late final GeneratedColumnWithTypeConverter<LocalDate?, String>
+  lastCompleted = GeneratedColumn<String>(
+    'last_completed',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<LocalDate?>($MaintenanceItemsTable.$converterlastCompletedn);
+  @override
+  late final GeneratedColumnWithTypeConverter<LocalDate?, String> nextDue =
+      GeneratedColumn<String>(
+        'next_due',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<LocalDate?>($MaintenanceItemsTable.$converternextDuen);
+  static const VerificationMeta _providerNameMeta = const VerificationMeta(
+    'providerName',
+  );
+  @override
+  late final GeneratedColumn<String> providerName = GeneratedColumn<String>(
+    'provider_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _providerPhoneMeta = const VerificationMeta(
+    'providerPhone',
+  );
+  @override
+  late final GeneratedColumn<String> providerPhone = GeneratedColumn<String>(
+    'provider_phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _starterKeyMeta = const VerificationMeta(
+    'starterKey',
+  );
+  @override
+  late final GeneratedColumn<String> starterKey = GeneratedColumn<String>(
+    'starter_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    name,
+    intervalCount,
+    intervalUnit,
+    lastCompleted,
+    nextDue,
+    providerName,
+    providerPhone,
+    notes,
+    starterKey,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'maintenance_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MaintenanceItemRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner')) {
+      context.handle(
+        _ownerMeta,
+        owner.isAcceptableOrUnknown(data['owner']!, _ownerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('client_updated')) {
+      context.handle(
+        _clientUpdatedMeta,
+        clientUpdated.isAcceptableOrUnknown(
+          data['client_updated']!,
+          _clientUpdatedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_clientUpdatedMeta);
+    }
+    if (data.containsKey('server_updated')) {
+      context.handle(
+        _serverUpdatedMeta,
+        serverUpdated.isAcceptableOrUnknown(
+          data['server_updated']!,
+          _serverUpdatedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('interval_count')) {
+      context.handle(
+        _intervalCountMeta,
+        intervalCount.isAcceptableOrUnknown(
+          data['interval_count']!,
+          _intervalCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('provider_name')) {
+      context.handle(
+        _providerNameMeta,
+        providerName.isAcceptableOrUnknown(
+          data['provider_name']!,
+          _providerNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('provider_phone')) {
+      context.handle(
+        _providerPhoneMeta,
+        providerPhone.isAcceptableOrUnknown(
+          data['provider_phone']!,
+          _providerPhoneMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('starter_key')) {
+      context.handle(
+        _starterKeyMeta,
+        starterKey.isAcceptableOrUnknown(data['starter_key']!, _starterKeyMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MaintenanceItemRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MaintenanceItemRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      owner: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      clientUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}client_updated'],
+      )!,
+      serverUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}server_updated'],
+      ),
+      syncState: $MaintenanceItemsTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      intervalCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}interval_count'],
+      )!,
+      intervalUnit: $MaintenanceItemsTable.$converterintervalUnit.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}interval_unit'],
+        )!,
+      ),
+      lastCompleted: $MaintenanceItemsTable.$converterlastCompletedn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}last_completed'],
+        ),
+      ),
+      nextDue: $MaintenanceItemsTable.$converternextDuen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}next_due'],
+        ),
+      ),
+      providerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}provider_name'],
+      ),
+      providerPhone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}provider_phone'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      starterKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}starter_key'],
+      ),
+    );
+  }
+
+  @override
+  $MaintenanceItemsTable createAlias(String alias) {
+    return $MaintenanceItemsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SyncState, String, String> $convertersyncState =
+      const EnumNameConverter<SyncState>(SyncState.values);
+  static TypeConverter<IntervalUnit, String> $converterintervalUnit =
+      intervalUnitConverter;
+  static TypeConverter<LocalDate, String> $converterlastCompleted =
+      const LocalDateConverter();
+  static TypeConverter<LocalDate?, String?> $converterlastCompletedn =
+      NullAwareTypeConverter.wrap($converterlastCompleted);
+  static TypeConverter<LocalDate, String> $converternextDue =
+      const LocalDateConverter();
+  static TypeConverter<LocalDate?, String?> $converternextDuen =
+      NullAwareTypeConverter.wrap($converternextDue);
+}
+
+class MaintenanceItemRecord extends DataClass
+    implements Insertable<MaintenanceItemRecord> {
+  /// 15 characters, a–z and 0–9, made on the device (see newLocalId) so
+  /// PocketBase accepts it as the record id.
+  final String id;
+
+  /// The account id, or the local profile id in device-only mode.
+  final String owner;
+
+  /// Soft delete: the record stays until the deletion has reached the
+  /// server, so other devices learn about it.
+  final bool deleted;
+
+  /// When this record last changed on a device (UTC).
+  final DateTime clientUpdated;
+
+  /// The server's `updated` time when this device last saw the record
+  /// (UTC); null until it has reached the server.
+  final DateTime? serverUpdated;
+  final SyncState syncState;
+  final String name;
+
+  /// How often: every [intervalCount] [intervalUnit].
+  final int intervalCount;
+  final IntervalUnit intervalUnit;
+
+  /// The latest day it was done.
+  final LocalDate? lastCompleted;
+
+  /// When it is next due: worked out from [lastCompleted] and the
+  /// interval, or the first due day for something never done here.
+  final LocalDate? nextDue;
+  final String? providerName;
+  final String? providerPhone;
+  final String? notes;
+
+  /// The starter checklist entry it came from, if any.
+  final String? starterKey;
+  const MaintenanceItemRecord({
+    required this.id,
+    required this.owner,
+    required this.deleted,
+    required this.clientUpdated,
+    this.serverUpdated,
+    required this.syncState,
+    required this.name,
+    required this.intervalCount,
+    required this.intervalUnit,
+    this.lastCompleted,
+    this.nextDue,
+    this.providerName,
+    this.providerPhone,
+    this.notes,
+    this.starterKey,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner'] = Variable<String>(owner);
+    map['deleted'] = Variable<bool>(deleted);
+    map['client_updated'] = Variable<DateTime>(clientUpdated);
+    if (!nullToAbsent || serverUpdated != null) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $MaintenanceItemsTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    map['name'] = Variable<String>(name);
+    map['interval_count'] = Variable<int>(intervalCount);
+    {
+      map['interval_unit'] = Variable<String>(
+        $MaintenanceItemsTable.$converterintervalUnit.toSql(intervalUnit),
+      );
+    }
+    if (!nullToAbsent || lastCompleted != null) {
+      map['last_completed'] = Variable<String>(
+        $MaintenanceItemsTable.$converterlastCompletedn.toSql(lastCompleted),
+      );
+    }
+    if (!nullToAbsent || nextDue != null) {
+      map['next_due'] = Variable<String>(
+        $MaintenanceItemsTable.$converternextDuen.toSql(nextDue),
+      );
+    }
+    if (!nullToAbsent || providerName != null) {
+      map['provider_name'] = Variable<String>(providerName);
+    }
+    if (!nullToAbsent || providerPhone != null) {
+      map['provider_phone'] = Variable<String>(providerPhone);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || starterKey != null) {
+      map['starter_key'] = Variable<String>(starterKey);
+    }
+    return map;
+  }
+
+  MaintenanceItemsCompanion toCompanion(bool nullToAbsent) {
+    return MaintenanceItemsCompanion(
+      id: Value(id),
+      owner: Value(owner),
+      deleted: Value(deleted),
+      clientUpdated: Value(clientUpdated),
+      serverUpdated: serverUpdated == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverUpdated),
+      syncState: Value(syncState),
+      name: Value(name),
+      intervalCount: Value(intervalCount),
+      intervalUnit: Value(intervalUnit),
+      lastCompleted: lastCompleted == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastCompleted),
+      nextDue: nextDue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nextDue),
+      providerName: providerName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(providerName),
+      providerPhone: providerPhone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(providerPhone),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      starterKey: starterKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(starterKey),
+    );
+  }
+
+  factory MaintenanceItemRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MaintenanceItemRecord(
+      id: serializer.fromJson<String>(json['id']),
+      owner: serializer.fromJson<String>(json['owner']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      clientUpdated: serializer.fromJson<DateTime>(json['clientUpdated']),
+      serverUpdated: serializer.fromJson<DateTime?>(json['serverUpdated']),
+      syncState: $MaintenanceItemsTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      name: serializer.fromJson<String>(json['name']),
+      intervalCount: serializer.fromJson<int>(json['intervalCount']),
+      intervalUnit: serializer.fromJson<IntervalUnit>(json['intervalUnit']),
+      lastCompleted: serializer.fromJson<LocalDate?>(json['lastCompleted']),
+      nextDue: serializer.fromJson<LocalDate?>(json['nextDue']),
+      providerName: serializer.fromJson<String?>(json['providerName']),
+      providerPhone: serializer.fromJson<String?>(json['providerPhone']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      starterKey: serializer.fromJson<String?>(json['starterKey']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner': serializer.toJson<String>(owner),
+      'deleted': serializer.toJson<bool>(deleted),
+      'clientUpdated': serializer.toJson<DateTime>(clientUpdated),
+      'serverUpdated': serializer.toJson<DateTime?>(serverUpdated),
+      'syncState': serializer.toJson<String>(
+        $MaintenanceItemsTable.$convertersyncState.toJson(syncState),
+      ),
+      'name': serializer.toJson<String>(name),
+      'intervalCount': serializer.toJson<int>(intervalCount),
+      'intervalUnit': serializer.toJson<IntervalUnit>(intervalUnit),
+      'lastCompleted': serializer.toJson<LocalDate?>(lastCompleted),
+      'nextDue': serializer.toJson<LocalDate?>(nextDue),
+      'providerName': serializer.toJson<String?>(providerName),
+      'providerPhone': serializer.toJson<String?>(providerPhone),
+      'notes': serializer.toJson<String?>(notes),
+      'starterKey': serializer.toJson<String?>(starterKey),
+    };
+  }
+
+  MaintenanceItemRecord copyWith({
+    String? id,
+    String? owner,
+    bool? deleted,
+    DateTime? clientUpdated,
+    Value<DateTime?> serverUpdated = const Value.absent(),
+    SyncState? syncState,
+    String? name,
+    int? intervalCount,
+    IntervalUnit? intervalUnit,
+    Value<LocalDate?> lastCompleted = const Value.absent(),
+    Value<LocalDate?> nextDue = const Value.absent(),
+    Value<String?> providerName = const Value.absent(),
+    Value<String?> providerPhone = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    Value<String?> starterKey = const Value.absent(),
+  }) => MaintenanceItemRecord(
+    id: id ?? this.id,
+    owner: owner ?? this.owner,
+    deleted: deleted ?? this.deleted,
+    clientUpdated: clientUpdated ?? this.clientUpdated,
+    serverUpdated: serverUpdated.present
+        ? serverUpdated.value
+        : this.serverUpdated,
+    syncState: syncState ?? this.syncState,
+    name: name ?? this.name,
+    intervalCount: intervalCount ?? this.intervalCount,
+    intervalUnit: intervalUnit ?? this.intervalUnit,
+    lastCompleted: lastCompleted.present
+        ? lastCompleted.value
+        : this.lastCompleted,
+    nextDue: nextDue.present ? nextDue.value : this.nextDue,
+    providerName: providerName.present ? providerName.value : this.providerName,
+    providerPhone: providerPhone.present
+        ? providerPhone.value
+        : this.providerPhone,
+    notes: notes.present ? notes.value : this.notes,
+    starterKey: starterKey.present ? starterKey.value : this.starterKey,
+  );
+  MaintenanceItemRecord copyWithCompanion(MaintenanceItemsCompanion data) {
+    return MaintenanceItemRecord(
+      id: data.id.present ? data.id.value : this.id,
+      owner: data.owner.present ? data.owner.value : this.owner,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      clientUpdated: data.clientUpdated.present
+          ? data.clientUpdated.value
+          : this.clientUpdated,
+      serverUpdated: data.serverUpdated.present
+          ? data.serverUpdated.value
+          : this.serverUpdated,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      name: data.name.present ? data.name.value : this.name,
+      intervalCount: data.intervalCount.present
+          ? data.intervalCount.value
+          : this.intervalCount,
+      intervalUnit: data.intervalUnit.present
+          ? data.intervalUnit.value
+          : this.intervalUnit,
+      lastCompleted: data.lastCompleted.present
+          ? data.lastCompleted.value
+          : this.lastCompleted,
+      nextDue: data.nextDue.present ? data.nextDue.value : this.nextDue,
+      providerName: data.providerName.present
+          ? data.providerName.value
+          : this.providerName,
+      providerPhone: data.providerPhone.present
+          ? data.providerPhone.value
+          : this.providerPhone,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      starterKey: data.starterKey.present
+          ? data.starterKey.value
+          : this.starterKey,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MaintenanceItemRecord(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('name: $name, ')
+          ..write('intervalCount: $intervalCount, ')
+          ..write('intervalUnit: $intervalUnit, ')
+          ..write('lastCompleted: $lastCompleted, ')
+          ..write('nextDue: $nextDue, ')
+          ..write('providerName: $providerName, ')
+          ..write('providerPhone: $providerPhone, ')
+          ..write('notes: $notes, ')
+          ..write('starterKey: $starterKey')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    name,
+    intervalCount,
+    intervalUnit,
+    lastCompleted,
+    nextDue,
+    providerName,
+    providerPhone,
+    notes,
+    starterKey,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MaintenanceItemRecord &&
+          other.id == this.id &&
+          other.owner == this.owner &&
+          other.deleted == this.deleted &&
+          other.clientUpdated == this.clientUpdated &&
+          other.serverUpdated == this.serverUpdated &&
+          other.syncState == this.syncState &&
+          other.name == this.name &&
+          other.intervalCount == this.intervalCount &&
+          other.intervalUnit == this.intervalUnit &&
+          other.lastCompleted == this.lastCompleted &&
+          other.nextDue == this.nextDue &&
+          other.providerName == this.providerName &&
+          other.providerPhone == this.providerPhone &&
+          other.notes == this.notes &&
+          other.starterKey == this.starterKey);
+}
+
+class MaintenanceItemsCompanion extends UpdateCompanion<MaintenanceItemRecord> {
+  final Value<String> id;
+  final Value<String> owner;
+  final Value<bool> deleted;
+  final Value<DateTime> clientUpdated;
+  final Value<DateTime?> serverUpdated;
+  final Value<SyncState> syncState;
+  final Value<String> name;
+  final Value<int> intervalCount;
+  final Value<IntervalUnit> intervalUnit;
+  final Value<LocalDate?> lastCompleted;
+  final Value<LocalDate?> nextDue;
+  final Value<String?> providerName;
+  final Value<String?> providerPhone;
+  final Value<String?> notes;
+  final Value<String?> starterKey;
+  final Value<int> rowid;
+  const MaintenanceItemsCompanion({
+    this.id = const Value.absent(),
+    this.owner = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.clientUpdated = const Value.absent(),
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.name = const Value.absent(),
+    this.intervalCount = const Value.absent(),
+    this.intervalUnit = const Value.absent(),
+    this.lastCompleted = const Value.absent(),
+    this.nextDue = const Value.absent(),
+    this.providerName = const Value.absent(),
+    this.providerPhone = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.starterKey = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MaintenanceItemsCompanion.insert({
+    required String id,
+    required String owner,
+    this.deleted = const Value.absent(),
+    required DateTime clientUpdated,
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    required String name,
+    this.intervalCount = const Value.absent(),
+    this.intervalUnit = const Value.absent(),
+    this.lastCompleted = const Value.absent(),
+    this.nextDue = const Value.absent(),
+    this.providerName = const Value.absent(),
+    this.providerPhone = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.starterKey = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       owner = Value(owner),
+       clientUpdated = Value(clientUpdated),
+       name = Value(name);
+  static Insertable<MaintenanceItemRecord> custom({
+    Expression<String>? id,
+    Expression<String>? owner,
+    Expression<bool>? deleted,
+    Expression<DateTime>? clientUpdated,
+    Expression<DateTime>? serverUpdated,
+    Expression<String>? syncState,
+    Expression<String>? name,
+    Expression<int>? intervalCount,
+    Expression<String>? intervalUnit,
+    Expression<String>? lastCompleted,
+    Expression<String>? nextDue,
+    Expression<String>? providerName,
+    Expression<String>? providerPhone,
+    Expression<String>? notes,
+    Expression<String>? starterKey,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (owner != null) 'owner': owner,
+      if (deleted != null) 'deleted': deleted,
+      if (clientUpdated != null) 'client_updated': clientUpdated,
+      if (serverUpdated != null) 'server_updated': serverUpdated,
+      if (syncState != null) 'sync_state': syncState,
+      if (name != null) 'name': name,
+      if (intervalCount != null) 'interval_count': intervalCount,
+      if (intervalUnit != null) 'interval_unit': intervalUnit,
+      if (lastCompleted != null) 'last_completed': lastCompleted,
+      if (nextDue != null) 'next_due': nextDue,
+      if (providerName != null) 'provider_name': providerName,
+      if (providerPhone != null) 'provider_phone': providerPhone,
+      if (notes != null) 'notes': notes,
+      if (starterKey != null) 'starter_key': starterKey,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MaintenanceItemsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? owner,
+    Value<bool>? deleted,
+    Value<DateTime>? clientUpdated,
+    Value<DateTime?>? serverUpdated,
+    Value<SyncState>? syncState,
+    Value<String>? name,
+    Value<int>? intervalCount,
+    Value<IntervalUnit>? intervalUnit,
+    Value<LocalDate?>? lastCompleted,
+    Value<LocalDate?>? nextDue,
+    Value<String?>? providerName,
+    Value<String?>? providerPhone,
+    Value<String?>? notes,
+    Value<String?>? starterKey,
+    Value<int>? rowid,
+  }) {
+    return MaintenanceItemsCompanion(
+      id: id ?? this.id,
+      owner: owner ?? this.owner,
+      deleted: deleted ?? this.deleted,
+      clientUpdated: clientUpdated ?? this.clientUpdated,
+      serverUpdated: serverUpdated ?? this.serverUpdated,
+      syncState: syncState ?? this.syncState,
+      name: name ?? this.name,
+      intervalCount: intervalCount ?? this.intervalCount,
+      intervalUnit: intervalUnit ?? this.intervalUnit,
+      lastCompleted: lastCompleted ?? this.lastCompleted,
+      nextDue: nextDue ?? this.nextDue,
+      providerName: providerName ?? this.providerName,
+      providerPhone: providerPhone ?? this.providerPhone,
+      notes: notes ?? this.notes,
+      starterKey: starterKey ?? this.starterKey,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (owner.present) {
+      map['owner'] = Variable<String>(owner.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (clientUpdated.present) {
+      map['client_updated'] = Variable<DateTime>(clientUpdated.value);
+    }
+    if (serverUpdated.present) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $MaintenanceItemsTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (intervalCount.present) {
+      map['interval_count'] = Variable<int>(intervalCount.value);
+    }
+    if (intervalUnit.present) {
+      map['interval_unit'] = Variable<String>(
+        $MaintenanceItemsTable.$converterintervalUnit.toSql(intervalUnit.value),
+      );
+    }
+    if (lastCompleted.present) {
+      map['last_completed'] = Variable<String>(
+        $MaintenanceItemsTable.$converterlastCompletedn.toSql(
+          lastCompleted.value,
+        ),
+      );
+    }
+    if (nextDue.present) {
+      map['next_due'] = Variable<String>(
+        $MaintenanceItemsTable.$converternextDuen.toSql(nextDue.value),
+      );
+    }
+    if (providerName.present) {
+      map['provider_name'] = Variable<String>(providerName.value);
+    }
+    if (providerPhone.present) {
+      map['provider_phone'] = Variable<String>(providerPhone.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (starterKey.present) {
+      map['starter_key'] = Variable<String>(starterKey.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MaintenanceItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('name: $name, ')
+          ..write('intervalCount: $intervalCount, ')
+          ..write('intervalUnit: $intervalUnit, ')
+          ..write('lastCompleted: $lastCompleted, ')
+          ..write('nextDue: $nextDue, ')
+          ..write('providerName: $providerName, ')
+          ..write('providerPhone: $providerPhone, ')
+          ..write('notes: $notes, ')
+          ..write('starterKey: $starterKey, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MaintenanceLogsTable extends MaintenanceLogs
+    with TableInfo<$MaintenanceLogsTable, MaintenanceLogRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MaintenanceLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 15,
+      maxTextLength: 15,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerMeta = const VerificationMeta('owner');
+  @override
+  late final GeneratedColumn<String> owner = GeneratedColumn<String>(
+    'owner',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _clientUpdatedMeta = const VerificationMeta(
+    'clientUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> clientUpdated =
+      GeneratedColumn<DateTime>(
+        'client_updated',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _serverUpdatedMeta = const VerificationMeta(
+    'serverUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> serverUpdated =
+      GeneratedColumn<DateTime>(
+        'server_updated',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<SyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(SyncState.pending.name),
+      ).withConverter<SyncState>($MaintenanceLogsTable.$convertersyncState);
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<LocalDate, String> date =
+      GeneratedColumn<String>(
+        'date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<LocalDate>($MaintenanceLogsTable.$converterdate);
+  static const VerificationMeta _costCentsMeta = const VerificationMeta(
+    'costCents',
+  );
+  @override
+  late final GeneratedColumn<int> costCents = GeneratedColumn<int>(
+    'cost_cents',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    itemId,
+    date,
+    costCents,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'maintenance_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MaintenanceLogRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner')) {
+      context.handle(
+        _ownerMeta,
+        owner.isAcceptableOrUnknown(data['owner']!, _ownerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('client_updated')) {
+      context.handle(
+        _clientUpdatedMeta,
+        clientUpdated.isAcceptableOrUnknown(
+          data['client_updated']!,
+          _clientUpdatedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_clientUpdatedMeta);
+    }
+    if (data.containsKey('server_updated')) {
+      context.handle(
+        _serverUpdatedMeta,
+        serverUpdated.isAcceptableOrUnknown(
+          data['server_updated']!,
+          _serverUpdatedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('cost_cents')) {
+      context.handle(
+        _costCentsMeta,
+        costCents.isAcceptableOrUnknown(data['cost_cents']!, _costCentsMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MaintenanceLogRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MaintenanceLogRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      owner: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      clientUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}client_updated'],
+      )!,
+      serverUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}server_updated'],
+      ),
+      syncState: $MaintenanceLogsTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      date: $MaintenanceLogsTable.$converterdate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}date'],
+        )!,
+      ),
+      costCents: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cost_cents'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+    );
+  }
+
+  @override
+  $MaintenanceLogsTable createAlias(String alias) {
+    return $MaintenanceLogsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SyncState, String, String> $convertersyncState =
+      const EnumNameConverter<SyncState>(SyncState.values);
+  static TypeConverter<LocalDate, String> $converterdate =
+      const LocalDateConverter();
+}
+
+class MaintenanceLogRecord extends DataClass
+    implements Insertable<MaintenanceLogRecord> {
+  /// 15 characters, a–z and 0–9, made on the device (see newLocalId) so
+  /// PocketBase accepts it as the record id.
+  final String id;
+
+  /// The account id, or the local profile id in device-only mode.
+  final String owner;
+
+  /// Soft delete: the record stays until the deletion has reached the
+  /// server, so other devices learn about it.
+  final bool deleted;
+
+  /// When this record last changed on a device (UTC).
+  final DateTime clientUpdated;
+
+  /// The server's `updated` time when this device last saw the record
+  /// (UTC); null until it has reached the server.
+  final DateTime? serverUpdated;
+  final SyncState syncState;
+  final String itemId;
+  final LocalDate date;
+
+  /// What it cost, in whole cents; null when not recorded.
+  final int? costCents;
+  final String? notes;
+  const MaintenanceLogRecord({
+    required this.id,
+    required this.owner,
+    required this.deleted,
+    required this.clientUpdated,
+    this.serverUpdated,
+    required this.syncState,
+    required this.itemId,
+    required this.date,
+    this.costCents,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner'] = Variable<String>(owner);
+    map['deleted'] = Variable<bool>(deleted);
+    map['client_updated'] = Variable<DateTime>(clientUpdated);
+    if (!nullToAbsent || serverUpdated != null) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $MaintenanceLogsTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    map['item_id'] = Variable<String>(itemId);
+    {
+      map['date'] = Variable<String>(
+        $MaintenanceLogsTable.$converterdate.toSql(date),
+      );
+    }
+    if (!nullToAbsent || costCents != null) {
+      map['cost_cents'] = Variable<int>(costCents);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  MaintenanceLogsCompanion toCompanion(bool nullToAbsent) {
+    return MaintenanceLogsCompanion(
+      id: Value(id),
+      owner: Value(owner),
+      deleted: Value(deleted),
+      clientUpdated: Value(clientUpdated),
+      serverUpdated: serverUpdated == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverUpdated),
+      syncState: Value(syncState),
+      itemId: Value(itemId),
+      date: Value(date),
+      costCents: costCents == null && nullToAbsent
+          ? const Value.absent()
+          : Value(costCents),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+    );
+  }
+
+  factory MaintenanceLogRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MaintenanceLogRecord(
+      id: serializer.fromJson<String>(json['id']),
+      owner: serializer.fromJson<String>(json['owner']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      clientUpdated: serializer.fromJson<DateTime>(json['clientUpdated']),
+      serverUpdated: serializer.fromJson<DateTime?>(json['serverUpdated']),
+      syncState: $MaintenanceLogsTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      itemId: serializer.fromJson<String>(json['itemId']),
+      date: serializer.fromJson<LocalDate>(json['date']),
+      costCents: serializer.fromJson<int?>(json['costCents']),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner': serializer.toJson<String>(owner),
+      'deleted': serializer.toJson<bool>(deleted),
+      'clientUpdated': serializer.toJson<DateTime>(clientUpdated),
+      'serverUpdated': serializer.toJson<DateTime?>(serverUpdated),
+      'syncState': serializer.toJson<String>(
+        $MaintenanceLogsTable.$convertersyncState.toJson(syncState),
+      ),
+      'itemId': serializer.toJson<String>(itemId),
+      'date': serializer.toJson<LocalDate>(date),
+      'costCents': serializer.toJson<int?>(costCents),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  MaintenanceLogRecord copyWith({
+    String? id,
+    String? owner,
+    bool? deleted,
+    DateTime? clientUpdated,
+    Value<DateTime?> serverUpdated = const Value.absent(),
+    SyncState? syncState,
+    String? itemId,
+    LocalDate? date,
+    Value<int?> costCents = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+  }) => MaintenanceLogRecord(
+    id: id ?? this.id,
+    owner: owner ?? this.owner,
+    deleted: deleted ?? this.deleted,
+    clientUpdated: clientUpdated ?? this.clientUpdated,
+    serverUpdated: serverUpdated.present
+        ? serverUpdated.value
+        : this.serverUpdated,
+    syncState: syncState ?? this.syncState,
+    itemId: itemId ?? this.itemId,
+    date: date ?? this.date,
+    costCents: costCents.present ? costCents.value : this.costCents,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  MaintenanceLogRecord copyWithCompanion(MaintenanceLogsCompanion data) {
+    return MaintenanceLogRecord(
+      id: data.id.present ? data.id.value : this.id,
+      owner: data.owner.present ? data.owner.value : this.owner,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      clientUpdated: data.clientUpdated.present
+          ? data.clientUpdated.value
+          : this.clientUpdated,
+      serverUpdated: data.serverUpdated.present
+          ? data.serverUpdated.value
+          : this.serverUpdated,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      date: data.date.present ? data.date.value : this.date,
+      costCents: data.costCents.present ? data.costCents.value : this.costCents,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MaintenanceLogRecord(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('itemId: $itemId, ')
+          ..write('date: $date, ')
+          ..write('costCents: $costCents, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    itemId,
+    date,
+    costCents,
+    notes,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MaintenanceLogRecord &&
+          other.id == this.id &&
+          other.owner == this.owner &&
+          other.deleted == this.deleted &&
+          other.clientUpdated == this.clientUpdated &&
+          other.serverUpdated == this.serverUpdated &&
+          other.syncState == this.syncState &&
+          other.itemId == this.itemId &&
+          other.date == this.date &&
+          other.costCents == this.costCents &&
+          other.notes == this.notes);
+}
+
+class MaintenanceLogsCompanion extends UpdateCompanion<MaintenanceLogRecord> {
+  final Value<String> id;
+  final Value<String> owner;
+  final Value<bool> deleted;
+  final Value<DateTime> clientUpdated;
+  final Value<DateTime?> serverUpdated;
+  final Value<SyncState> syncState;
+  final Value<String> itemId;
+  final Value<LocalDate> date;
+  final Value<int?> costCents;
+  final Value<String?> notes;
+  final Value<int> rowid;
+  const MaintenanceLogsCompanion({
+    this.id = const Value.absent(),
+    this.owner = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.clientUpdated = const Value.absent(),
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.date = const Value.absent(),
+    this.costCents = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MaintenanceLogsCompanion.insert({
+    required String id,
+    required String owner,
+    this.deleted = const Value.absent(),
+    required DateTime clientUpdated,
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    required String itemId,
+    required LocalDate date,
+    this.costCents = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       owner = Value(owner),
+       clientUpdated = Value(clientUpdated),
+       itemId = Value(itemId),
+       date = Value(date);
+  static Insertable<MaintenanceLogRecord> custom({
+    Expression<String>? id,
+    Expression<String>? owner,
+    Expression<bool>? deleted,
+    Expression<DateTime>? clientUpdated,
+    Expression<DateTime>? serverUpdated,
+    Expression<String>? syncState,
+    Expression<String>? itemId,
+    Expression<String>? date,
+    Expression<int>? costCents,
+    Expression<String>? notes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (owner != null) 'owner': owner,
+      if (deleted != null) 'deleted': deleted,
+      if (clientUpdated != null) 'client_updated': clientUpdated,
+      if (serverUpdated != null) 'server_updated': serverUpdated,
+      if (syncState != null) 'sync_state': syncState,
+      if (itemId != null) 'item_id': itemId,
+      if (date != null) 'date': date,
+      if (costCents != null) 'cost_cents': costCents,
+      if (notes != null) 'notes': notes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MaintenanceLogsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? owner,
+    Value<bool>? deleted,
+    Value<DateTime>? clientUpdated,
+    Value<DateTime?>? serverUpdated,
+    Value<SyncState>? syncState,
+    Value<String>? itemId,
+    Value<LocalDate>? date,
+    Value<int?>? costCents,
+    Value<String?>? notes,
+    Value<int>? rowid,
+  }) {
+    return MaintenanceLogsCompanion(
+      id: id ?? this.id,
+      owner: owner ?? this.owner,
+      deleted: deleted ?? this.deleted,
+      clientUpdated: clientUpdated ?? this.clientUpdated,
+      serverUpdated: serverUpdated ?? this.serverUpdated,
+      syncState: syncState ?? this.syncState,
+      itemId: itemId ?? this.itemId,
+      date: date ?? this.date,
+      costCents: costCents ?? this.costCents,
+      notes: notes ?? this.notes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (owner.present) {
+      map['owner'] = Variable<String>(owner.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (clientUpdated.present) {
+      map['client_updated'] = Variable<DateTime>(clientUpdated.value);
+    }
+    if (serverUpdated.present) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $MaintenanceLogsTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(
+        $MaintenanceLogsTable.$converterdate.toSql(date.value),
+      );
+    }
+    if (costCents.present) {
+      map['cost_cents'] = Variable<int>(costCents.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MaintenanceLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('itemId: $itemId, ')
+          ..write('date: $date, ')
+          ..write('costCents: $costCents, ')
+          ..write('notes: $notes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MaintenanceReceiptsTable extends MaintenanceReceipts
+    with TableInfo<$MaintenanceReceiptsTable, MaintenanceReceiptRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MaintenanceReceiptsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 15,
+      maxTextLength: 15,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerMeta = const VerificationMeta('owner');
+  @override
+  late final GeneratedColumn<String> owner = GeneratedColumn<String>(
+    'owner',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _clientUpdatedMeta = const VerificationMeta(
+    'clientUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> clientUpdated =
+      GeneratedColumn<DateTime>(
+        'client_updated',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _serverUpdatedMeta = const VerificationMeta(
+    'serverUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> serverUpdated =
+      GeneratedColumn<DateTime>(
+        'server_updated',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<SyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(SyncState.pending.name),
+      ).withConverter<SyncState>($MaintenanceReceiptsTable.$convertersyncState);
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _logIdMeta = const VerificationMeta('logId');
+  @override
+  late final GeneratedColumn<String> logId = GeneratedColumn<String>(
+    'log_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mimeTypeMeta = const VerificationMeta(
+    'mimeType',
+  );
+  @override
+  late final GeneratedColumn<String> mimeType = GeneratedColumn<String>(
+    'mime_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sizeMeta = const VerificationMeta('size');
+  @override
+  late final GeneratedColumn<int> size = GeneratedColumn<int>(
+    'size',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fileMeta = const VerificationMeta('file');
+  @override
+  late final GeneratedColumn<String> file = GeneratedColumn<String>(
+    'file',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    itemId,
+    logId,
+    name,
+    mimeType,
+    size,
+    file,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'maintenance_receipts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MaintenanceReceiptRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner')) {
+      context.handle(
+        _ownerMeta,
+        owner.isAcceptableOrUnknown(data['owner']!, _ownerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('client_updated')) {
+      context.handle(
+        _clientUpdatedMeta,
+        clientUpdated.isAcceptableOrUnknown(
+          data['client_updated']!,
+          _clientUpdatedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_clientUpdatedMeta);
+    }
+    if (data.containsKey('server_updated')) {
+      context.handle(
+        _serverUpdatedMeta,
+        serverUpdated.isAcceptableOrUnknown(
+          data['server_updated']!,
+          _serverUpdatedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('log_id')) {
+      context.handle(
+        _logIdMeta,
+        logId.isAcceptableOrUnknown(data['log_id']!, _logIdMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('mime_type')) {
+      context.handle(
+        _mimeTypeMeta,
+        mimeType.isAcceptableOrUnknown(data['mime_type']!, _mimeTypeMeta),
+      );
+    }
+    if (data.containsKey('size')) {
+      context.handle(
+        _sizeMeta,
+        size.isAcceptableOrUnknown(data['size']!, _sizeMeta),
+      );
+    }
+    if (data.containsKey('file')) {
+      context.handle(
+        _fileMeta,
+        file.isAcceptableOrUnknown(data['file']!, _fileMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MaintenanceReceiptRecord map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MaintenanceReceiptRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      owner: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      clientUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}client_updated'],
+      )!,
+      serverUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}server_updated'],
+      ),
+      syncState: $MaintenanceReceiptsTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      logId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}log_id'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      mimeType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mime_type'],
+      ),
+      size: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size'],
+      ),
+      file: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file'],
+      )!,
+    );
+  }
+
+  @override
+  $MaintenanceReceiptsTable createAlias(String alias) {
+    return $MaintenanceReceiptsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SyncState, String, String> $convertersyncState =
+      const EnumNameConverter<SyncState>(SyncState.values);
+}
+
+class MaintenanceReceiptRecord extends DataClass
+    implements Insertable<MaintenanceReceiptRecord> {
+  /// 15 characters, a–z and 0–9, made on the device (see newLocalId) so
+  /// PocketBase accepts it as the record id.
+  final String id;
+
+  /// The account id, or the local profile id in device-only mode.
+  final String owner;
+
+  /// Soft delete: the record stays until the deletion has reached the
+  /// server, so other devices learn about it.
+  final bool deleted;
+
+  /// When this record last changed on a device (UTC).
+  final DateTime clientUpdated;
+
+  /// The server's `updated` time when this device last saw the record
+  /// (UTC); null until it has reached the server.
+  final DateTime? serverUpdated;
+  final SyncState syncState;
+  final String itemId;
+  final String? logId;
+
+  /// The file's name as picked.
+  final String name;
+  final String? mimeType;
+  final int? size;
+
+  /// The server's file name ('' until uploaded).
+  final String file;
+  const MaintenanceReceiptRecord({
+    required this.id,
+    required this.owner,
+    required this.deleted,
+    required this.clientUpdated,
+    this.serverUpdated,
+    required this.syncState,
+    required this.itemId,
+    this.logId,
+    required this.name,
+    this.mimeType,
+    this.size,
+    required this.file,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner'] = Variable<String>(owner);
+    map['deleted'] = Variable<bool>(deleted);
+    map['client_updated'] = Variable<DateTime>(clientUpdated);
+    if (!nullToAbsent || serverUpdated != null) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $MaintenanceReceiptsTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    map['item_id'] = Variable<String>(itemId);
+    if (!nullToAbsent || logId != null) {
+      map['log_id'] = Variable<String>(logId);
+    }
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || mimeType != null) {
+      map['mime_type'] = Variable<String>(mimeType);
+    }
+    if (!nullToAbsent || size != null) {
+      map['size'] = Variable<int>(size);
+    }
+    map['file'] = Variable<String>(file);
+    return map;
+  }
+
+  MaintenanceReceiptsCompanion toCompanion(bool nullToAbsent) {
+    return MaintenanceReceiptsCompanion(
+      id: Value(id),
+      owner: Value(owner),
+      deleted: Value(deleted),
+      clientUpdated: Value(clientUpdated),
+      serverUpdated: serverUpdated == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverUpdated),
+      syncState: Value(syncState),
+      itemId: Value(itemId),
+      logId: logId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(logId),
+      name: Value(name),
+      mimeType: mimeType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mimeType),
+      size: size == null && nullToAbsent ? const Value.absent() : Value(size),
+      file: Value(file),
+    );
+  }
+
+  factory MaintenanceReceiptRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MaintenanceReceiptRecord(
+      id: serializer.fromJson<String>(json['id']),
+      owner: serializer.fromJson<String>(json['owner']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      clientUpdated: serializer.fromJson<DateTime>(json['clientUpdated']),
+      serverUpdated: serializer.fromJson<DateTime?>(json['serverUpdated']),
+      syncState: $MaintenanceReceiptsTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      itemId: serializer.fromJson<String>(json['itemId']),
+      logId: serializer.fromJson<String?>(json['logId']),
+      name: serializer.fromJson<String>(json['name']),
+      mimeType: serializer.fromJson<String?>(json['mimeType']),
+      size: serializer.fromJson<int?>(json['size']),
+      file: serializer.fromJson<String>(json['file']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner': serializer.toJson<String>(owner),
+      'deleted': serializer.toJson<bool>(deleted),
+      'clientUpdated': serializer.toJson<DateTime>(clientUpdated),
+      'serverUpdated': serializer.toJson<DateTime?>(serverUpdated),
+      'syncState': serializer.toJson<String>(
+        $MaintenanceReceiptsTable.$convertersyncState.toJson(syncState),
+      ),
+      'itemId': serializer.toJson<String>(itemId),
+      'logId': serializer.toJson<String?>(logId),
+      'name': serializer.toJson<String>(name),
+      'mimeType': serializer.toJson<String?>(mimeType),
+      'size': serializer.toJson<int?>(size),
+      'file': serializer.toJson<String>(file),
+    };
+  }
+
+  MaintenanceReceiptRecord copyWith({
+    String? id,
+    String? owner,
+    bool? deleted,
+    DateTime? clientUpdated,
+    Value<DateTime?> serverUpdated = const Value.absent(),
+    SyncState? syncState,
+    String? itemId,
+    Value<String?> logId = const Value.absent(),
+    String? name,
+    Value<String?> mimeType = const Value.absent(),
+    Value<int?> size = const Value.absent(),
+    String? file,
+  }) => MaintenanceReceiptRecord(
+    id: id ?? this.id,
+    owner: owner ?? this.owner,
+    deleted: deleted ?? this.deleted,
+    clientUpdated: clientUpdated ?? this.clientUpdated,
+    serverUpdated: serverUpdated.present
+        ? serverUpdated.value
+        : this.serverUpdated,
+    syncState: syncState ?? this.syncState,
+    itemId: itemId ?? this.itemId,
+    logId: logId.present ? logId.value : this.logId,
+    name: name ?? this.name,
+    mimeType: mimeType.present ? mimeType.value : this.mimeType,
+    size: size.present ? size.value : this.size,
+    file: file ?? this.file,
+  );
+  MaintenanceReceiptRecord copyWithCompanion(
+    MaintenanceReceiptsCompanion data,
+  ) {
+    return MaintenanceReceiptRecord(
+      id: data.id.present ? data.id.value : this.id,
+      owner: data.owner.present ? data.owner.value : this.owner,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      clientUpdated: data.clientUpdated.present
+          ? data.clientUpdated.value
+          : this.clientUpdated,
+      serverUpdated: data.serverUpdated.present
+          ? data.serverUpdated.value
+          : this.serverUpdated,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      logId: data.logId.present ? data.logId.value : this.logId,
+      name: data.name.present ? data.name.value : this.name,
+      mimeType: data.mimeType.present ? data.mimeType.value : this.mimeType,
+      size: data.size.present ? data.size.value : this.size,
+      file: data.file.present ? data.file.value : this.file,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MaintenanceReceiptRecord(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('itemId: $itemId, ')
+          ..write('logId: $logId, ')
+          ..write('name: $name, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('size: $size, ')
+          ..write('file: $file')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    itemId,
+    logId,
+    name,
+    mimeType,
+    size,
+    file,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MaintenanceReceiptRecord &&
+          other.id == this.id &&
+          other.owner == this.owner &&
+          other.deleted == this.deleted &&
+          other.clientUpdated == this.clientUpdated &&
+          other.serverUpdated == this.serverUpdated &&
+          other.syncState == this.syncState &&
+          other.itemId == this.itemId &&
+          other.logId == this.logId &&
+          other.name == this.name &&
+          other.mimeType == this.mimeType &&
+          other.size == this.size &&
+          other.file == this.file);
+}
+
+class MaintenanceReceiptsCompanion
+    extends UpdateCompanion<MaintenanceReceiptRecord> {
+  final Value<String> id;
+  final Value<String> owner;
+  final Value<bool> deleted;
+  final Value<DateTime> clientUpdated;
+  final Value<DateTime?> serverUpdated;
+  final Value<SyncState> syncState;
+  final Value<String> itemId;
+  final Value<String?> logId;
+  final Value<String> name;
+  final Value<String?> mimeType;
+  final Value<int?> size;
+  final Value<String> file;
+  final Value<int> rowid;
+  const MaintenanceReceiptsCompanion({
+    this.id = const Value.absent(),
+    this.owner = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.clientUpdated = const Value.absent(),
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.logId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.mimeType = const Value.absent(),
+    this.size = const Value.absent(),
+    this.file = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MaintenanceReceiptsCompanion.insert({
+    required String id,
+    required String owner,
+    this.deleted = const Value.absent(),
+    required DateTime clientUpdated,
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    required String itemId,
+    this.logId = const Value.absent(),
+    required String name,
+    this.mimeType = const Value.absent(),
+    this.size = const Value.absent(),
+    this.file = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       owner = Value(owner),
+       clientUpdated = Value(clientUpdated),
+       itemId = Value(itemId),
+       name = Value(name);
+  static Insertable<MaintenanceReceiptRecord> custom({
+    Expression<String>? id,
+    Expression<String>? owner,
+    Expression<bool>? deleted,
+    Expression<DateTime>? clientUpdated,
+    Expression<DateTime>? serverUpdated,
+    Expression<String>? syncState,
+    Expression<String>? itemId,
+    Expression<String>? logId,
+    Expression<String>? name,
+    Expression<String>? mimeType,
+    Expression<int>? size,
+    Expression<String>? file,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (owner != null) 'owner': owner,
+      if (deleted != null) 'deleted': deleted,
+      if (clientUpdated != null) 'client_updated': clientUpdated,
+      if (serverUpdated != null) 'server_updated': serverUpdated,
+      if (syncState != null) 'sync_state': syncState,
+      if (itemId != null) 'item_id': itemId,
+      if (logId != null) 'log_id': logId,
+      if (name != null) 'name': name,
+      if (mimeType != null) 'mime_type': mimeType,
+      if (size != null) 'size': size,
+      if (file != null) 'file': file,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MaintenanceReceiptsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? owner,
+    Value<bool>? deleted,
+    Value<DateTime>? clientUpdated,
+    Value<DateTime?>? serverUpdated,
+    Value<SyncState>? syncState,
+    Value<String>? itemId,
+    Value<String?>? logId,
+    Value<String>? name,
+    Value<String?>? mimeType,
+    Value<int?>? size,
+    Value<String>? file,
+    Value<int>? rowid,
+  }) {
+    return MaintenanceReceiptsCompanion(
+      id: id ?? this.id,
+      owner: owner ?? this.owner,
+      deleted: deleted ?? this.deleted,
+      clientUpdated: clientUpdated ?? this.clientUpdated,
+      serverUpdated: serverUpdated ?? this.serverUpdated,
+      syncState: syncState ?? this.syncState,
+      itemId: itemId ?? this.itemId,
+      logId: logId ?? this.logId,
+      name: name ?? this.name,
+      mimeType: mimeType ?? this.mimeType,
+      size: size ?? this.size,
+      file: file ?? this.file,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (owner.present) {
+      map['owner'] = Variable<String>(owner.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (clientUpdated.present) {
+      map['client_updated'] = Variable<DateTime>(clientUpdated.value);
+    }
+    if (serverUpdated.present) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $MaintenanceReceiptsTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (logId.present) {
+      map['log_id'] = Variable<String>(logId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (mimeType.present) {
+      map['mime_type'] = Variable<String>(mimeType.value);
+    }
+    if (size.present) {
+      map['size'] = Variable<int>(size.value);
+    }
+    if (file.present) {
+      map['file'] = Variable<String>(file.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MaintenanceReceiptsCompanion(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('itemId: $itemId, ')
+          ..write('logId: $logId, ')
+          ..write('name: $name, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('size: $size, ')
+          ..write('file: $file, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $FileCacheTable extends FileCache
     with TableInfo<$FileCacheTable, CachedFile> {
   @override
@@ -16571,6 +18882,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ActivitiesTable activities = $ActivitiesTable(this);
   late final $HomeProjectsTable homeProjects = $HomeProjectsTable(this);
   late final $ProjectPhotosTable projectPhotos = $ProjectPhotosTable(this);
+  late final $MaintenanceItemsTable maintenanceItems = $MaintenanceItemsTable(
+    this,
+  );
+  late final $MaintenanceLogsTable maintenanceLogs = $MaintenanceLogsTable(
+    this,
+  );
+  late final $MaintenanceReceiptsTable maintenanceReceipts =
+      $MaintenanceReceiptsTable(this);
   late final $FileCacheTable fileCache = $FileCacheTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncCursorsTable syncCursors = $SyncCursorsTable(this);
@@ -16597,6 +18916,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     activities,
     homeProjects,
     projectPhotos,
+    maintenanceItems,
+    maintenanceLogs,
+    maintenanceReceipts,
     fileCache,
     outbox,
     syncCursors,
@@ -23355,6 +25677,1127 @@ typedef $$ProjectPhotosTableProcessedTableManager =
       ProjectPhotoRecord,
       PrefetchHooks Function()
     >;
+typedef $$MaintenanceItemsTableCreateCompanionBuilder =
+    MaintenanceItemsCompanion Function({
+      required String id,
+      required String owner,
+      Value<bool> deleted,
+      required DateTime clientUpdated,
+      Value<DateTime?> serverUpdated,
+      Value<SyncState> syncState,
+      required String name,
+      Value<int> intervalCount,
+      Value<IntervalUnit> intervalUnit,
+      Value<LocalDate?> lastCompleted,
+      Value<LocalDate?> nextDue,
+      Value<String?> providerName,
+      Value<String?> providerPhone,
+      Value<String?> notes,
+      Value<String?> starterKey,
+      Value<int> rowid,
+    });
+typedef $$MaintenanceItemsTableUpdateCompanionBuilder =
+    MaintenanceItemsCompanion Function({
+      Value<String> id,
+      Value<String> owner,
+      Value<bool> deleted,
+      Value<DateTime> clientUpdated,
+      Value<DateTime?> serverUpdated,
+      Value<SyncState> syncState,
+      Value<String> name,
+      Value<int> intervalCount,
+      Value<IntervalUnit> intervalUnit,
+      Value<LocalDate?> lastCompleted,
+      Value<LocalDate?> nextDue,
+      Value<String?> providerName,
+      Value<String?> providerPhone,
+      Value<String?> notes,
+      Value<String?> starterKey,
+      Value<int> rowid,
+    });
+
+class $$MaintenanceItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $MaintenanceItemsTable> {
+  $$MaintenanceItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SyncState, SyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intervalCount => $composableBuilder(
+    column: $table.intervalCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<IntervalUnit, IntervalUnit, String>
+  get intervalUnit => $composableBuilder(
+    column: $table.intervalUnit,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<LocalDate?, LocalDate, String>
+  get lastCompleted => $composableBuilder(
+    column: $table.lastCompleted,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<LocalDate?, LocalDate, String> get nextDue =>
+      $composableBuilder(
+        column: $table.nextDue,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get providerName => $composableBuilder(
+    column: $table.providerName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get providerPhone => $composableBuilder(
+    column: $table.providerPhone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get starterKey => $composableBuilder(
+    column: $table.starterKey,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MaintenanceItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $MaintenanceItemsTable> {
+  $$MaintenanceItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intervalCount => $composableBuilder(
+    column: $table.intervalCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get intervalUnit => $composableBuilder(
+    column: $table.intervalUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastCompleted => $composableBuilder(
+    column: $table.lastCompleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nextDue => $composableBuilder(
+    column: $table.nextDue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get providerName => $composableBuilder(
+    column: $table.providerName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get providerPhone => $composableBuilder(
+    column: $table.providerPhone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get starterKey => $composableBuilder(
+    column: $table.starterKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MaintenanceItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MaintenanceItemsTable> {
+  $$MaintenanceItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get owner =>
+      $composableBuilder(column: $table.owner, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<SyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get intervalCount => $composableBuilder(
+    column: $table.intervalCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<IntervalUnit, String> get intervalUnit =>
+      $composableBuilder(
+        column: $table.intervalUnit,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<LocalDate?, String> get lastCompleted =>
+      $composableBuilder(
+        column: $table.lastCompleted,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<LocalDate?, String> get nextDue =>
+      $composableBuilder(column: $table.nextDue, builder: (column) => column);
+
+  GeneratedColumn<String> get providerName => $composableBuilder(
+    column: $table.providerName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get providerPhone => $composableBuilder(
+    column: $table.providerPhone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get starterKey => $composableBuilder(
+    column: $table.starterKey,
+    builder: (column) => column,
+  );
+}
+
+class $$MaintenanceItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MaintenanceItemsTable,
+          MaintenanceItemRecord,
+          $$MaintenanceItemsTableFilterComposer,
+          $$MaintenanceItemsTableOrderingComposer,
+          $$MaintenanceItemsTableAnnotationComposer,
+          $$MaintenanceItemsTableCreateCompanionBuilder,
+          $$MaintenanceItemsTableUpdateCompanionBuilder,
+          (
+            MaintenanceItemRecord,
+            BaseReferences<
+              _$AppDatabase,
+              $MaintenanceItemsTable,
+              MaintenanceItemRecord
+            >,
+          ),
+          MaintenanceItemRecord,
+          PrefetchHooks Function()
+        > {
+  $$MaintenanceItemsTableTableManager(
+    _$AppDatabase db,
+    $MaintenanceItemsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MaintenanceItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MaintenanceItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MaintenanceItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> owner = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<DateTime> clientUpdated = const Value.absent(),
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> intervalCount = const Value.absent(),
+                Value<IntervalUnit> intervalUnit = const Value.absent(),
+                Value<LocalDate?> lastCompleted = const Value.absent(),
+                Value<LocalDate?> nextDue = const Value.absent(),
+                Value<String?> providerName = const Value.absent(),
+                Value<String?> providerPhone = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> starterKey = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MaintenanceItemsCompanion(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                name: name,
+                intervalCount: intervalCount,
+                intervalUnit: intervalUnit,
+                lastCompleted: lastCompleted,
+                nextDue: nextDue,
+                providerName: providerName,
+                providerPhone: providerPhone,
+                notes: notes,
+                starterKey: starterKey,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String owner,
+                Value<bool> deleted = const Value.absent(),
+                required DateTime clientUpdated,
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                required String name,
+                Value<int> intervalCount = const Value.absent(),
+                Value<IntervalUnit> intervalUnit = const Value.absent(),
+                Value<LocalDate?> lastCompleted = const Value.absent(),
+                Value<LocalDate?> nextDue = const Value.absent(),
+                Value<String?> providerName = const Value.absent(),
+                Value<String?> providerPhone = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> starterKey = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MaintenanceItemsCompanion.insert(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                name: name,
+                intervalCount: intervalCount,
+                intervalUnit: intervalUnit,
+                lastCompleted: lastCompleted,
+                nextDue: nextDue,
+                providerName: providerName,
+                providerPhone: providerPhone,
+                notes: notes,
+                starterKey: starterKey,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MaintenanceItemsTable, MaintenanceItemRecord>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $MaintenanceItemsTable,
+                    MaintenanceItemRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MaintenanceItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MaintenanceItemsTable,
+      MaintenanceItemRecord,
+      $$MaintenanceItemsTableFilterComposer,
+      $$MaintenanceItemsTableOrderingComposer,
+      $$MaintenanceItemsTableAnnotationComposer,
+      $$MaintenanceItemsTableCreateCompanionBuilder,
+      $$MaintenanceItemsTableUpdateCompanionBuilder,
+      (
+        MaintenanceItemRecord,
+        BaseReferences<
+          _$AppDatabase,
+          $MaintenanceItemsTable,
+          MaintenanceItemRecord
+        >,
+      ),
+      MaintenanceItemRecord,
+      PrefetchHooks Function()
+    >;
+typedef $$MaintenanceLogsTableCreateCompanionBuilder =
+    MaintenanceLogsCompanion Function({
+      required String id,
+      required String owner,
+      Value<bool> deleted,
+      required DateTime clientUpdated,
+      Value<DateTime?> serverUpdated,
+      Value<SyncState> syncState,
+      required String itemId,
+      required LocalDate date,
+      Value<int?> costCents,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+typedef $$MaintenanceLogsTableUpdateCompanionBuilder =
+    MaintenanceLogsCompanion Function({
+      Value<String> id,
+      Value<String> owner,
+      Value<bool> deleted,
+      Value<DateTime> clientUpdated,
+      Value<DateTime?> serverUpdated,
+      Value<SyncState> syncState,
+      Value<String> itemId,
+      Value<LocalDate> date,
+      Value<int?> costCents,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+
+class $$MaintenanceLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $MaintenanceLogsTable> {
+  $$MaintenanceLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SyncState, SyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<LocalDate, LocalDate, String> get date =>
+      $composableBuilder(
+        column: $table.date,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get costCents => $composableBuilder(
+    column: $table.costCents,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MaintenanceLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $MaintenanceLogsTable> {
+  $$MaintenanceLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get costCents => $composableBuilder(
+    column: $table.costCents,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MaintenanceLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MaintenanceLogsTable> {
+  $$MaintenanceLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get owner =>
+      $composableBuilder(column: $table.owner, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<SyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<LocalDate, String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<int> get costCents =>
+      $composableBuilder(column: $table.costCents, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+}
+
+class $$MaintenanceLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MaintenanceLogsTable,
+          MaintenanceLogRecord,
+          $$MaintenanceLogsTableFilterComposer,
+          $$MaintenanceLogsTableOrderingComposer,
+          $$MaintenanceLogsTableAnnotationComposer,
+          $$MaintenanceLogsTableCreateCompanionBuilder,
+          $$MaintenanceLogsTableUpdateCompanionBuilder,
+          (
+            MaintenanceLogRecord,
+            BaseReferences<
+              _$AppDatabase,
+              $MaintenanceLogsTable,
+              MaintenanceLogRecord
+            >,
+          ),
+          MaintenanceLogRecord,
+          PrefetchHooks Function()
+        > {
+  $$MaintenanceLogsTableTableManager(
+    _$AppDatabase db,
+    $MaintenanceLogsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MaintenanceLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MaintenanceLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MaintenanceLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> owner = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<DateTime> clientUpdated = const Value.absent(),
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
+                Value<LocalDate> date = const Value.absent(),
+                Value<int?> costCents = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MaintenanceLogsCompanion(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                itemId: itemId,
+                date: date,
+                costCents: costCents,
+                notes: notes,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String owner,
+                Value<bool> deleted = const Value.absent(),
+                required DateTime clientUpdated,
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                required String itemId,
+                required LocalDate date,
+                Value<int?> costCents = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MaintenanceLogsCompanion.insert(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                itemId: itemId,
+                date: date,
+                costCents: costCents,
+                notes: notes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MaintenanceLogsTable, MaintenanceLogRecord>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $MaintenanceLogsTable,
+                    MaintenanceLogRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MaintenanceLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MaintenanceLogsTable,
+      MaintenanceLogRecord,
+      $$MaintenanceLogsTableFilterComposer,
+      $$MaintenanceLogsTableOrderingComposer,
+      $$MaintenanceLogsTableAnnotationComposer,
+      $$MaintenanceLogsTableCreateCompanionBuilder,
+      $$MaintenanceLogsTableUpdateCompanionBuilder,
+      (
+        MaintenanceLogRecord,
+        BaseReferences<
+          _$AppDatabase,
+          $MaintenanceLogsTable,
+          MaintenanceLogRecord
+        >,
+      ),
+      MaintenanceLogRecord,
+      PrefetchHooks Function()
+    >;
+typedef $$MaintenanceReceiptsTableCreateCompanionBuilder =
+    MaintenanceReceiptsCompanion Function({
+      required String id,
+      required String owner,
+      Value<bool> deleted,
+      required DateTime clientUpdated,
+      Value<DateTime?> serverUpdated,
+      Value<SyncState> syncState,
+      required String itemId,
+      Value<String?> logId,
+      required String name,
+      Value<String?> mimeType,
+      Value<int?> size,
+      Value<String> file,
+      Value<int> rowid,
+    });
+typedef $$MaintenanceReceiptsTableUpdateCompanionBuilder =
+    MaintenanceReceiptsCompanion Function({
+      Value<String> id,
+      Value<String> owner,
+      Value<bool> deleted,
+      Value<DateTime> clientUpdated,
+      Value<DateTime?> serverUpdated,
+      Value<SyncState> syncState,
+      Value<String> itemId,
+      Value<String?> logId,
+      Value<String> name,
+      Value<String?> mimeType,
+      Value<int?> size,
+      Value<String> file,
+      Value<int> rowid,
+    });
+
+class $$MaintenanceReceiptsTableFilterComposer
+    extends Composer<_$AppDatabase, $MaintenanceReceiptsTable> {
+  $$MaintenanceReceiptsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SyncState, SyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get logId => $composableBuilder(
+    column: $table.logId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get size => $composableBuilder(
+    column: $table.size,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get file => $composableBuilder(
+    column: $table.file,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MaintenanceReceiptsTableOrderingComposer
+    extends Composer<_$AppDatabase, $MaintenanceReceiptsTable> {
+  $$MaintenanceReceiptsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get logId => $composableBuilder(
+    column: $table.logId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get size => $composableBuilder(
+    column: $table.size,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get file => $composableBuilder(
+    column: $table.file,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MaintenanceReceiptsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MaintenanceReceiptsTable> {
+  $$MaintenanceReceiptsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get owner =>
+      $composableBuilder(column: $table.owner, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<SyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<String> get logId =>
+      $composableBuilder(column: $table.logId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get mimeType =>
+      $composableBuilder(column: $table.mimeType, builder: (column) => column);
+
+  GeneratedColumn<int> get size =>
+      $composableBuilder(column: $table.size, builder: (column) => column);
+
+  GeneratedColumn<String> get file =>
+      $composableBuilder(column: $table.file, builder: (column) => column);
+}
+
+class $$MaintenanceReceiptsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MaintenanceReceiptsTable,
+          MaintenanceReceiptRecord,
+          $$MaintenanceReceiptsTableFilterComposer,
+          $$MaintenanceReceiptsTableOrderingComposer,
+          $$MaintenanceReceiptsTableAnnotationComposer,
+          $$MaintenanceReceiptsTableCreateCompanionBuilder,
+          $$MaintenanceReceiptsTableUpdateCompanionBuilder,
+          (
+            MaintenanceReceiptRecord,
+            BaseReferences<
+              _$AppDatabase,
+              $MaintenanceReceiptsTable,
+              MaintenanceReceiptRecord
+            >,
+          ),
+          MaintenanceReceiptRecord,
+          PrefetchHooks Function()
+        > {
+  $$MaintenanceReceiptsTableTableManager(
+    _$AppDatabase db,
+    $MaintenanceReceiptsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MaintenanceReceiptsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MaintenanceReceiptsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$MaintenanceReceiptsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> owner = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<DateTime> clientUpdated = const Value.absent(),
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
+                Value<String?> logId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> mimeType = const Value.absent(),
+                Value<int?> size = const Value.absent(),
+                Value<String> file = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MaintenanceReceiptsCompanion(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                itemId: itemId,
+                logId: logId,
+                name: name,
+                mimeType: mimeType,
+                size: size,
+                file: file,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String owner,
+                Value<bool> deleted = const Value.absent(),
+                required DateTime clientUpdated,
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                required String itemId,
+                Value<String?> logId = const Value.absent(),
+                required String name,
+                Value<String?> mimeType = const Value.absent(),
+                Value<int?> size = const Value.absent(),
+                Value<String> file = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MaintenanceReceiptsCompanion.insert(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                itemId: itemId,
+                logId: logId,
+                name: name,
+                mimeType: mimeType,
+                size: size,
+                file: file,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $MaintenanceReceiptsTable,
+                    MaintenanceReceiptRecord
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $MaintenanceReceiptsTable,
+                    MaintenanceReceiptRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MaintenanceReceiptsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MaintenanceReceiptsTable,
+      MaintenanceReceiptRecord,
+      $$MaintenanceReceiptsTableFilterComposer,
+      $$MaintenanceReceiptsTableOrderingComposer,
+      $$MaintenanceReceiptsTableAnnotationComposer,
+      $$MaintenanceReceiptsTableCreateCompanionBuilder,
+      $$MaintenanceReceiptsTableUpdateCompanionBuilder,
+      (
+        MaintenanceReceiptRecord,
+        BaseReferences<
+          _$AppDatabase,
+          $MaintenanceReceiptsTable,
+          MaintenanceReceiptRecord
+        >,
+      ),
+      MaintenanceReceiptRecord,
+      PrefetchHooks Function()
+    >;
 typedef $$FileCacheTableCreateCompanionBuilder = FileCacheCompanion Function({
   required String collection,
   required String recordId,
@@ -24372,6 +27815,12 @@ class $AppDatabaseManager {
       $$HomeProjectsTableTableManager(_db, _db.homeProjects);
   $$ProjectPhotosTableTableManager get projectPhotos =>
       $$ProjectPhotosTableTableManager(_db, _db.projectPhotos);
+  $$MaintenanceItemsTableTableManager get maintenanceItems =>
+      $$MaintenanceItemsTableTableManager(_db, _db.maintenanceItems);
+  $$MaintenanceLogsTableTableManager get maintenanceLogs =>
+      $$MaintenanceLogsTableTableManager(_db, _db.maintenanceLogs);
+  $$MaintenanceReceiptsTableTableManager get maintenanceReceipts =>
+      $$MaintenanceReceiptsTableTableManager(_db, _db.maintenanceReceipts);
   $$FileCacheTableTableManager get fileCache =>
       $$FileCacheTableTableManager(_db, _db.fileCache);
   $$OutboxTableTableManager get outbox =>

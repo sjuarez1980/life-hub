@@ -5,6 +5,7 @@ import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/features/calendar/data/event_repository.dart';
 import 'package:life_hub/features/calendar/domain/occurrence_service.dart';
 import 'package:life_hub/features/family/family_providers.dart';
+import 'package:life_hub/features/household/maintenance_providers.dart';
 import 'package:life_hub/features/settings/data/user_settings_repository.dart';
 import 'package:life_hub/features/tasks/task_providers.dart';
 
@@ -31,8 +32,8 @@ final eventsForRangeProvider = StreamProvider.autoDispose.family<List<EventRecor
 );
 
 /// Everything on the calendar in a range: event occurrences, dated tasks,
-/// family birthdays and (when turned on) US holidays, in the planner's
-/// time zone.
+/// family birthdays, home maintenance due days and (when turned on) US
+/// holidays, in the planner's time zone.
 final occurrencesProvider = Provider.autoDispose.family<AsyncValue<List<Occurrence>>, DateRange>((
   ref,
   range,
@@ -41,14 +42,18 @@ final occurrencesProvider = Provider.autoDispose.family<AsyncValue<List<Occurren
   final events = ref.watch(eventsForRangeProvider(range));
   final tasks = ref.watch(tasksDueBetweenProvider(range));
   final members = ref.watch(familyMembersProvider);
-  for (final value in [settings, events, tasks, members]) {
+  final upkeep = ref.watch(maintenanceItemsProvider);
+  for (final value in [settings, events, tasks, members, upkeep]) {
     if (value.hasError) return AsyncValue.error(value.error!, value.stackTrace!);
   }
   final s = settings.value;
   final e = events.value;
   final t = tasks.value;
   final m = members.value;
-  if (s == null || e == null || t == null || m == null) return const AsyncValue.loading();
+  final u = upkeep.value;
+  if (s == null || e == null || t == null || m == null || u == null) {
+    return const AsyncValue.loading();
+  }
   return AsyncValue.data(
     OccurrenceService(displayZone: s.timeZone).expand(
       from: range.from,
@@ -57,6 +62,8 @@ final occurrencesProvider = Provider.autoDispose.family<AsyncValue<List<Occurren
       tasks: t,
       holidays: s.showUsHolidays,
       birthdays: m,
+      maintenance: u,
+      today: ref.watch(todayProvider),
     ),
   );
 });

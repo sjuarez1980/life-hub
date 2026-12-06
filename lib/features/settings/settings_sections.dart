@@ -412,6 +412,7 @@ class NotificationsCard extends ConsumerWidget {
     ReminderKind.bill => 'Bills with a reminder.',
     ReminderKind.habit => 'Habit check-ins, once Habits is ready.',
     ReminderKind.birthday => 'Family birthdays with a reminder.',
+    ReminderKind.maintenance => 'At 9 AM on the day home upkeep is due.',
     ReminderKind.dailyPlanning => 'Each morning when your day starts.',
     ReminderKind.weeklyPlanning => 'On the first day of your week.',
   };

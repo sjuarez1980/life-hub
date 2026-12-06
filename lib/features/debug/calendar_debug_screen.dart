@@ -289,6 +289,7 @@ class _OccurrenceTile extends ConsumerWidget {
         OccurrenceKind.task => Icons.check_box_outlined,
         OccurrenceKind.holiday => Icons.celebration_outlined,
         OccurrenceKind.birthday => Icons.cake_outlined,
+        OccurrenceKind.maintenance => Icons.home_repair_service_outlined,
       }),
       title: Text(occurrence.title),
       subtitle: Text(details, style: TextStyle(color: muted)),

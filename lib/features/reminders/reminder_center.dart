@@ -11,6 +11,7 @@ import 'package:life_hub/features/calendar/calendar_providers.dart';
 import 'package:life_hub/features/capture/event_editor.dart';
 import 'package:life_hub/features/capture/task_editor.dart';
 import 'package:life_hub/features/capture/widgets/editor_fields.dart';
+import 'package:life_hub/features/household/maintenance_views.dart';
 import 'package:life_hub/features/reminders/domain/reminder_planner.dart';
 import 'package:life_hub/features/reminders/reminder_providers.dart';
 import 'package:life_hub/features/reminders/reminder_scheduler.dart';
@@ -19,13 +20,13 @@ import 'package:life_hub/features/tasks/task_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The bell in every page header: opens the reminder center. The badge
-/// counts overdue tasks.
+/// counts overdue tasks and maintenance.
 class ReminderBell extends ConsumerWidget {
   const ReminderBell({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final overdue = ref.watch(reminderCenterProvider).value?.overdue.length ?? 0;
+    final overdue = ref.watch(reminderCenterProvider).value?.overdueCount ?? 0;
     return IconButton(
       tooltip: overdue == 0 ? 'Reminders' : 'Reminders, $overdue overdue',
       onPressed: () => showReminderCenter(context),
@@ -120,7 +121,7 @@ class _Lists extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (data.overdue.isEmpty && data.upcoming.isEmpty) {
+    if (data.overdueCount == 0 && data.upcoming.isEmpty) {
       return const EmptyState(
         icon: Icons.notifications_none,
         message:
@@ -132,8 +133,8 @@ class _Lists extends ConsumerWidget {
       shrinkWrap: true,
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
       children: [
-        if (data.overdue.isNotEmpty) ...[
-          _Heading('Overdue (${data.overdue.length})'),
+        if (data.overdueCount > 0) ...[
+          _Heading('Overdue (${data.overdueCount})'),
           for (final o in data.overdue)
             ListTile(
               leading: Icon(
@@ -143,6 +144,16 @@ class _Lists extends ConsumerWidget {
               title: Text(o.task.title),
               subtitle: Text(_overdueText(o)),
               onTap: () => _openTask(context, ref, o.task.id),
+            ),
+          for (final item in data.overdueMaintenance)
+            ListTile(
+              leading: Icon(
+                Icons.home_repair_service_outlined,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              title: Text(item.name),
+              subtitle: Text('Was due ${EditorFormat.date(item.nextDue!)}'),
+              onTap: () => _goTo(context, maintenancePath(item.id)),
             ),
         ],
         if (data.upcoming.isNotEmpty) ...[
@@ -181,9 +192,17 @@ class _Lists extends ConsumerWidget {
     ReminderKind.bill => Icons.receipt_long,
     ReminderKind.habit => Icons.repeat,
     ReminderKind.birthday => Icons.cake_outlined,
+    ReminderKind.maintenance => Icons.home_repair_service_outlined,
     ReminderKind.dailyPlanning => Icons.today,
     ReminderKind.weeklyPlanning => Icons.view_week,
   };
+
+  /// Closes the reminder center, then opens [path].
+  void _goTo(BuildContext context, String path) {
+    final router = GoRouter.of(context);
+    unawaited(Navigator.of(context).maybePop());
+    router.go(path);
+  }
 
   void _openTask(BuildContext context, WidgetRef ref, String id) {
     final task = ref.read(allTasksProvider).value?.where((t) => t.id == id).firstOrNull;
@@ -193,12 +212,9 @@ class _Lists extends ConsumerWidget {
   void _openItem(BuildContext context, WidgetRef ref, PlannedReminder r) {
     if (r.kind == ReminderKind.task) return _openTask(context, ref, r.sourceId!);
     if (r.kind == ReminderKind.birthday) {
-      // Close the reminder center, then open the profile.
-      final router = GoRouter.of(context);
-      unawaited(Navigator.of(context).maybePop());
-      router.go('${AppSection.family.path}/${r.sourceId}');
-      return;
+      return _goTo(context, '${AppSection.family.path}/${r.sourceId}');
     }
+    if (r.kind == ReminderKind.maintenance) return _goTo(context, maintenancePath(r.sourceId!));
     final event = ref.read(allEventsProvider).value?.where((e) => e.id == r.sourceId).firstOrNull;
     if (event != null) {
       unawaited(showEventEditor(context, event: event, occurrenceDate: r.occurrenceDate));

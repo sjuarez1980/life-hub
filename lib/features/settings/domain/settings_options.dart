@@ -87,6 +87,7 @@ enum ReminderKind {
   bill('bill', 'Bill reminders', on: true),
   habit('habit', 'Habit reminders', on: true),
   birthday('birthday', 'Birthday reminders', on: true),
+  maintenance('maintenance', 'Home maintenance reminders', on: true),
   dailyPlanning('daily_planning', 'Daily planning prompt', on: false),
   weeklyPlanning('weekly_planning', 'Weekly planning prompt', on: false);
 

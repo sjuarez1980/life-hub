@@ -182,6 +182,22 @@ GoRouter createAppRouter({
                           HouseholdPage(projectId: state.pathParameters['id']),
                         ),
                       ),
+                      GoRoute(
+                        path: 'maintenance',
+                        pageBuilder: (context, state) =>
+                            page(const HouseholdPage(maintenance: true)),
+                        routes: [
+                          GoRoute(
+                            path: ':id',
+                            pageBuilder: (context, state) => page(
+                              HouseholdPage(
+                                maintenance: true,
+                                itemId: state.pathParameters['id'],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   )
                 else if (section == AppSection.lists)

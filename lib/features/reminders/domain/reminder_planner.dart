@@ -100,12 +100,15 @@ class ReminderPlanner {
     required Iterable<EventRecord> events,
     required DateTime now,
     Iterable<FamilyMemberRecord> members = const [],
+    Iterable<MaintenanceItemRecord> maintenance = const [],
     Duration ahead = window,
   }) {
     final from = tz.TZDateTime.from(now, _zone);
     final until = from.add(ahead);
     final out = [
       for (final r in _itemReminders(tasks, events, members, from, until))
+        if (r.at.isAfter(from) && !r.at.isAfter(until)) r,
+      for (final r in _maintenanceReminders(maintenance, from))
         if (r.at.isAfter(from) && !r.at.isAfter(until)) r,
       ..._prompts(from, until),
     ]..sort((a, b) => a.at.compareTo(b.at) != 0 ? a.at.compareTo(b.at) : a.key.compareTo(b.key));
@@ -184,6 +187,31 @@ class ReminderPlanner {
     }
   }
 
+  /// One reminder per maintenance item, at [allDayHour] on its next due
+  /// day (not for the later days the calendar shows on its schedule).
+  Iterable<PlannedReminder> _maintenanceReminders(
+    Iterable<MaintenanceItemRecord> items,
+    tz.TZDateTime from,
+  ) sync* {
+    if (!settings.notifications.isOn(ReminderKind.maintenance)) return;
+    for (final item in items) {
+      final due = item.nextDue;
+      if (item.deleted || due == null) continue;
+      final at = _localAt(due, allDayHour);
+      yield PlannedReminder(
+        key: 'maintenance:${item.id}:$due:0',
+        kind: ReminderKind.maintenance,
+        at: at,
+        title: item.name,
+        body: describe(OccurrenceKind.task, at, allDay: true, now: from),
+        itemAt: at,
+        allDay: true,
+        sourceId: item.id,
+        occurrenceDate: due,
+      );
+    }
+  }
+
   Iterable<PlannedReminder> _prompts(tz.TZDateTime from, tz.TZDateTime until) sync* {
     final hour = settings.dayStartHour.clamp(0, 23);
     final first = LocalDate(from.year, from.month, from.day);
@@ -225,6 +253,23 @@ class ReminderPlanner {
       if (due.isBefore(at)) out.add(OverdueTask(t, due));
     }
     return out..sort((a, b) => a.due.compareTo(b.due));
+  }
+
+  /// Maintenance items whose due day is before [now]'s day, most overdue
+  /// first.
+  List<MaintenanceItemRecord> overdueMaintenance(
+    Iterable<MaintenanceItemRecord> items,
+    DateTime now,
+  ) {
+    final at = tz.TZDateTime.from(now, _zone);
+    final today = LocalDate(at.year, at.month, at.day);
+    return [
+      for (final i in items)
+        if (!i.deleted && i.nextDue != null && i.nextDue!.isBefore(today)) i,
+    ]..sort((a, b) {
+      final byDue = a.nextDue!.compareTo(b.nextDue!);
+      return byDue != 0 ? byDue : a.name.compareTo(b.name);
+    });
   }
 
   static int? _minutes(String? hhmm) {

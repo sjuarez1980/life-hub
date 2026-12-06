@@ -3,13 +3,14 @@ import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/core/time_zones.dart';
 import 'package:life_hub/features/calendar/domain/us_holidays.dart';
 import 'package:life_hub/features/family/domain/family_logic.dart';
+import 'package:life_hub/features/household/domain/maintenance_logic.dart';
 import 'package:rrule/rrule.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-enum OccurrenceKind { event, task, holiday, birthday }
+enum OccurrenceKind { event, task, holiday, birthday, maintenance }
 
-/// One appearance of an event, task, holiday or family birthday on the
-/// calendar.
+/// One appearance of an event, task, holiday, family birthday or home
+/// maintenance due day on the calendar.
 class Occurrence {
   const Occurrence({
     required this.kind,
@@ -26,11 +27,13 @@ class Occurrence {
     this.task,
     this.holiday,
     this.member,
+    this.maintenance,
   });
 
   final OccurrenceKind kind;
 
-  /// The event id, task id, holiday key or family member id.
+  /// The event id, task id, holiday key, family member id or maintenance
+  /// item id.
   final String sourceId;
   final String title;
 
@@ -57,6 +60,9 @@ class Occurrence {
 
   /// Whose birthday it is.
   final FamilyMemberRecord? member;
+
+  /// The maintenance item due.
+  final MaintenanceItemRecord? maintenance;
 
   String? get category => event?.category ?? task?.category;
 
@@ -98,6 +104,8 @@ class OccurrenceService {
     Iterable<TaskRecord> tasks = const [],
     bool holidays = false,
     Iterable<FamilyMemberRecord> birthdays = const [],
+    Iterable<MaintenanceItemRecord> maintenance = const [],
+    LocalDate? today,
   }) {
     final out = <Occurrence>[
       for (final event in events)
@@ -108,6 +116,7 @@ class OccurrenceService {
         for (final holiday in UsHolidays.between(from, to)) _holidayOccurrence(holiday),
       for (final member in birthdays)
         if (!member.deleted && member.birthday != null) ...birthdaysOf(member, from, to),
+      for (final item in maintenance) ...maintenanceOf(item, from, to, today: today ?? from),
     ];
     return out..sort(_compare);
   }
@@ -325,16 +334,45 @@ class OccurrenceService {
     return member.showAge && age > 0 ? '${member.name} turns $age' : "${member.name}'s birthday";
   }
 
+  /// [item]'s due days from [from] to [to]: its next due day and the ones
+  /// after it on its schedule (worked out, never stored as events).
+  static List<Occurrence> maintenanceOf(
+    MaintenanceItemRecord item,
+    LocalDate from,
+    LocalDate to, {
+    required LocalDate today,
+  }) => [
+    for (final day in dueDatesBetween(item, from, to, today: today))
+      Occurrence(
+        kind: OccurrenceKind.maintenance,
+        sourceId: item.id,
+        title: item.name,
+        occurrenceDate: day,
+        allDay: true,
+        firstDay: day,
+        lastDay: day,
+        maintenance: item,
+      ),
+  ];
+
   static bool _overlaps(Occurrence o, LocalDate from, LocalDate to) =>
       !o.lastDay.isBefore(from) && !o.firstDay.isAfter(to);
+
+  static int _allDayRank(OccurrenceKind kind) => switch (kind) {
+    OccurrenceKind.birthday => 0,
+    OccurrenceKind.holiday => 1,
+    OccurrenceKind.maintenance => 2,
+    OccurrenceKind.task => 3,
+    OccurrenceKind.event => 4,
+  };
 
   static int _compare(Occurrence a, Occurrence b) {
     final byDay = a.firstDay.compareTo(b.firstDay);
     if (byDay != 0) return byDay;
     if (a.allDay != b.allDay) return a.allDay ? -1 : 1;
     if (a.allDay) {
-      // Birthdays first, then holidays, tasks and events.
-      final byKind = b.kind.index.compareTo(a.kind.index);
+      // Birthdays first, then holidays, maintenance, tasks and events.
+      final byKind = _allDayRank(a.kind).compareTo(_allDayRank(b.kind));
       if (byKind != 0) return byKind;
     } else {
       final byStart = a.start!.compareTo(b.start!);

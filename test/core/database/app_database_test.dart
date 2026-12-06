@@ -678,6 +678,50 @@ void main() {
     expect(await db.select(db.projectPhotos).get(), isEmpty);
   });
 
+  test('a version 15 database (before maintenance) gains its tables, keeping projects', () async {
+    final dir = await Directory.systemTemp.createTemp('life_hub_db');
+    addTearDown(() async {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // Left for the system to clean up.
+      }
+    });
+    final file = File('${dir.path}/app.sqlite');
+
+    var db = AppDatabase(NativeDatabase(file));
+    await db.customStatement('DROP TABLE maintenance_items');
+    await db.customStatement('DROP TABLE maintenance_logs');
+    await db.customStatement('DROP TABLE maintenance_receipts');
+    await db.customStatement(
+      'INSERT INTO home_projects (id, owner, client_updated, name) VALUES '
+      "('projaaaaaaaaaa1', 'user00000000001', '2026-12-05T09:00:00.000Z', 'Kitchen')",
+    );
+    await db.customStatement('PRAGMA user_version = 15');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    expect((await db.select(db.homeProjects).getSingle()).name, 'Kitchen');
+    await db.into(db.maintenanceItems).insert(
+      MaintenanceItemsCompanion.insert(
+        id: 'itemaaaaaaaaaa1',
+        owner: 'user00000000001',
+        clientUpdated: DateTime.utc(2026, 12, 6),
+        name: 'Furnace filter',
+      ),
+    );
+    final item = await db.select(db.maintenanceItems).getSingle();
+    expect((item.name, item.intervalCount, item.intervalUnit, item.nextDue), (
+      'Furnace filter',
+      1,
+      IntervalUnit.years,
+      null,
+    ));
+    expect(await db.select(db.maintenanceLogs).get(), isEmpty);
+    expect(await db.select(db.maintenanceReceipts).get(), isEmpty);
+  });
+
   test('categories, tags and tasks sync, and are cleared on sign-out', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
@@ -690,6 +734,8 @@ void main() {
         'family_members',
         'activities',
         'home_projects',
+        'maintenance_items',
+        'maintenance_logs',
         'tasks',
         'events',
         'user_settings',
@@ -700,6 +746,7 @@ void main() {
         'daily_notes',
         'note_attachments',
         'project_photos',
+        'maintenance_receipts',
       ],
     );
     await db.into(db.taskTags).insert(

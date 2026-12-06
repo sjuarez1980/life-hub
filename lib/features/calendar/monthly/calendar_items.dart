@@ -8,6 +8,7 @@ import 'package:life_hub/core/domain/planner_category.dart';
 import 'package:life_hub/features/calendar/domain/occurrence_service.dart';
 import 'package:life_hub/features/capture/event_editor.dart';
 import 'package:life_hub/features/capture/task_editor.dart';
+import 'package:life_hub/features/household/maintenance_views.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The dot color for an occurrence in [category]: its category's color;
@@ -28,6 +29,7 @@ String occurrenceKindLabel(Occurrence o) => switch (o.kind) {
   OccurrenceKind.task => 'Task',
   OccurrenceKind.holiday => 'Holiday',
   OccurrenceKind.birthday => 'Birthday',
+  OccurrenceKind.maintenance => 'Home maintenance',
 };
 
 bool _done(Occurrence o) => o.task?.status == TaskStatus.completed;
@@ -45,6 +47,8 @@ String occurrenceTime(BuildContext context, Occurrence o) {
       return 'Holiday';
     case OccurrenceKind.birthday:
       return 'Birthday';
+    case OccurrenceKind.maintenance:
+      return 'Home maintenance';
     case OccurrenceKind.task:
       final due = o.task?.dueTime;
       if (due == null) return _done(o) ? 'Task · done' : 'Task';
@@ -185,7 +189,8 @@ class OccurrenceTile extends StatelessWidget {
 }
 
 /// Opens [o] in its editor (events at that occurrence; a birthday opens
-/// the person's profile; holidays have none).
+/// the person's profile and a maintenance due day its item; holidays have
+/// none).
 Future<void> openOccurrence(BuildContext context, Occurrence o) async {
   switch (o.kind) {
     case OccurrenceKind.event:
@@ -201,13 +206,14 @@ Future<void> openOccurrence(BuildContext context, Occurrence o) async {
     case OccurrenceKind.birthday:
       // A birthday comes from the profile: open it there.
       context.go('${AppSection.family.path}/${o.sourceId}');
+    case OccurrenceKind.maintenance:
+      context.go(maintenancePath(o.sourceId));
   }
 }
 
-/// Whether [o] can be dragged to another day (holidays and birthdays
-/// can't).
+/// Whether [o] can be dragged to another day (only events and tasks can).
 bool canMove(Occurrence o) =>
-    o.kind != OccurrenceKind.holiday && o.kind != OccurrenceKind.birthday;
+    o.kind == OccurrenceKind.event || o.kind == OccurrenceKind.task;
 
 /// Touch devices drag after a long press, so scrolling still works; a
 /// mouse drags straight away.

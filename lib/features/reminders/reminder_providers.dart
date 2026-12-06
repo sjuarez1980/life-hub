@@ -4,6 +4,7 @@ import 'package:life_hub/app/providers.dart';
 import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/features/calendar/calendar_providers.dart';
 import 'package:life_hub/features/family/family_providers.dart';
+import 'package:life_hub/features/household/maintenance_providers.dart';
 import 'package:life_hub/features/reminders/domain/reminder_planner.dart';
 import 'package:life_hub/features/reminders/local_notification_scheduler.dart';
 import 'package:life_hub/features/reminders/reminder_scheduler.dart';
@@ -68,21 +69,32 @@ final nowTickProvider = StreamProvider.autoDispose.family<DateTime, Duration>((r
   yield* Stream<DateTime>.periodic(every, (_) => clock());
 });
 
-/// The planner settings, tasks, events and family birthdays reminders are
-/// worked out from,
-/// or the first error or loading state among them.
-AsyncValue<(PlannerSettings, List<TaskRecord>, List<EventRecord>, List<FamilyMemberRecord>)>
-_inputs(Ref ref) {
+/// What reminders are worked out from.
+typedef ReminderInputs = ({
+  PlannerSettings settings,
+  List<TaskRecord> tasks,
+  List<EventRecord> events,
+  List<FamilyMemberRecord> members,
+  List<MaintenanceItemRecord> maintenance,
+});
+
+/// The planner settings, tasks, events, family birthdays and maintenance
+/// items reminders are worked out from, or the first error or loading
+/// state among them.
+AsyncValue<ReminderInputs> _inputs(Ref ref) {
   final settings = ref.watch(plannerSettingsProvider);
   final tasks = ref.watch(allTasksProvider);
   final events = ref.watch(allEventsProvider);
   final members = ref.watch(familyMembersProvider);
-  for (final v in [settings, tasks, events, members]) {
+  final upkeep = ref.watch(maintenanceItemsProvider);
+  for (final v in [settings, tasks, events, members, upkeep]) {
     if (v.hasError) return AsyncValue.error(v.error!, v.stackTrace!);
   }
-  final (s, t, e, m) = (settings.value, tasks.value, events.value, members.value);
-  if (s == null || t == null || e == null || m == null) return const AsyncValue.loading();
-  return AsyncValue.data((s, t, e, m));
+  final (s, t, e, m, u) = (settings.value, tasks.value, events.value, members.value, upkeep.value);
+  if (s == null || t == null || e == null || m == null || u == null) {
+    return const AsyncValue.loading();
+  }
+  return AsyncValue.data((settings: s, tasks: t, events: e, members: m, maintenance: u));
 }
 
 /// The reminders to hand to the phone, worked out again when tasks,
@@ -92,16 +104,32 @@ final scheduledRemindersProvider = Provider.autoDispose<AsyncValue<List<PlannedR
   return _inputs(ref).whenData(
     (v) => now == null
         ? const <PlannedReminder>[]
-        : ReminderPlanner(v.$1).plan(tasks: v.$2, events: v.$3, members: v.$4, now: now),
+        : ReminderPlanner(v.settings).plan(
+            tasks: v.tasks,
+            events: v.events,
+            members: v.members,
+            maintenance: v.maintenance,
+            now: now,
+          ),
   );
 });
 
 /// What the reminder center shows.
 class ReminderCenterData {
-  const ReminderCenterData({required this.overdue, required this.upcoming});
+  const ReminderCenterData({
+    required this.overdue,
+    required this.upcoming,
+    this.overdueMaintenance = const [],
+  });
 
   /// Open tasks past their due time.
   final List<OverdueTask> overdue;
+
+  /// Maintenance items past their due day.
+  final List<MaintenanceItemRecord> overdueMaintenance;
+
+  /// How many things are overdue: the bell's badge.
+  int get overdueCount => overdue.length + overdueMaintenance.length;
 
   /// The next reminder of each task and event in the coming week (and the
   /// planning prompts), soonest first.
@@ -118,19 +146,24 @@ final reminderCenterProvider = Provider.autoDispose<AsyncValue<ReminderCenterDat
   final now = ref.watch(nowTickProvider(const Duration(minutes: 1))).value;
   return _inputs(ref).whenData((v) {
     if (now == null) return ReminderCenterData.empty;
-    final planner = ReminderPlanner(v.$1);
+    final planner = ReminderPlanner(v.settings);
     final seen = <String>{};
     final upcoming = [
       for (final r in planner.plan(
-        tasks: v.$2,
-        events: v.$3,
-        members: v.$4,
+        tasks: v.tasks,
+        events: v.events,
+        members: v.members,
+        maintenance: v.maintenance,
         now: now,
         ahead: const Duration(days: reminderCenterDays),
       ))
         // One line per task or event occurrence: its next reminder.
         if (seen.add(r.sourceId == null ? r.key : '${r.sourceId}:${r.occurrenceDate}')) r,
     ];
-    return ReminderCenterData(overdue: planner.overdue(v.$2, now), upcoming: upcoming);
+    return ReminderCenterData(
+      overdue: planner.overdue(v.tasks, now),
+      upcoming: upcoming,
+      overdueMaintenance: planner.overdueMaintenance(v.maintenance, now),
+    );
   });
 });

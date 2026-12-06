@@ -122,8 +122,12 @@ class DayAgenda extends ConsumerWidget {
               ? null
               : () {
                   openOccurrence(context, o);
-                  // A birthday opens a profile: close the sheet over it.
-                  if (o.kind == OccurrenceKind.birthday) onClose?.call();
+                  // A birthday or maintenance item opens its own page:
+                  // close the sheet over it.
+                  if (o.kind == OccurrenceKind.birthday ||
+                      o.kind == OccurrenceKind.maintenance) {
+                    onClose?.call();
+                  }
                 },
         ),
       const SizedBox(height: AppSpacing.sm),

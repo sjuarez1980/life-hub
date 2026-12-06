@@ -246,6 +246,16 @@
 - [x] Tests: progress math (subtasks, nesting, archived, orphans, loops, rounding down), grouping and board order, money parsing, repository (moves, tasks, materials, photos, delete), page at 400/700/1280/1920, drag and Move to, project tasks on the Daily page, photos and compare, materials, backend validation and owner isolation, upgrade from 14
 - [ ] Not checked on a real phone yet; photo picking was tested with a fake picker only
 
+### Step 2.5 — Home maintenance
+
+- [x] Backend migration `1796342419_home_maintenance.js`: owned `maintenance_items` (name, every N days/weeks/months/years, last completed, next due, service provider name and phone, notes, starter key), `maintenance_logs` (item, date, cost in cents, notes) and `maintenance_receipts` (protected files up to 20 MB, for an item and optionally a history entry; removed on delete by `maintenance_receipts.pb.js`). Drift schema version 16, upgrade from 15
+- [x] Next due is worked out from the completion day: months and years keep the day of the month or use the month's last day (Jan 31 + 1 month = Feb 28/29). Marking done adds a history entry (date, cost, notes, optional receipt) and moves next due forward; an older completion only adds history; deleting the latest entry puts the dates back
+- [x] Home page has Projects | Maintenance (`/household/maintenance`, items at `/household/maintenance/<id>`): items grouped Overdue, Due soon (30 days), Later, No due date, with Mark done on each; item page with schedule, history and total spent, service provider (copy phone), receipts (images preview) and notes
+- [x] Starter checklist of common Colorado home jobs (furnace filter, smoke and CO test, detector batteries, sprinkler blowout and startup, outdoor faucets, gutters, water heater flush, furnace and AC/swamp cooler service, radon, roof/hail check, dryer vent). Nothing is added until picked; seasonal ones start in their usual month, the rest are due today; ones already added are marked
+- [x] Calendar: due days are worked out (the next due day and the schedule after it), never stored as events; they show on the Monthly, Weekly and Daily pages under Home and open the item. Reminder center: overdue items under Overdue (counted on the bell) and a reminder at 9 AM on the due day, with a "Home maintenance reminders" switch in Settings > Notifications
+- [x] Tests: next-due math (month ends, leap years, intervals), overdue and due-soon detection, labels, grouping, calendar due days (projection, overdue items, far ranges), history (mark done, older entries, newest first, delete restoring dates, receipts), starter checklist, reminders (9 AM, off switch, overdue), sync, page at 400/700/1280/1920, editor, mark done, Daily page and reminder center, backend validation and owner isolation, upgrade from 15
+- [ ] Not checked on a real phone yet; receipt picking was tested with a fake picker only; PDF receipts show as a file and can't be opened in the app yet
+
 ## Phase 3 — Personal management
 
 ## Phase 4 — Health and fitness

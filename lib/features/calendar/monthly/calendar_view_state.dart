@@ -159,13 +159,14 @@ final categoryColorsProvider =
     });
 
 /// The category of [occurrence] given [colors] (holidays are Holidays,
-/// birthdays Family).
+/// birthdays Family, maintenance Home).
 PlannerCategory? categoryOf(
   Occurrence occurrence,
   Map<String, PlannerCategory> colors,
 ) => switch (occurrence.kind) {
   OccurrenceKind.holiday => PlannerCategory.holidays,
   OccurrenceKind.birthday => PlannerCategory.family,
+  OccurrenceKind.maintenance => PlannerCategory.home,
   _ => colors[occurrence.category],
 };
 
