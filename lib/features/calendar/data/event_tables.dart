@@ -129,7 +129,10 @@ class UserSettings extends Table with OwnedRecord {
   /// Which reminders are on, as a JSON object of kind → bool.
   TextColumn get notifications => text().withDefault(const Constant('{}'))();
 
-  /// The dashboard's cards (JSON; Step 1.10).
+  /// The dashboard's cards and Quick Links (JSON; Step 1.10).
   TextColumn get dashboardLayout => text().withDefault(const Constant('{}'))();
   BoolColumn get privacyMode => boolean().withDefault(const Constant(false))();
+
+  /// The line at the foot of the Dashboard; empty means the default.
+  TextColumn get dashboardQuote => text().withDefault(const Constant(''))();
 }

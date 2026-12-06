@@ -83,6 +83,7 @@ flutter:
   assets:
     - assets/fonts/GreatVibes-OFL.txt
     - assets/fonts/Nunito-OFL.txt
+    - assets/images/
 
   fonts:
     - family: Nunito

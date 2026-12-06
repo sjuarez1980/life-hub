@@ -274,4 +274,42 @@ void main() {
       expect(stored['default_reminder_minutes'], [10]);
     });
   });
+
+  group('dashboard', () {
+    const link = QuickLink(id: 'l1', label: 'Notes', icon: 'note', target: '/notes');
+
+    test('the layout is saved, changed in place and read back', () async {
+      expect((await repo.read()).dashboardLayout, const DashboardLayout());
+      await repo.setDashboardLayout(const DashboardLayout().withQuickLinks([link]));
+      await repo.updateDashboardLayout((l) => l.withVisible(DashboardCard.grocery, false));
+      final layout = (await repo.read()).dashboardLayout;
+      expect(layout.quickLinks, [link]);
+      expect(layout.isVisible(DashboardCard.grocery), isFalse);
+    });
+
+    test('the quote: trimmed, blank means the default, too long is refused', () async {
+      expect((await repo.read()).quote, PlannerSettings.defaultQuote);
+      await repo.setDashboardQuote('  One day at a time.  ');
+      expect((await repo.read()).dashboardQuote, 'One day at a time.');
+      expect((await repo.read()).quote, 'One day at a time.');
+      await repo.setDashboardQuote('   ');
+      expect((await repo.read()).dashboardQuote, isNull);
+      expect((await repo.read()).quote, PlannerSettings.defaultQuote);
+      expect(
+        () => repo.setDashboardQuote('x' * (UserSettingsRepository.maxQuoteLength + 1)),
+        throwsArgumentError,
+      );
+    });
+
+    test('layout and quote reach the server', () async {
+      final server = FakeSyncServer();
+      final here = SyncService(db: db, backend: FakeSyncBackend(server), log: (_) {});
+      await repo.setDashboardLayout(const DashboardLayout().withQuickLinks([link]));
+      await repo.setDashboardQuote('Breathe.');
+      await here.sync();
+      final stored = server.live('user_settings').single;
+      expect(stored['dashboard_quote'], 'Breathe.');
+      expect((stored['dashboard_layout'] as Map)['quick_links'], [link.toJson()]);
+    });
+  });
 }

@@ -49,6 +49,11 @@ void main() {
     );
   }
 
+  /// [matching] inside the reminder center (the Dashboard behind it shows
+  /// the same tasks).
+  Finder inCenter(Finder matching) =>
+      find.descendant(of: find.byType(ReminderCenter), matching: matching);
+
   ProviderContainer container(WidgetTester tester) =>
       ProviderScope.containerOf(tester.element(find.byType(Navigator).first));
 
@@ -97,12 +102,12 @@ void main() {
         expect(find.byTooltip('Reminders, 1 overdue'), findsOneWidget);
         await openCenter(tester);
         expect(find.text('Overdue (1)'), findsOneWidget);
-        expect(find.text('Renew passport'), findsOneWidget);
-        expect(find.text('Was due Thu, Dec 3, 2026'), findsOneWidget);
+        expect(inCenter(find.text('Renew passport')), findsOneWidget);
+        expect(inCenter(find.text('Was due Thu, Dec 3, 2026')), findsOneWidget);
         expect(find.text('Coming up'), findsOneWidget);
-        expect(find.text('Call the bank'), findsOneWidget);
-        expect(find.text('Due tomorrow at 10:00 AM'), findsOneWidget);
-        expect(find.text('Reminder 9:30 AM'), findsOneWidget);
+        expect(inCenter(find.text('Call the bank')), findsOneWidget);
+        expect(inCenter(find.text('Due tomorrow at 10:00 AM')), findsOneWidget);
+        expect(inCenter(find.text('Reminder 9:30 AM')), findsOneWidget);
         expect(find.text('No reminder'), findsNothing);
         expect(tester.takeException(), isNull);
       });
@@ -119,7 +124,7 @@ void main() {
       await start(tester);
       await addTask(tester, 'Call the bank', due: dec5, time: '10:00', reminders: [30]);
       await openCenter(tester);
-      await tester.tap(find.text('Call the bank'));
+      await tester.tap(inCenter(find.text('Call the bank')));
       await settle(tester);
       expect(find.byType(TaskEditor), findsOneWidget);
     });
@@ -129,7 +134,7 @@ void main() {
       await addTask(tester, 'Call the bank', due: dec5, time: '10:00', reminders: [30]);
       await openCenter(tester);
       expect(find.textContaining('Phone notifications work in the Android app'), findsOneWidget);
-      expect(find.text('Call the bank'), findsOneWidget);
+      expect(inCenter(find.text('Call the bank')), findsOneWidget);
     });
 
     testWidgets('offers exact timing when the phone delays reminders', (tester) async {

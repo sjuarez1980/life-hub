@@ -26,6 +26,9 @@ class ShownWeekController extends Notifier<LocalDate> {
   void step(int by) => state = state.addDays(7 * by);
 
   void goToThisWeek() => state = ref.read(todayProvider);
+
+  /// Shows the week [day] is in.
+  void show(LocalDate day) => state = day;
 }
 
 final shownWeekProvider = NotifierProvider<ShownWeekController, LocalDate>(

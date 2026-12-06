@@ -6,8 +6,10 @@ import 'package:life_hub/core/ids.dart';
 import 'package:life_hub/core/sync/local_writer.dart';
 import 'package:life_hub/core/sync/planner_setup.dart';
 import 'package:life_hub/core/time_zones.dart';
+import 'package:life_hub/features/dashboard/domain/dashboard_layout.dart';
 import 'package:life_hub/features/settings/domain/settings_options.dart';
 
+export 'package:life_hub/features/dashboard/domain/dashboard_layout.dart';
 export 'package:life_hub/features/settings/domain/settings_options.dart';
 
 /// The days a calendar week can start on.
@@ -48,7 +50,12 @@ class PlannerSettings {
     this.weatherCity,
     this.notifications = const NotificationPrefs(),
     this.privacyMode = false,
+    this.dashboardLayout = const DashboardLayout(),
+    this.dashboardQuote,
   });
+
+  /// The Dashboard footer when no quote is chosen.
+  static const defaultQuote = 'Plan it. Do it. Love this life.';
 
   /// The Daily schedule's hours when none are chosen: 6 AM to 10 PM.
   static const defaultDayStart = 6;
@@ -95,8 +102,18 @@ class PlannerSettings {
   final WeatherCity? weatherCity;
   final NotificationPrefs notifications;
 
-  /// Lock-screen reminders say only "Reminder", not what for.
+  /// Lock-screen reminders say only "Reminder", not what for, and the
+  /// Dashboard blurs its numbers.
   final bool privacyMode;
+
+  /// The Dashboard's cards and Quick Links.
+  final DashboardLayout dashboardLayout;
+
+  /// The Dashboard footer the person chose; null for [defaultQuote].
+  final String? dashboardQuote;
+
+  /// The Dashboard footer to show.
+  String get quote => dashboardQuote ?? defaultQuote;
 
   List<Object?> get _fields => [
     timeZone,
@@ -114,6 +131,8 @@ class PlannerSettings {
     weatherCity,
     notifications,
     privacyMode,
+    dashboardLayout,
+    dashboardQuote,
   ];
 
   @override
@@ -237,6 +256,27 @@ class UserSettingsRepository {
 
   Future<void> setPrivacyMode(bool on) => _save(UserSettingsCompanion(privacyMode: Value(on)));
 
+  /// Saves the Dashboard's cards and Quick Links.
+  Future<void> setDashboardLayout(DashboardLayout layout) =>
+      _save(UserSettingsCompanion(dashboardLayout: Value(jsonEncode(layout.toJson()))));
+
+  /// Changes the Dashboard's layout from what is saved now (so two quick
+  /// changes don't undo each other).
+  Future<void> updateDashboardLayout(DashboardLayout Function(DashboardLayout) change) =>
+      _writer.transaction(() async {
+        final current = await read();
+        await setDashboardLayout(change(current.dashboardLayout));
+      });
+
+  /// Saves the Dashboard footer; empty or null goes back to the default.
+  Future<void> setDashboardQuote(String? quote) {
+    final text = quote?.trim() ?? '';
+    if (text.length > maxQuoteLength) throw ArgumentError('Quotes can be up to 300 characters.');
+    return _save(UserSettingsCompanion(dashboardQuote: Value(text)));
+  }
+
+  static const maxQuoteLength = 300;
+
   /// Saves a new profile photo. It is queued to upload on the next sync;
   /// [keep] keeps the bytes on this device meanwhile. Up to 5 MB.
   Future<void> setAvatar({
@@ -296,6 +336,8 @@ class UserSettingsRepository {
         weatherLon: Value(current.weatherCity?.longitude),
         notifications: Value(jsonEncode(current.notifications.toJson())),
         privacyMode: Value(current.privacyMode),
+        dashboardLayout: Value(jsonEncode(current.dashboardLayout.toJson())),
+        dashboardQuote: Value(current.dashboardQuote ?? ''),
       ),
     );
   }
@@ -338,6 +380,8 @@ class UserSettingsRepository {
           weatherCity: _city(row),
           notifications: NotificationPrefs.fromJson(_json(row.notifications)),
           privacyMode: row.privacyMode,
+          dashboardLayout: DashboardLayout.fromJson(_json(row.dashboardLayout)),
+          dashboardQuote: _blankToNull(row.dashboardQuote),
         );
 
   /// The saved hours, or the defaults when they are missing or don't make

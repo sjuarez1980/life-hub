@@ -91,4 +91,10 @@ abstract final class AppSizes {
 
   // Reminder center
   static const double reminderCenterHeight = 640;
+
+  // Dashboard
+  static const double dashboardCalendarRow = 64;
+  static const double weekDayLabelWidth = 76;
+  static const double quickLinkTile = 88;
+  static const double dashboardMaxWidth = 1400;
 }

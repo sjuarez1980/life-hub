@@ -47,7 +47,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   /// Version 2 (Step 1.1): categories, tags and tasks.
   static const _tasksVersion = 2;
@@ -77,6 +77,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
 
   /// Version 10 (Step 1.9): the Settings page's fields.
   static const _settingsVersion = 10;
+  static const _dashboardVersion = 11;
 
   /// Every table that syncs with the server. Each table's name is its
   /// server collection's name. Add new synced tables here.
@@ -195,6 +196,9 @@ class AppDatabase extends _$AppDatabase implements LocalData {
         ]) {
           await m.addColumn(userSettings, column);
         }
+      }
+      if (from < _dashboardVersion && from >= _eventsVersion) {
+        await m.addColumn(userSettings, userSettings.dashboardQuote);
       }
     },
     beforeOpen: (details) async {

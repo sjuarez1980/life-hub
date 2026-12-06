@@ -118,7 +118,7 @@
 - [x] Drag and drop to another day on medium/expanded (long-press on touch): tasks move their due date, events keep their times and length, repeating events ask this event / this and following / all; holidays don't move
 - [x] Filter chips: All, Family, Work, School, Sports, Appointments, Personal, Holidays, Tasks
 - [x] Unit, widget and golden tests: grid at three sizes, overflow, week start, filters, agenda, drag and drop, rescheduling
-- [ ] The dashboard's calendar card reuses `MonthGrid` once the dashboard is built
+- [x] The dashboard's calendar card reuses `MonthGrid` (Step 1.10)
 
 ### Step 1.5 — The Weekly page
 
@@ -174,7 +174,20 @@
 - [x] Reminder center (bell in every page header, badge for overdue tasks) on every platform, including the web: overdue tasks and the coming week; tapping opens the item
 - [x] Unit, widget, backend and real-server tests: the planner (kinds, repeats, all-day, prompts, time zones, overdue), the scheduler service with a fake phone (schedule, reschedule, cancel, privacy, inexact, permission denied), the permission dialog (approve, deny, not now, web), the Settings sections at 400/700/1280/1920, the city search, and two-device settings and photo sync
 - [ ] Not checked on a real phone or emulator yet: notification delivery and the Android permission dialogs
-- [ ] Export, delete-all and the dashboard layout editor come in later steps; the date format is used in editors and the reminder center so far
+- [ ] Export and delete-all come in later steps (the dashboard layout editor came in Step 1.10); the date format is used in editors and the reminder center so far
+
+### Step 1.10 — Dashboard
+
+- [x] Backend migration `1796342413_dashboard.js`: user_settings gains dashboard_quote (up to 300 characters); dashboard_layout holds `{"cards":[{"id","visible"}],"quick_links":[{"id","label","icon","target"}]}`. Drift schema version 11, upgrade from 10
+- [x] Header: time-of-day greeting with the display name, a date picker that moves the whole Dashboard (with "Today" to come back), the tagline, the mountain sunset artwork (bundled `assets/images/mountain_sunset.png`, drawn by `tool/render_mountain_sunset_test.dart`; slim on compact), and the weather from Open-Meteo for the saved city (°F, condition icon, "Updated h:mm"; hidden with no city, "Weather unavailable" with Try again, fetched again every 30 minutes; only coordinates are sent)
+- [x] Summary cards: Tasks Today (open tasks due that day; opens the Daily page) and Upcoming Events (events in the next 7 days; opens the Monthly agenda). Family Activities and Workout cards wait for those phases
+- [x] Cards: Calendar (compact month, tap a day for its agenda), Today's Focus (add, tick off, encouraging line or "All done!"), This Week (7 rows with a category color bar; opens the Weekly page at that week), Grocery List (active list: add, check off, View list), Top Priorities (this week's three and focus statement, ticked off here), Quick Links (add, rename, reorder, remove, pick an icon and any section or list)
+- [x] Layout: 3 columns on expanded (Calendar two wide with Focus beside it), 2 on medium, 1 on compact, at most 1400dp wide. Customize: show/hide and drag cards into order, Reset; saved in user_settings so every device matches
+- [x] Footer quote, editable in Settings > Appearance (blank means "Plan it. Do it. Love this life.")
+- [x] Privacy mode toggle in the header blurs the counts and screen readers hear "Hidden" instead
+- [x] Page header moves its buttons under the title when there is no room (an expanded rail on a medium window)
+- [x] Unit, widget, golden and backend tests: layout model, weather service (request, failures), settings repository (layout, quote, sync), database upgrade from 10, every card's tap target and empty state, customize, privacy, weather, date picker, layout at 400/700/1280/1920, and goldens of the whole page at three sizes empty and with fixture data
+- [ ] Not checked on a real phone yet; weather was checked against the fake service only in tests
 
 ## Phase 2 — Family and household
 

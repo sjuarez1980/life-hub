@@ -4809,6 +4809,18 @@ class $UserSettingsTable extends UserSettings
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _dashboardQuoteMeta = const VerificationMeta(
+    'dashboardQuote',
+  );
+  @override
+  late final GeneratedColumn<String> dashboardQuote = GeneratedColumn<String>(
+    'dashboard_quote',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4835,6 +4847,7 @@ class $UserSettingsTable extends UserSettings
     notifications,
     dashboardLayout,
     privacyMode,
+    dashboardQuote,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5010,6 +5023,15 @@ class $UserSettingsTable extends UserSettings
         ),
       );
     }
+    if (data.containsKey('dashboard_quote')) {
+      context.handle(
+        _dashboardQuoteMeta,
+        dashboardQuote.isAcceptableOrUnknown(
+          data['dashboard_quote']!,
+          _dashboardQuoteMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5121,6 +5143,10 @@ class $UserSettingsTable extends UserSettings
         DriftSqlType.bool,
         data['${effectivePrefix}privacy_mode'],
       )!,
+      dashboardQuote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dashboard_quote'],
+      )!,
     );
   }
 
@@ -5185,9 +5211,12 @@ class UserSettingsRecord extends DataClass
   /// Which reminders are on, as a JSON object of kind → bool.
   final String notifications;
 
-  /// The dashboard's cards (JSON; Step 1.10).
+  /// The dashboard's cards and Quick Links (JSON; Step 1.10).
   final String dashboardLayout;
   final bool privacyMode;
+
+  /// The line at the foot of the Dashboard; empty means the default.
+  final String dashboardQuote;
   const UserSettingsRecord({
     required this.id,
     required this.owner,
@@ -5213,6 +5242,7 @@ class UserSettingsRecord extends DataClass
     required this.notifications,
     required this.dashboardLayout,
     required this.privacyMode,
+    required this.dashboardQuote,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5277,6 +5307,7 @@ class UserSettingsRecord extends DataClass
     map['notifications'] = Variable<String>(notifications);
     map['dashboard_layout'] = Variable<String>(dashboardLayout);
     map['privacy_mode'] = Variable<bool>(privacyMode);
+    map['dashboard_quote'] = Variable<String>(dashboardQuote);
     return map;
   }
 
@@ -5332,6 +5363,7 @@ class UserSettingsRecord extends DataClass
       notifications: Value(notifications),
       dashboardLayout: Value(dashboardLayout),
       privacyMode: Value(privacyMode),
+      dashboardQuote: Value(dashboardQuote),
     );
   }
 
@@ -5371,6 +5403,7 @@ class UserSettingsRecord extends DataClass
       notifications: serializer.fromJson<String>(json['notifications']),
       dashboardLayout: serializer.fromJson<String>(json['dashboardLayout']),
       privacyMode: serializer.fromJson<bool>(json['privacyMode']),
+      dashboardQuote: serializer.fromJson<String>(json['dashboardQuote']),
     );
   }
   @override
@@ -5405,6 +5438,7 @@ class UserSettingsRecord extends DataClass
       'notifications': serializer.toJson<String>(notifications),
       'dashboardLayout': serializer.toJson<String>(dashboardLayout),
       'privacyMode': serializer.toJson<bool>(privacyMode),
+      'dashboardQuote': serializer.toJson<String>(dashboardQuote),
     };
   }
 
@@ -5433,6 +5467,7 @@ class UserSettingsRecord extends DataClass
     String? notifications,
     String? dashboardLayout,
     bool? privacyMode,
+    String? dashboardQuote,
   }) => UserSettingsRecord(
     id: id ?? this.id,
     owner: owner ?? this.owner,
@@ -5463,6 +5498,7 @@ class UserSettingsRecord extends DataClass
     notifications: notifications ?? this.notifications,
     dashboardLayout: dashboardLayout ?? this.dashboardLayout,
     privacyMode: privacyMode ?? this.privacyMode,
+    dashboardQuote: dashboardQuote ?? this.dashboardQuote,
   );
   UserSettingsRecord copyWithCompanion(UserSettingsCompanion data) {
     return UserSettingsRecord(
@@ -5516,6 +5552,9 @@ class UserSettingsRecord extends DataClass
       privacyMode: data.privacyMode.present
           ? data.privacyMode.value
           : this.privacyMode,
+      dashboardQuote: data.dashboardQuote.present
+          ? data.dashboardQuote.value
+          : this.dashboardQuote,
     );
   }
 
@@ -5545,7 +5584,8 @@ class UserSettingsRecord extends DataClass
           ..write('weatherLon: $weatherLon, ')
           ..write('notifications: $notifications, ')
           ..write('dashboardLayout: $dashboardLayout, ')
-          ..write('privacyMode: $privacyMode')
+          ..write('privacyMode: $privacyMode, ')
+          ..write('dashboardQuote: $dashboardQuote')
           ..write(')'))
         .toString();
   }
@@ -5576,6 +5616,7 @@ class UserSettingsRecord extends DataClass
     notifications,
     dashboardLayout,
     privacyMode,
+    dashboardQuote,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -5604,7 +5645,8 @@ class UserSettingsRecord extends DataClass
           other.weatherLon == this.weatherLon &&
           other.notifications == this.notifications &&
           other.dashboardLayout == this.dashboardLayout &&
-          other.privacyMode == this.privacyMode);
+          other.privacyMode == this.privacyMode &&
+          other.dashboardQuote == this.dashboardQuote);
 }
 
 class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
@@ -5632,6 +5674,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
   final Value<String> notifications;
   final Value<String> dashboardLayout;
   final Value<bool> privacyMode;
+  final Value<String> dashboardQuote;
   final Value<int> rowid;
   const UserSettingsCompanion({
     this.id = const Value.absent(),
@@ -5658,6 +5701,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     this.notifications = const Value.absent(),
     this.dashboardLayout = const Value.absent(),
     this.privacyMode = const Value.absent(),
+    this.dashboardQuote = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   UserSettingsCompanion.insert({
@@ -5685,6 +5729,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     this.notifications = const Value.absent(),
     this.dashboardLayout = const Value.absent(),
     this.privacyMode = const Value.absent(),
+    this.dashboardQuote = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        owner = Value(owner),
@@ -5714,6 +5759,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     Expression<String>? notifications,
     Expression<String>? dashboardLayout,
     Expression<bool>? privacyMode,
+    Expression<String>? dashboardQuote,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5743,6 +5789,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
       if (notifications != null) 'notifications': notifications,
       if (dashboardLayout != null) 'dashboard_layout': dashboardLayout,
       if (privacyMode != null) 'privacy_mode': privacyMode,
+      if (dashboardQuote != null) 'dashboard_quote': dashboardQuote,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5772,6 +5819,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     Value<String>? notifications,
     Value<String>? dashboardLayout,
     Value<bool>? privacyMode,
+    Value<String>? dashboardQuote,
     Value<int>? rowid,
   }) {
     return UserSettingsCompanion(
@@ -5800,6 +5848,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
       notifications: notifications ?? this.notifications,
       dashboardLayout: dashboardLayout ?? this.dashboardLayout,
       privacyMode: privacyMode ?? this.privacyMode,
+      dashboardQuote: dashboardQuote ?? this.dashboardQuote,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5887,6 +5936,9 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
     if (privacyMode.present) {
       map['privacy_mode'] = Variable<bool>(privacyMode.value);
     }
+    if (dashboardQuote.present) {
+      map['dashboard_quote'] = Variable<String>(dashboardQuote.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5920,6 +5972,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRecord> {
           ..write('notifications: $notifications, ')
           ..write('dashboardLayout: $dashboardLayout, ')
           ..write('privacyMode: $privacyMode, ')
+          ..write('dashboardQuote: $dashboardQuote, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -14433,6 +14486,7 @@ typedef $$UserSettingsTableCreateCompanionBuilder =
       Value<String> notifications,
       Value<String> dashboardLayout,
       Value<bool> privacyMode,
+      Value<String> dashboardQuote,
       Value<int> rowid,
     });
 typedef $$UserSettingsTableUpdateCompanionBuilder =
@@ -14461,6 +14515,7 @@ typedef $$UserSettingsTableUpdateCompanionBuilder =
       Value<String> notifications,
       Value<String> dashboardLayout,
       Value<bool> privacyMode,
+      Value<String> dashboardQuote,
       Value<int> rowid,
     });
 
@@ -14594,6 +14649,11 @@ class $$UserSettingsTableFilterComposer
     column: $table.privacyMode,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get dashboardQuote => $composableBuilder(
+    column: $table.dashboardQuote,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$UserSettingsTableOrderingComposer
@@ -14724,6 +14784,11 @@ class $$UserSettingsTableOrderingComposer
     column: $table.privacyMode,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get dashboardQuote => $composableBuilder(
+    column: $table.dashboardQuote,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UserSettingsTableAnnotationComposer
@@ -14833,6 +14898,11 @@ class $$UserSettingsTableAnnotationComposer
     column: $table.privacyMode,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get dashboardQuote => $composableBuilder(
+    column: $table.dashboardQuote,
+    builder: (column) => column,
+  );
 }
 
 class $$UserSettingsTableTableManager
@@ -14894,6 +14964,7 @@ class $$UserSettingsTableTableManager
                 Value<String> notifications = const Value.absent(),
                 Value<String> dashboardLayout = const Value.absent(),
                 Value<bool> privacyMode = const Value.absent(),
+                Value<String> dashboardQuote = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserSettingsCompanion(
                 id: id,
@@ -14920,6 +14991,7 @@ class $$UserSettingsTableTableManager
                 notifications: notifications,
                 dashboardLayout: dashboardLayout,
                 privacyMode: privacyMode,
+                dashboardQuote: dashboardQuote,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -14948,6 +15020,7 @@ class $$UserSettingsTableTableManager
                 Value<String> notifications = const Value.absent(),
                 Value<String> dashboardLayout = const Value.absent(),
                 Value<bool> privacyMode = const Value.absent(),
+                Value<String> dashboardQuote = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserSettingsCompanion.insert(
                 id: id,
@@ -14974,6 +15047,7 @@ class $$UserSettingsTableTableManager
                 notifications: notifications,
                 dashboardLayout: dashboardLayout,
                 privacyMode: privacyMode,
+                dashboardQuote: dashboardQuote,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

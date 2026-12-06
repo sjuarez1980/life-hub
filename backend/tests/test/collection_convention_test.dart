@@ -199,6 +199,7 @@ void main() {
         'display_name', 'avatar', 'date_format', 'default_calendar_view',
         'default_reminder_minutes', 'theme_mode', 'font_size', 'weather_city',
         'weather_lat', 'weather_lon', 'notifications', 'dashboard_layout', 'privacy_mode',
+        'dashboard_quote',
       ])
         f: type(f),
     }, {
@@ -206,7 +207,7 @@ void main() {
       'default_calendar_view': 'select', 'default_reminder_minutes': 'json',
       'theme_mode': 'select', 'font_size': 'select', 'weather_city': 'text',
       'weather_lat': 'number', 'weather_lon': 'number', 'notifications': 'json',
-      'dashboard_layout': 'json', 'privacy_mode': 'bool',
+      'dashboard_layout': 'json', 'privacy_mode': 'bool', 'dashboard_quote': 'text',
     });
     final avatar = field(byName('user_settings'), 'avatar')!;
     expect(avatar['protected'], isTrue);

@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:life_hub/app/theme/app_spacing.dart';
 import 'package:life_hub/app/theme/app_typography.dart';
 import 'package:life_hub/app/theme/planner_colors.dart';
@@ -15,6 +17,7 @@ class StatCard extends StatelessWidget {
     required this.icon,
     this.onTap,
     this.tone = StatCardTone.blush,
+    this.private = false,
   });
 
   /// Already-formatted value, e.g. "12". Pass real counts only.
@@ -23,6 +26,13 @@ class StatCard extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onTap;
   final StatCardTone tone;
+
+  /// Privacy mode: the number is blurred, and screen readers hear
+  /// "Hidden" instead of it.
+  final bool private;
+
+  /// How much a private number is blurred.
+  static const privateBlur = 7.0;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +57,7 @@ class StatCard extends StatelessWidget {
             onTap: onTap,
             borderRadius: radius,
             child: Semantics(
-              label: '$value $label',
+              label: private ? 'Hidden $label' : '$value $label',
               excludeSemantics: true,
               child: _content(foreground, textTheme),
             ),
@@ -56,6 +66,13 @@ class StatCard extends StatelessWidget {
       ),
     );
   }
+
+  Widget _blurIfPrivate(Widget value) => private
+      ? ImageFiltered(
+          imageFilter: ImageFilter.blur(sigmaX: privateBlur, sigmaY: privateBlur),
+          child: value,
+        )
+      : value;
 
   Widget _content(Color foreground, TextTheme textTheme) {
     return ConstrainedBox(
@@ -74,13 +91,15 @@ class StatCard extends StatelessWidget {
                 Icon(icon, color: foreground, size: AppSizes.iconLg),
                 const SizedBox(width: AppSpacing.sm),
                 Flexible(
-                  child: Text(
-                    value,
-                    style: AppTypography.statNumber().copyWith(
-                      color: foreground,
+                  child: _blurIfPrivate(
+                    Text(
+                      value,
+                      style: AppTypography.statNumber().copyWith(
+                        color: foreground,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],

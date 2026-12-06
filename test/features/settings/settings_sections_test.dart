@@ -166,6 +166,25 @@ void main() {
     expect(MediaQuery.textScalerOf(tester.element(find.text('Appearance'))).scale(10), 11.5);
   });
 
+  testWidgets('appearance: the Dashboard quote is saved; blank brings back the default', (
+    tester,
+  ) async {
+    await start(tester);
+    final field = find.widgetWithText(TextField, AppearanceCard.quoteLabel);
+    await tester.ensureVisible(field);
+    await tester.pumpAndSettle();
+    await tester.enterText(field, 'One day at a time.');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await settle(tester);
+    expect((await saved(tester)).dashboardQuote, 'One day at a time.');
+
+    await tester.enterText(field, '');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await settle(tester);
+    expect((await saved(tester)).dashboardQuote, '');
+    expect(find.text(AppearanceCard.dashboardNote), findsOneWidget);
+  });
+
   testWidgets('calendar: default view and default reminders are saved', (tester) async {
     await start(tester);
     await choose(tester, 'Month', 'Week');

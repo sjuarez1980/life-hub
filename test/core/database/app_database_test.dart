@@ -24,8 +24,10 @@ Future<void> dropListColumns(AppDatabase db) async {
   }
 }
 
-/// Takes away the settings columns added at version 10 (Step 1.9).
+/// Takes away the settings columns added at version 10 (Step 1.9), and
+/// the later one from version 11.
 Future<void> dropSettingsColumns(AppDatabase db) async {
+  await dropDashboardColumns(db);
   for (final column in [
     'display_name',
     'avatar',
@@ -44,6 +46,10 @@ Future<void> dropSettingsColumns(AppDatabase db) async {
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN $column');
   }
 }
+
+/// Takes away the settings column added at version 11 (Step 1.10).
+Future<void> dropDashboardColumns(AppDatabase db) =>
+    db.customStatement('ALTER TABLE user_settings DROP COLUMN dashboard_quote');
 
 void main() {
   test('a version 1 database (before tasks) gains the task tables and keeps its data',
@@ -450,6 +456,34 @@ void main() {
     expect((row.timeZone, row.weekStart, row.displayName), ('Europe/London', 'monday', null));
     expect((row.avatar, row.notifications, row.privacyMode), ('', '{}', false));
     expect(row.defaultReminderMinutes, isEmpty);
+  });
+
+  test('a version 10 database (before the Dashboard) keeps its settings', () async {
+    final dir = await Directory.systemTemp.createTemp('life_hub_db');
+    addTearDown(() async {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // Left for the system to clean up.
+      }
+    });
+    final file = File('${dir.path}/app.sqlite');
+
+    var db = AppDatabase(NativeDatabase(file));
+    await dropDashboardColumns(db);
+    await db.customStatement(
+      'INSERT INTO user_settings (id, owner, client_updated, time_zone, display_name, '
+      'dashboard_layout) VALUES '
+      "('settingsaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Europe/London', "
+      "'Sam', '{\"cards\":[]}')",
+    );
+    await db.customStatement('PRAGMA user_version = 10');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    final row = await db.select(db.userSettings).getSingle();
+    expect((row.timeZone, row.displayName, row.dashboardQuote), ('Europe/London', 'Sam', ''));
   });
 
   test('categories, tags and tasks sync, and are cleared on sign-out', () async {

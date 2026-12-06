@@ -8,6 +8,7 @@ import 'package:life_hub/app/widgets/empty_state.dart';
 import 'package:life_hub/app/widgets/script_title.dart';
 import 'package:life_hub/features/calendar/monthly/monthly_page.dart';
 import 'package:life_hub/features/daily/daily_page.dart';
+import 'package:life_hub/features/dashboard/dashboard_page.dart';
 import 'package:life_hub/features/lists/lists_page.dart';
 import 'package:life_hub/features/notes/notes_page.dart';
 import 'package:life_hub/features/settings/settings_page.dart';
@@ -18,6 +19,7 @@ import '../../helpers/pump_app.dart';
 /// What each section shows: its own page where one is built, otherwise
 /// its empty state.
 Finder pageOf(AppSection section) => switch (section) {
+  AppSection.dashboard => find.byType(DashboardPage),
   AppSection.settings => find.byType(SettingsPage),
   AppSection.monthly => find.byType(MonthlyPage),
   AppSection.weekly => find.byType(WeeklyPage),
@@ -48,6 +50,7 @@ void main() {
       }
       expect(pageOf(section), findsOneWidget);
       if (!{
+        AppSection.dashboard,
         AppSection.settings,
         AppSection.monthly,
         AppSection.weekly,

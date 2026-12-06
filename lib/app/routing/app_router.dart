@@ -13,6 +13,7 @@ import 'package:life_hub/features/auth/sign_in_screen.dart';
 import 'package:life_hub/features/auth/welcome_screen.dart';
 import 'package:life_hub/features/calendar/monthly/monthly_page.dart';
 import 'package:life_hub/features/daily/daily_page.dart';
+import 'package:life_hub/features/dashboard/dashboard_page.dart';
 import 'package:life_hub/features/debug/calendar_debug_screen.dart';
 import 'package:life_hub/features/debug/sync_probe_screen.dart';
 import 'package:life_hub/features/debug/task_debug_screen.dart';
@@ -156,6 +157,7 @@ GoRouter createAppRouter({
                     name: section.name,
                     pageBuilder: (context, state) => page(
                       switch (section) {
+                        AppSection.dashboard => const DashboardPage(),
                         AppSection.monthly => const MonthlyPage(),
                         AppSection.weekly => const WeeklyPage(),
                         AppSection.daily => const DailyPage(),

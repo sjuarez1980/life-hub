@@ -84,4 +84,19 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('private: the number is blurred and not read out', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpThemed(
+      tester,
+      const SizedBox(
+        width: 180,
+        child: StatCard(value: '12', label: 'Tasks Today', icon: Icons.check, private: true),
+      ),
+    );
+    expect(find.byType(ImageFiltered), findsOneWidget);
+    expect(find.bySemanticsLabel('Hidden Tasks Today'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('12')), findsNothing);
+    semantics.dispose();
+  });
 }

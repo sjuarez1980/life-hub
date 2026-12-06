@@ -7,6 +7,7 @@ import 'package:life_hub/app/providers.dart';
 import 'package:life_hub/app/theme/app_spacing.dart';
 import 'package:life_hub/app/theme/planner_colors.dart';
 import 'package:life_hub/app/widgets/planner_card.dart';
+import 'package:life_hub/app/widgets/saved_text_field.dart';
 import 'package:life_hub/core/auth/auth_state.dart';
 import 'package:life_hub/core/auth/server_address.dart';
 import 'package:life_hub/features/auth/sign_out_flow.dart';
@@ -341,13 +342,16 @@ class _CitySearchDialogState extends ConsumerState<CitySearchDialog> {
   }
 }
 
-/// Settings → Appearance: theme, text size, dashboard layout (later).
+/// Settings → Appearance: theme, text size, the Dashboard quote.
 class AppearanceCard extends ConsumerWidget {
   const AppearanceCard({super.key});
 
   static const themeLabel = 'Theme';
   static const fontSizeLabel = 'Text size';
   static const dashboardLabel = 'Dashboard layout';
+  static const dashboardNote =
+      'Show, hide and reorder the cards with Customize on the Dashboard.';
+  static const quoteLabel = 'Dashboard quote';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -373,12 +377,23 @@ class AppearanceCard extends ConsumerWidget {
             choices: {for (final f in FontSize.values) f: f.label},
             onChanged: repository.setFontSize,
           ),
+          const SizedBox(height: AppSpacing.sm),
+          SavedTextField(
+            value: settings.dashboardQuote ?? '',
+            label: quoteLabel,
+            hint: PlannerSettings.defaultQuote,
+            maxLines: 2,
+            onSave: (text) => repository.setDashboardQuote(
+              text.length > UserSettingsRepository.maxQuoteLength
+                  ? text.substring(0, UserSettingsRepository.maxQuoteLength)
+                  : text,
+            ),
+          ),
           const ListTile(
             contentPadding: EdgeInsets.zero,
-            enabled: false,
             leading: Icon(Icons.dashboard_customize_outlined),
             title: Text(dashboardLabel),
-            subtitle: Text('You can arrange the Dashboard here once it is built.'),
+            subtitle: Text(dashboardNote),
           ),
         ],
       ),

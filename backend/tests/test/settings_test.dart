@@ -61,9 +61,11 @@ void main() {
       'notifications': {'task': true, 'event': false, 'daily_planning': true},
       'dashboard_layout': {'cards': <Object?>[]},
       'privacy_mode': true,
+      'dashboard_quote': 'Plan it. Do it.',
     });
     expect(res.status, 200, reason: '$res');
     expect(res.json['default_reminder_minutes'], [15, 60]);
+    expect(res.json['dashboard_quote'], 'Plan it. Do it.');
     expect(res.json['notifications'], {'task': true, 'event': false, 'daily_planning': true});
     expect((res.json['theme_mode'], res.json['font_size'], res.json['privacy_mode']), (
       'dark',
@@ -79,6 +81,7 @@ void main() {
     ('font_size', 'huge'),
     ('weather_lat', 91),
     ('weather_lon', -181),
+    ('dashboard_quote', 'x' * 301),
   ]) {
     test('refuses $field = $value', () async {
       final res = await a.client.patch('$records/$id', {'client_updated': now(), field: value});
