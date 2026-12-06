@@ -17,10 +17,13 @@ import 'package:life_hub/features/calendar/monthly/calendar_view_state.dart';
 import 'package:life_hub/features/capture/event_editor.dart';
 import 'package:life_hub/features/capture/task_editor.dart';
 import 'package:life_hub/features/capture/widgets/editor_fields.dart';
+import 'package:life_hub/features/family/domain/family_calendar.dart';
 import 'package:life_hub/features/family/domain/family_logic.dart';
 import 'package:life_hub/features/family/family_page.dart';
 import 'package:life_hub/features/family/family_providers.dart';
 import 'package:life_hub/features/family/member_editor.dart';
+import 'package:life_hub/features/family/widgets/activity_seasons.dart';
+import 'package:life_hub/features/family/widgets/family_tasks.dart';
 import 'package:life_hub/features/family/widgets/member_avatar.dart';
 import 'package:life_hub/features/tasks/task_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,8 +31,8 @@ import 'package:material_ui/material_ui.dart';
 /// How far ahead a profile's calendar looks.
 const personCalendarDays = 60;
 
-/// Event occurrences and dated tasks for [personId], from today for
-/// [personCalendarDays] days.
+/// Event occurrences and birthdays for [personId], from today for
+/// [personCalendarDays] days (their tasks have their own list).
 final personOccurrencesProvider = Provider.autoDispose
     .family<AsyncValue<List<Occurrence>>, String>((ref, personId) {
       final today = ref.watch(todayProvider);
@@ -39,26 +42,11 @@ final personOccurrencesProvider = Provider.autoDispose
           .whenData(
             (all) => [
               for (final o in all)
-                if (o.event?.personId == personId ||
-                    o.task?.personId == personId)
+                if (o.kind != OccurrenceKind.task && personOf(o) == personId)
                   o,
             ],
           );
     });
-
-/// Open tasks for [personId] with no due date.
-final personUndatedTasksProvider = StreamProvider.autoDispose
-    .family<List<TaskRecord>, String>(
-      (ref, personId) => ref
-          .watch(taskRepositoryProvider)
-          .watchByPerson(personId)
-          .map(
-            (tasks) => [
-              for (final t in tasks)
-                if (t.dueDate == null && t.status != TaskStatus.completed) t,
-            ],
-          ),
-    );
 
 /// One person's profile: header, then tabs for their overview, calendar,
 /// activities, contacts, notes and milestones.
@@ -311,8 +299,6 @@ class _CalendarTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(todayProvider);
     final upcoming = ref.watch(personOccurrencesProvider(member.id));
-    final undated =
-        ref.watch(personUndatedTasksProvider(member.id)).value ?? const [];
     final theme = Theme.of(context);
     final byDay = <LocalDate, List<Occurrence>>{};
     for (final o in upcoming.value ?? const <Occurrence>[]) {
@@ -342,12 +328,13 @@ class _CalendarTab extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         if (upcoming.isLoading && upcoming.value == null)
           const Center(child: CircularProgressIndicator())
-        else if (byDay.isEmpty && undated.isEmpty)
+        else if (byDay.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
             child: Text(
               'Nothing for ${member.name} in the next $personCalendarDays days. '
-              'Choose "For: ${member.name}" on a task or event to see it here.',
+              'Choose "For: ${member.name}" on an event, or add a season on '
+              'Activities, to see it here.',
               textAlign: TextAlign.center,
             ),
           ),
@@ -361,23 +348,8 @@ class _CalendarTab extends ConsumerWidget {
           ),
           for (final o in items) _OccurrenceRow(occurrence: o),
         ],
-        if (undated.isNotEmpty) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.md),
-            child: Text(
-              'Tasks with no date',
-              style: theme.textTheme.titleSmall,
-            ),
-          ),
-          for (final t in undated)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              leading: const Icon(Icons.radio_button_unchecked),
-              title: Text(t.title),
-              onTap: () => unawaited(showTaskEditor(context, task: t)),
-            ),
-        ],
+        const SizedBox(height: AppSpacing.md),
+        FamilyTasksCard(member: member),
       ],
     );
   }
@@ -423,6 +395,8 @@ class _ActivitiesTabState extends ConsumerState<_ActivitiesTab> {
     final member = widget.member;
     return _TabList(
       children: [
+        ActivitySeasonsCard(member: member),
+        const SizedBox(height: AppSpacing.md),
         PlannerCard(
           title: 'Activities',
           icon: Icons.sports_soccer_outlined,

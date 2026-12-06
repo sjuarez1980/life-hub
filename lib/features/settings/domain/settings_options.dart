@@ -43,7 +43,8 @@ enum DefaultCalendarView {
   final String wire;
   final String label;
 
-  static DefaultCalendarView fromWire(String? wire) => _fromWire(values, (v) => v.wire, wire, monthly);
+  static DefaultCalendarView fromWire(String? wire) =>
+      _fromWire(values, (v) => v.wire, wire, monthly);
 }
 
 /// Light, dark, or the device's choice.
@@ -85,6 +86,7 @@ enum ReminderKind {
   appointment('appointment', 'Appointment reminders', on: true),
   bill('bill', 'Bill reminders', on: true),
   habit('habit', 'Habit reminders', on: true),
+  birthday('birthday', 'Birthday reminders', on: true),
   dailyPlanning('daily_planning', 'Daily planning prompt', on: false),
   weeklyPlanning('weekly_planning', 'Weekly planning prompt', on: false);
 
@@ -119,8 +121,7 @@ class NotificationPrefs {
 
   @override
   bool operator ==(Object other) =>
-      other is NotificationPrefs &&
-      ReminderKind.values.every((k) => other.isOn(k) == isOn(k));
+      other is NotificationPrefs && ReminderKind.values.every((k) => other.isOn(k) == isOn(k));
 
   @override
   int get hashCode => Object.hashAll([for (final k in ReminderKind.values) isOn(k)]);

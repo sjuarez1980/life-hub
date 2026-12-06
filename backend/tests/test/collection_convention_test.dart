@@ -103,7 +103,7 @@ void main() {
       'time_zone': 'text', 'series_id': 'text', 'original_date': 'text',
     });
     expect(field(byName('events'), 'linked_type')?['values'], [
-      'task', 'appointment', 'bill', 'meal', 'workout', 'memory',
+      'task', 'appointment', 'bill', 'meal', 'workout', 'memory', 'activity',
     ]);
     expect(type('user_settings', 'time_zone'), 'text');
     expect(type('user_settings', 'show_us_holidays'), 'bool');

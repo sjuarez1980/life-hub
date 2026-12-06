@@ -69,8 +69,13 @@ class MonthlyPage extends ConsumerWidget {
         const PageHeader(section: AppSection.monthly),
         Expanded(
           child: LayoutBuilder(
-            builder: (context, constraints) =>
-                _Body(size: layoutFor(constraints.maxWidth)),
+            builder: (context, constraints) => CalendarBody(
+              size: layoutFor(constraints.maxWidth),
+              scope: CalendarScope.main,
+              filterBar: _FilterChips(
+                filters: ref.watch(calendarViewProvider).filters,
+              ),
+            ),
           ),
         ),
       ],
@@ -78,22 +83,34 @@ class MonthlyPage extends ConsumerWidget {
   }
 }
 
-class _Body extends ConsumerWidget {
-  const _Body({required this.size});
+/// The calendar itself: toolbar, [filterBar], the month, week or agenda
+/// view, and the selected day's agenda, for [scope] (the Monthly page or
+/// the Family Calendar). Lay it out with [MonthlyPage.layoutFor].
+class CalendarBody extends ConsumerWidget {
+  const CalendarBody({
+    required this.size,
+    required this.scope,
+    required this.filterBar,
+    super.key,
+  });
 
   final WindowSize size;
+  final CalendarScope scope;
+  final Widget filterBar;
 
   bool get _compact => size == WindowSize.compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(calendarViewProvider);
-    final controller = ref.read(calendarViewProvider.notifier);
+    final state = ref.watch(scope.view);
+    final controller = ref.read(scope.view.notifier);
     final pad = _compact ? AppSpacing.md : AppSpacing.lg;
 
     void select(LocalDate day) {
       controller.select(day);
-      if (size != WindowSize.expanded) showDayAgendaSheet(context, day);
+      if (size != WindowSize.expanded) {
+        showDayAgendaSheet(context, day, scope: scope);
+      }
     }
 
     Future<void> move(Occurrence o, LocalDate day) async {
@@ -110,6 +127,7 @@ class _Body extends ConsumerWidget {
 
     final calendar = _CalendarArea(
       size: size,
+      scope: scope,
       onSelect: select,
       // Dragging needs room for labels: medium and expanded only.
       onMove: _compact ? null : move,
@@ -120,9 +138,9 @@ class _Body extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Toolbar(state: state, compact: _compact),
+          _Toolbar(state: state, scope: scope, compact: _compact),
           const SizedBox(height: AppSpacing.sm),
-          _FilterChips(filters: state.filters),
+          filterBar,
         ],
       ),
     );
@@ -140,7 +158,11 @@ class _Body extends ConsumerWidget {
                 children: [
                   calendar,
                   if (state.view == CalendarView.month)
-                    DayAgenda(day: state.selected, scrollable: false),
+                    DayAgenda(
+                      day: state.selected,
+                      scrollable: false,
+                      scope: scope,
+                    ),
                 ],
               ),
             ),
@@ -166,7 +188,7 @@ class _Body extends ConsumerWidget {
                         width: AppSizes.agendaPanelWidth,
                         child: Card(
                           margin: EdgeInsets.zero,
-                          child: DayAgenda(day: state.selected),
+                          child: DayAgenda(day: state.selected, scope: scope),
                         ),
                       ),
                     ],
@@ -180,14 +202,19 @@ class _Body extends ConsumerWidget {
 }
 
 class _Toolbar extends ConsumerWidget {
-  const _Toolbar({required this.state, required this.compact});
+  const _Toolbar({
+    required this.state,
+    required this.scope,
+    required this.compact,
+  });
 
   final CalendarViewState state;
+  final CalendarScope scope;
   final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final controller = ref.read(calendarViewProvider.notifier);
+    final controller = ref.read(scope.view.notifier);
     final weekStart = ref.watch(weekStartProvider).weekday;
     final week = state.view == CalendarView.week;
     final title = week
@@ -292,21 +319,23 @@ class _FilterChips extends ConsumerWidget {
 class _CalendarArea extends ConsumerWidget {
   const _CalendarArea({
     required this.size,
+    required this.scope,
     required this.onSelect,
     required this.onMove,
   });
 
   final WindowSize size;
+  final CalendarScope scope;
   final ValueChanged<LocalDate> onSelect;
   final MoveOccurrence? onMove;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(calendarViewProvider);
+    final state = ref.watch(scope.view);
     final today = ref.watch(todayProvider);
     final weekStart = ref.watch(weekStartProvider).weekday;
     final colors = ref.watch(categoryColorsProvider);
-    final occurrences = ref.watch(visibleOccurrencesProvider);
+    final occurrences = scope.visible(ref);
     final compact = size == WindowSize.compact;
     final items = occurrences.value ?? const <Occurrence>[];
     PlannerCategory? category(Occurrence o) => categoryOf(o, colors);

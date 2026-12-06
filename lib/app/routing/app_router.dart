@@ -155,6 +155,12 @@ GoRouter createAppRouter({
                     name: section.name,
                     pageBuilder: (context, state) => page(const FamilyPage()),
                     routes: [
+                      // Before ":id", so it isn't read as a profile.
+                      GoRoute(
+                        path: 'calendar',
+                        pageBuilder: (context, state) =>
+                            page(const FamilyPage(calendar: true)),
+                      ),
                       GoRoute(
                         path: ':id',
                         pageBuilder: (context, state) => page(

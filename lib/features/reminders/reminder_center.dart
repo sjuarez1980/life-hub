@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:life_hub/app/layout/breakpoints.dart';
+import 'package:life_hub/app/routing/app_section.dart';
 import 'package:life_hub/app/theme/app_spacing.dart';
 import 'package:life_hub/app/theme/planner_colors.dart';
 import 'package:life_hub/app/widgets/empty_state.dart';
@@ -178,6 +180,7 @@ class _Lists extends ConsumerWidget {
     ReminderKind.appointment => Icons.event_available,
     ReminderKind.bill => Icons.receipt_long,
     ReminderKind.habit => Icons.repeat,
+    ReminderKind.birthday => Icons.cake_outlined,
     ReminderKind.dailyPlanning => Icons.today,
     ReminderKind.weeklyPlanning => Icons.view_week,
   };
@@ -189,6 +192,13 @@ class _Lists extends ConsumerWidget {
 
   void _openItem(BuildContext context, WidgetRef ref, PlannedReminder r) {
     if (r.kind == ReminderKind.task) return _openTask(context, ref, r.sourceId!);
+    if (r.kind == ReminderKind.birthday) {
+      // Close the reminder center, then open the profile.
+      final router = GoRouter.of(context);
+      unawaited(Navigator.of(context).maybePop());
+      router.go('${AppSection.family.path}/${r.sourceId}');
+      return;
+    }
     final event = ref.read(allEventsProvider).value?.where((e) => e.id == r.sourceId).firstOrNull;
     if (event != null) {
       unawaited(showEventEditor(context, event: event, occurrenceDate: r.occurrenceDate));

@@ -19,10 +19,14 @@ class DayAgenda extends ConsumerWidget {
     required this.day,
     this.scrollable = true,
     this.onClose,
+    this.scope,
     super.key,
   });
 
   final LocalDate day;
+
+  /// Whose filters apply; the Monthly page's when null.
+  final CalendarScope? scope;
 
   /// False when it sits inside a page that already scrolls.
   final bool scrollable;
@@ -41,15 +45,10 @@ class DayAgenda extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final range = (from: day, to: day);
-    final filters = ref.watch(calendarViewProvider.select((s) => s.filters));
     final colors = ref.watch(categoryColorsProvider);
     final all =
         ref.watch(occurrencesProvider(range)).value ?? const <Occurrence>[];
-    final items = CalendarFilter.apply(
-      all,
-      filters,
-      (o) => categoryOf(o, colors),
-    );
+    final items = (scope ?? CalendarScope.main).filter(ref, all);
     final conflicts = ref.watch(conflictsProvider(range));
     final theme = Theme.of(context);
 
@@ -121,7 +120,11 @@ class DayAgenda extends ConsumerWidget {
           category: categoryOf(o, colors),
           onTap: o.kind == OccurrenceKind.holiday
               ? null
-              : () => openOccurrence(context, o),
+              : () {
+                  openOccurrence(context, o);
+                  // A birthday opens a profile: close the sheet over it.
+                  if (o.kind == OccurrenceKind.birthday) onClose?.call();
+                },
         ),
       const SizedBox(height: AppSpacing.sm),
       Wrap(
@@ -159,7 +162,11 @@ class DayAgenda extends ConsumerWidget {
 }
 
 /// Shows [day]'s agenda in a bottom sheet (compact and medium windows).
-Future<void> showDayAgendaSheet(BuildContext context, LocalDate day) =>
+Future<void> showDayAgendaSheet(
+  BuildContext context,
+  LocalDate day, {
+  CalendarScope? scope,
+}) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -171,6 +178,7 @@ Future<void> showDayAgendaSheet(BuildContext context, LocalDate day) =>
         ),
         child: DayAgenda(
           day: day,
+          scope: scope,
           onClose: () => Navigator.of(sheetContext).pop(),
         ),
       ),

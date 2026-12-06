@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
+import 'package:life_hub/app/routing/app_section.dart';
 import 'package:life_hub/app/theme/app_spacing.dart';
 import 'package:life_hub/app/theme/planner_colors.dart';
 import 'package:life_hub/core/database/app_database.dart';
@@ -25,6 +27,7 @@ String occurrenceKindLabel(Occurrence o) => switch (o.kind) {
   OccurrenceKind.event => 'Event',
   OccurrenceKind.task => 'Task',
   OccurrenceKind.holiday => 'Holiday',
+  OccurrenceKind.birthday => 'Birthday',
 };
 
 bool _done(Occurrence o) => o.task?.status == TaskStatus.completed;
@@ -40,6 +43,8 @@ String occurrenceTime(BuildContext context, Occurrence o) {
   switch (o.kind) {
     case OccurrenceKind.holiday:
       return 'Holiday';
+    case OccurrenceKind.birthday:
+      return 'Birthday';
     case OccurrenceKind.task:
       final due = o.task?.dueTime;
       if (due == null) return _done(o) ? 'Task · done' : 'Task';
@@ -179,7 +184,8 @@ class OccurrenceTile extends StatelessWidget {
   }
 }
 
-/// Opens [o] in its editor (events at that occurrence; holidays have none).
+/// Opens [o] in its editor (events at that occurrence; a birthday opens
+/// the person's profile; holidays have none).
 Future<void> openOccurrence(BuildContext context, Occurrence o) async {
   switch (o.kind) {
     case OccurrenceKind.event:
@@ -192,11 +198,16 @@ Future<void> openOccurrence(BuildContext context, Occurrence o) async {
       await showTaskEditor(context, task: o.task);
     case OccurrenceKind.holiday:
       break;
+    case OccurrenceKind.birthday:
+      // A birthday comes from the profile: open it there.
+      context.go('${AppSection.family.path}/${o.sourceId}');
   }
 }
 
-/// Whether [o] can be dragged to another day (holidays can't).
-bool canMove(Occurrence o) => o.kind != OccurrenceKind.holiday;
+/// Whether [o] can be dragged to another day (holidays and birthdays
+/// can't).
+bool canMove(Occurrence o) =>
+    o.kind != OccurrenceKind.holiday && o.kind != OccurrenceKind.birthday;
 
 /// Touch devices drag after a long press, so scrolling still works; a
 /// mouse drags straight away.

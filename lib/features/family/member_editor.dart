@@ -40,6 +40,14 @@ class MemberEditor extends ConsumerStatefulWidget {
   static const removePhoto = 'Remove photo';
   static const showAgeLabel = 'Show age';
   static const showAgeHelp = 'Worked out from the birthday; never stored.';
+  static const reminderLabel = 'Birthday reminder';
+
+  /// Minutes before 9 AM on the birthday.
+  static const reminderChoices = {
+    0: 'On the day',
+    1440: '1 day before',
+    10080: '1 week before',
+  };
   static const deleteTitle = 'Delete this profile?';
   static const deleteMessage =
       'Their details, photo and contacts are removed on every device. '
@@ -57,6 +65,7 @@ class _MemberEditorState extends ConsumerState<MemberEditor> {
   late LocalDate? _birthday;
   late bool _showAge;
   late String? _color;
+  late int? _reminder;
 
   /// A newly picked photo (saved with the profile), or a removal.
   ({String name, Uint8List bytes})? _newPhoto;
@@ -77,6 +86,7 @@ class _MemberEditorState extends ConsumerState<MemberEditor> {
     _birthday = m?.birthday;
     _showAge = m?.showAge ?? false;
     _color = m?.color;
+    _reminder = m?.birthdayReminder;
     _initial = _snapshot();
     for (final c in [_name, _nickname, _grade, _school]) {
       c.addListener(() => setState(() {}));
@@ -99,6 +109,7 @@ class _MemberEditorState extends ConsumerState<MemberEditor> {
     _birthday,
     _showAge,
     _color,
+    _reminder,
     _newPhoto?.name,
     _removePhoto,
   ];
@@ -144,6 +155,7 @@ class _MemberEditorState extends ConsumerState<MemberEditor> {
       birthday: Value(_birthday),
       showAge: Value(_birthday != null && _showAge),
       color: Value(_color),
+      birthdayReminder: Value(_birthday == null ? null : _reminder),
     );
     setState(() => _saving = true);
     try {
@@ -269,6 +281,23 @@ class _MemberEditorState extends ConsumerState<MemberEditor> {
               ? null
               : (v) => setState(() => _showAge = v),
         ),
+        DropdownButtonFormField<int?>(
+          initialValue: _birthday == null ? null : _reminder,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            labelText: MemberEditor.reminderLabel,
+          ),
+          items: [
+            const DropdownMenuItem(value: null, child: Text('None')),
+            for (final MapEntry(:key, :value)
+                in MemberEditor.reminderChoices.entries)
+              DropdownMenuItem(value: key, child: Text(value)),
+          ],
+          onChanged: _birthday == null
+              ? null
+              : (v) => setState(() => _reminder = v),
+        ),
+        const SizedBox(height: AppSpacing.sm),
         TextField(
           controller: _grade,
           maxLength: 50,

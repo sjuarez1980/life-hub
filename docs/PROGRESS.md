@@ -215,6 +215,17 @@
 - [x] Unit, widget, golden and backend tests: age around birthdays, dashboard field choices and the card, photo keep/upload/download/refuse and server-side protection (token needed, other accounts refused, non-images and over 5 MB refused, removed on delete), owner isolation, sync round trip, Family page at 400/700/1280/1920, add/edit/delete, tabs, person pickers
 - [ ] Not checked on a real phone yet; photo picking was tested with a fake picker only
 
+### Step 2.2 — Family calendar and activity schedules
+
+- [x] Backend migration `1796342416_family_calendar.js`: events gain event_type and the "activity" link; family_members gain birthday_reminder; new owned `activities` collection (season, weekly schedule, location, coach, notes, category, reminders, packing list). Drift schema version 13, upgrade from 12
+- [x] Activity seasons: each weekly time becomes one repeating event (weekly on its days, until the season ends) linked back with linked_type "activity". The event's id is worked out from the season and the time, so saving again or on another device updates the same events. Editing the season rewrites them (keeping single days skipped or changed); removing a time or the season deletes its events. "This and following" splits are replaced by the season when it is saved again
+- [x] Birthdays: worked out from family_members.birthday each year (never stored), on the Monthly page and the Family Calendar; "Corbin turns 10" when the age is shown; February 29 falls on March 1 in other years; tapping one opens the profile. Optional reminder (on the day, 1 day or 1 week before, at 9 AM), with its own switch in Settings > Notifications
+- [x] Family Calendar (`/family/calendar`, People | Calendar on the Family page): the Monthly page's month, week and agenda views with its own month and filters; family items only (anything for a family member, birthdays, the Family category); a chip per person and per type (School, Practices & games, Performances & competitions, Appointments, Birthdays, Trips). Types come from the event's new Type field, or failing that its category
+- [x] Profile: Activities tab lists seasons (dates, weekly times, place, coach with copy phone, packing list link, "In season"); Calendar tab shows their events and birthdays plus "Tasks for …" with who it is for, due date (overdue in red), status and reminder, tick to finish, done ones hidden behind "Show done"
+- [x] Event editor: Type field; events made from a season say so
+- [x] Unit, widget and backend tests: season event generation and editing without duplicates (rename, shorter season, new days and time, removed and added times, skipped and changed days kept, splits replaced, two devices), birthdays (yearly, ages, Feb 29, New Year, before birth), birthday reminders, family filters (people, types, both), Family Calendar at 400/700/1280/1920, season editor, family tasks, event type, upgrade from 12
+- [ ] Not checked on a real phone yet
+
 ## Phase 3 — Personal management
 
 ## Phase 4 — Health and fitness

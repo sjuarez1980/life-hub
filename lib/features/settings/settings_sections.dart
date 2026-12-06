@@ -349,8 +349,7 @@ class AppearanceCard extends ConsumerWidget {
   static const themeLabel = 'Theme';
   static const fontSizeLabel = 'Text size';
   static const dashboardLabel = 'Dashboard layout';
-  static const dashboardNote =
-      'Show, hide and reorder the cards with Customize on the Dashboard.';
+  static const dashboardNote = 'Show, hide and reorder the cards with Customize on the Dashboard.';
   static const quoteLabel = 'Dashboard quote';
 
   @override
@@ -412,6 +411,7 @@ class NotificationsCard extends ConsumerWidget {
     ReminderKind.appointment => 'Appointments with a reminder.',
     ReminderKind.bill => 'Bills with a reminder.',
     ReminderKind.habit => 'Habit check-ins, once Habits is ready.',
+    ReminderKind.birthday => 'Family birthdays with a reminder.',
     ReminderKind.dailyPlanning => 'Each morning when your day starts.',
     ReminderKind.weeklyPlanning => 'On the first day of your week.',
   };

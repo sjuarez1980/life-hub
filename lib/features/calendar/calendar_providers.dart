@@ -4,6 +4,7 @@ import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/features/calendar/data/event_repository.dart';
 import 'package:life_hub/features/calendar/domain/occurrence_service.dart';
+import 'package:life_hub/features/family/family_providers.dart';
 import 'package:life_hub/features/settings/data/user_settings_repository.dart';
 import 'package:life_hub/features/tasks/task_providers.dart';
 
@@ -29,8 +30,9 @@ final eventsForRangeProvider = StreamProvider.autoDispose.family<List<EventRecor
   (ref, range) => ref.watch(eventRepositoryProvider).watchForRange(range.from, range.to),
 );
 
-/// Everything on the calendar in a range: event occurrences, dated tasks
-/// and (when turned on) US holidays, in the planner's time zone.
+/// Everything on the calendar in a range: event occurrences, dated tasks,
+/// family birthdays and (when turned on) US holidays, in the planner's
+/// time zone.
 final occurrencesProvider = Provider.autoDispose.family<AsyncValue<List<Occurrence>>, DateRange>((
   ref,
   range,
@@ -38,16 +40,24 @@ final occurrencesProvider = Provider.autoDispose.family<AsyncValue<List<Occurren
   final settings = ref.watch(plannerSettingsProvider);
   final events = ref.watch(eventsForRangeProvider(range));
   final tasks = ref.watch(tasksDueBetweenProvider(range));
-  for (final value in [settings, events, tasks]) {
+  final members = ref.watch(familyMembersProvider);
+  for (final value in [settings, events, tasks, members]) {
     if (value.hasError) return AsyncValue.error(value.error!, value.stackTrace!);
   }
   final s = settings.value;
   final e = events.value;
   final t = tasks.value;
-  if (s == null || e == null || t == null) return const AsyncValue.loading();
+  final m = members.value;
+  if (s == null || e == null || t == null || m == null) return const AsyncValue.loading();
   return AsyncValue.data(
-    OccurrenceService(displayZone: s.timeZone)
-        .expand(from: range.from, to: range.to, events: e, tasks: t, holidays: s.showUsHolidays),
+    OccurrenceService(displayZone: s.timeZone).expand(
+      from: range.from,
+      to: range.to,
+      events: e,
+      tasks: t,
+      holidays: s.showUsHolidays,
+      birthdays: m,
+    ),
   );
 });
 

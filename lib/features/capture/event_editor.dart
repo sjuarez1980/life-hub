@@ -74,6 +74,11 @@ class EventEditor extends ConsumerStatefulWidget {
   static const needsStartTime = 'Choose a start time, or make it all day.';
   static const endsBeforeStart = 'The event ends before it starts.';
   static const deleteTitle = 'Delete this event?';
+  static const typeLabel = 'Type';
+  static const typeHelp = 'Sorts it on the Family Calendar.';
+  static const fromSeason =
+      'Part of an activity season. Changing the season on the profile '
+      'resets its times; single-day changes stay.';
   static const deleteMessage =
       'It will be removed from your calendar on every device.';
 
@@ -96,6 +101,7 @@ class _EventEditorState extends ConsumerState<EventEditor> {
   late Set<int> _reminders;
   late String? _linkedTask;
   late String? _person;
+  late EventType? _type;
 
   // The values the editor opened with, to tell what changed.
   late final Map<String, Object?> _initial;
@@ -135,6 +141,7 @@ class _EventEditorState extends ConsumerState<EventEditor> {
         : {...e.reminderMinutes};
     _linkedTask = e?.linkedType == LinkedType.task ? e?.linkedId : null;
     _person = e == null ? widget.initialPersonId : e.personId;
+    _type = e?.eventType;
     _initial = _snapshot();
     for (final c in [_title, _location, _notes]) {
       c.addListener(() => setState(() {}));
@@ -164,6 +171,7 @@ class _EventEditorState extends ConsumerState<EventEditor> {
     'reminders': (_reminders.toList()..sort()).join(','),
     'linkedTask': _linkedTask,
     'person': _person,
+    'type': _type,
   };
 
   bool _changed(String key) => _snapshot()[key] != _initial[key];
@@ -214,6 +222,7 @@ class _EventEditorState extends ConsumerState<EventEditor> {
     linkedType: Value(_linkedTask == null ? null : LinkedType.task),
     linkedId: Value(_linkedTask),
     personId: Value(_person),
+    eventType: Value(_type),
   );
 
   /// Only the fields that changed (so a change to one occurrence or the
@@ -244,6 +253,7 @@ class _EventEditorState extends ConsumerState<EventEditor> {
           : const Value.absent(),
       linkedId: _changed('linkedTask') ? all.linkedId : const Value.absent(),
       personId: _changed('person') ? all.personId : const Value.absent(),
+      eventType: _changed('type') ? all.eventType : const Value.absent(),
     );
   }
 
@@ -443,6 +453,28 @@ class _EventEditorState extends ConsumerState<EventEditor> {
           value: _person,
           onChanged: (p) => setState(() => _person = p),
         ),
+        DropdownButtonFormField<EventType?>(
+          initialValue: _type,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            labelText: EventEditor.typeLabel,
+            helperText: EventEditor.typeHelp,
+          ),
+          items: [
+            const DropdownMenuItem(value: null, child: Text('None')),
+            for (final t in EventType.values)
+              DropdownMenuItem(value: t, child: Text(t.label)),
+          ],
+          onChanged: (t) => setState(() => _type = t),
+        ),
+        if (widget.event?.linkedType == LinkedType.activity)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: Text(
+              EventEditor.fromSeason,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
         const FieldLabel('Details'),
         TextField(
           controller: _location,

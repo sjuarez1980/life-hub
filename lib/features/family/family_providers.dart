@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:life_hub/app/providers.dart';
 import 'package:life_hub/core/database/app_database.dart';
+import 'package:life_hub/features/family/data/activity_repository.dart';
 import 'package:life_hub/features/family/data/family_repository.dart';
 
 final familyRepositoryProvider = Provider<FamilyRepository>(
@@ -36,3 +37,17 @@ final familyPhotoProvider = FutureProvider.autoDispose
           ? null
           : ref.read(familyRepositoryProvider).photoBytes(member);
     });
+
+final activityRepositoryProvider = Provider<ActivityRepository>(
+  (ref) => ActivityRepository(
+    ref.watch(appDatabaseProvider),
+    ref.watch(localWriterProvider),
+  ),
+);
+
+/// One person's activity seasons, latest first.
+final personActivitiesProvider = StreamProvider.autoDispose
+    .family<List<ActivityRecord>, String>(
+      (ref, personId) =>
+          ref.watch(activityRepositoryProvider).watchForPerson(personId),
+    );

@@ -145,4 +145,8 @@ class FamilyMembers extends Table with OwnedRecord {
   /// [DashboardField.defaults].
   TextColumn get dashboardFields =>
       text().map(const DashboardFieldsConverter()).nullable()();
+
+  /// Minutes before the birthday (from 9 AM on the day) to remind; null
+  /// for no reminder (Step 2.2).
+  IntColumn get birthdayReminder => integer().nullable()();
 }

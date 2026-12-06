@@ -24,7 +24,7 @@ class Rescheduler {
     final delta = CalendarLayout.daysBetween(o.firstDay, to);
     if (delta == 0) return false;
     switch (o.kind) {
-      case OccurrenceKind.holiday:
+      case OccurrenceKind.holiday || OccurrenceKind.birthday:
         return false;
       case OccurrenceKind.task:
         final due = o.task!.dueDate;

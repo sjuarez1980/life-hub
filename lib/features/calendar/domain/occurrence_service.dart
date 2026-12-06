@@ -2,12 +2,14 @@ import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/core/time_zones.dart';
 import 'package:life_hub/features/calendar/domain/us_holidays.dart';
+import 'package:life_hub/features/family/domain/family_logic.dart';
 import 'package:rrule/rrule.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-enum OccurrenceKind { event, task, holiday }
+enum OccurrenceKind { event, task, holiday, birthday }
 
-/// One appearance of an event, task or holiday on the calendar.
+/// One appearance of an event, task, holiday or family birthday on the
+/// calendar.
 class Occurrence {
   const Occurrence({
     required this.kind,
@@ -23,11 +25,12 @@ class Occurrence {
     this.event,
     this.task,
     this.holiday,
+    this.member,
   });
 
   final OccurrenceKind kind;
 
-  /// The event id, task id or holiday key.
+  /// The event id, task id, holiday key or family member id.
   final String sourceId;
   final String title;
 
@@ -51,6 +54,9 @@ class Occurrence {
   final EventRecord? event;
   final TaskRecord? task;
   final Holiday? holiday;
+
+  /// Whose birthday it is.
+  final FamilyMemberRecord? member;
 
   String? get category => event?.category ?? task?.category;
 
@@ -91,6 +97,7 @@ class OccurrenceService {
     Iterable<EventRecord> events = const [],
     Iterable<TaskRecord> tasks = const [],
     bool holidays = false,
+    Iterable<FamilyMemberRecord> birthdays = const [],
   }) {
     final out = <Occurrence>[
       for (final event in events)
@@ -99,6 +106,8 @@ class OccurrenceService {
         if (_taskInRange(task, from, to)) _taskOccurrence(task),
       if (holidays)
         for (final holiday in UsHolidays.between(from, to)) _holidayOccurrence(holiday),
+      for (final member in birthdays)
+        if (!member.deleted && member.birthday != null) ...birthdaysOf(member, from, to),
     ];
     return out..sort(_compare);
   }
@@ -286,6 +295,36 @@ class OccurrenceService {
     holiday: holiday,
   );
 
+  /// [member]'s birthdays from [from] to [to], worked out from the stored
+  /// birthday each year (never stored as events). Someone born on
+  /// February 29 has theirs on March 1 in other years. Nothing shows
+  /// before they were born.
+  static List<Occurrence> birthdaysOf(FamilyMemberRecord member, LocalDate from, LocalDate to) {
+    final born = member.birthday!;
+    return [
+      for (var year = from.year; year <= to.year; year++)
+        if (FamilyDates.birthdayIn(born, year) case final day
+            when !day.isBefore(from) && !day.isAfter(to) && !day.isBefore(born))
+          Occurrence(
+            kind: OccurrenceKind.birthday,
+            sourceId: member.id,
+            title: birthdayTitle(member, year),
+            occurrenceDate: day,
+            allDay: true,
+            firstDay: day,
+            lastDay: day,
+            member: member,
+          ),
+    ];
+  }
+
+  /// "Corbin turns 10" when their age is shown, otherwise "Corbin's
+  /// birthday" (and on the day they were born).
+  static String birthdayTitle(FamilyMemberRecord member, int year) {
+    final age = year - member.birthday!.year;
+    return member.showAge && age > 0 ? '${member.name} turns $age' : "${member.name}'s birthday";
+  }
+
   static bool _overlaps(Occurrence o, LocalDate from, LocalDate to) =>
       !o.lastDay.isBefore(from) && !o.firstDay.isAfter(to);
 
@@ -294,7 +333,7 @@ class OccurrenceService {
     if (byDay != 0) return byDay;
     if (a.allDay != b.allDay) return a.allDay ? -1 : 1;
     if (a.allDay) {
-      // Holidays first, then events, then tasks.
+      // Birthdays first, then holidays, tasks and events.
       final byKind = b.kind.index.compareTo(a.kind.index);
       if (byKind != 0) return byKind;
     } else {

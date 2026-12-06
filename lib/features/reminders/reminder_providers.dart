@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:life_hub/app/providers.dart';
 import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/features/calendar/calendar_providers.dart';
+import 'package:life_hub/features/family/family_providers.dart';
 import 'package:life_hub/features/reminders/domain/reminder_planner.dart';
 import 'package:life_hub/features/reminders/local_notification_scheduler.dart';
 import 'package:life_hub/features/reminders/reminder_scheduler.dart';
@@ -67,18 +68,21 @@ final nowTickProvider = StreamProvider.autoDispose.family<DateTime, Duration>((r
   yield* Stream<DateTime>.periodic(every, (_) => clock());
 });
 
-/// The planner settings, tasks and events reminders are worked out from,
+/// The planner settings, tasks, events and family birthdays reminders are
+/// worked out from,
 /// or the first error or loading state among them.
-AsyncValue<(PlannerSettings, List<TaskRecord>, List<EventRecord>)> _inputs(Ref ref) {
+AsyncValue<(PlannerSettings, List<TaskRecord>, List<EventRecord>, List<FamilyMemberRecord>)>
+_inputs(Ref ref) {
   final settings = ref.watch(plannerSettingsProvider);
   final tasks = ref.watch(allTasksProvider);
   final events = ref.watch(allEventsProvider);
-  for (final v in [settings, tasks, events]) {
+  final members = ref.watch(familyMembersProvider);
+  for (final v in [settings, tasks, events, members]) {
     if (v.hasError) return AsyncValue.error(v.error!, v.stackTrace!);
   }
-  final (s, t, e) = (settings.value, tasks.value, events.value);
-  if (s == null || t == null || e == null) return const AsyncValue.loading();
-  return AsyncValue.data((s, t, e));
+  final (s, t, e, m) = (settings.value, tasks.value, events.value, members.value);
+  if (s == null || t == null || e == null || m == null) return const AsyncValue.loading();
+  return AsyncValue.data((s, t, e, m));
 }
 
 /// The reminders to hand to the phone, worked out again when tasks,
@@ -88,7 +92,7 @@ final scheduledRemindersProvider = Provider.autoDispose<AsyncValue<List<PlannedR
   return _inputs(ref).whenData(
     (v) => now == null
         ? const <PlannedReminder>[]
-        : ReminderPlanner(v.$1).plan(tasks: v.$2, events: v.$3, now: now),
+        : ReminderPlanner(v.$1).plan(tasks: v.$2, events: v.$3, members: v.$4, now: now),
   );
 });
 
@@ -120,6 +124,7 @@ final reminderCenterProvider = Provider.autoDispose<AsyncValue<ReminderCenterDat
       for (final r in planner.plan(
         tasks: v.$2,
         events: v.$3,
+        members: v.$4,
         now: now,
         ahead: const Duration(days: reminderCenterDays),
       ))

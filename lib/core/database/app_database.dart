@@ -4,6 +4,7 @@ import 'package:life_hub/core/database/tables.dart';
 import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/features/calendar/data/event_tables.dart';
 import 'package:life_hub/features/daily/data/daily_tables.dart';
+import 'package:life_hub/features/family/data/activity_tables.dart';
 import 'package:life_hub/features/family/data/family_tables.dart';
 import 'package:life_hub/features/lists/data/list_tables.dart';
 import 'package:life_hub/features/notes/data/note_tables.dart';
@@ -13,6 +14,7 @@ import 'package:life_hub/features/weekly/data/weekly_tables.dart';
 export 'package:life_hub/core/database/tables.dart';
 export 'package:life_hub/features/calendar/data/event_tables.dart';
 export 'package:life_hub/features/daily/data/daily_tables.dart';
+export 'package:life_hub/features/family/data/activity_tables.dart';
 export 'package:life_hub/features/family/data/family_tables.dart';
 export 'package:life_hub/features/lists/data/list_tables.dart';
 export 'package:life_hub/features/notes/data/note_tables.dart';
@@ -39,6 +41,7 @@ part 'app_database.g.dart';
     DailyNotes,
     NoteAttachments,
     FamilyMembers,
+    Activities,
     FileCache,
     Outbox,
     SyncCursors,
@@ -50,7 +53,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   /// Version 2 (Step 1.1): categories, tags and tasks.
   static const _tasksVersion = 2;
@@ -85,6 +88,10 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   /// Version 12 (Step 2.1): family member profiles.
   static const _familyVersion = 12;
 
+  /// Version 13 (Step 2.2): activity seasons, event types and birthday
+  /// reminders.
+  static const _familyCalendarVersion = 13;
+
   /// Every table that syncs with the server. Each table's name is its
   /// server collection's name. Add new synced tables here.
   /// Listed so that records other records link to come first.
@@ -93,6 +100,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     categories,
     taskTags,
     familyMembers,
+    activities,
     tasks,
     calendarEvents,
     userSettings,
@@ -124,6 +132,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     'daily_notes': {'tomorrow_reminders'},
     'user_settings': {'default_reminder_minutes', 'notifications', 'dashboard_layout'},
     'family_members': {'activities', 'contacts', 'dashboard_fields'},
+    'activities': {'schedule', 'coach', 'reminder_minutes'},
   };
 
   /// The synced table for a collection name, or null.
@@ -210,6 +219,16 @@ class AppDatabase extends _$AppDatabase implements LocalData {
         await m.addColumn(userSettings, userSettings.dashboardQuote);
       }
       if (from < _familyVersion) await m.createTable(familyMembers);
+      if (from < _familyCalendarVersion) {
+        // Tables created above already have the new columns.
+        if (from >= _eventsVersion) {
+          await m.addColumn(calendarEvents, calendarEvents.eventType);
+        }
+        if (from >= _familyVersion) {
+          await m.addColumn(familyMembers, familyMembers.birthdayReminder);
+        }
+        await m.createTable(activities);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -232,9 +251,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
 
   /// A value from [SyncMeta], or null.
   Future<String?> readMeta(String key) async {
-    final row = await (select(
-      syncMeta,
-    )..where((m) => m.key.equals(key))).getSingleOrNull();
+    final row = await (select(syncMeta)..where((m) => m.key.equals(key))).getSingleOrNull();
     return row?.value;
   }
 
@@ -243,9 +260,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     if (value == null) {
       await (delete(syncMeta)..where((m) => m.key.equals(key))).go();
     } else {
-      await into(
-        syncMeta,
-      ).insertOnConflictUpdate(SyncMetaCompanion.insert(key: key, value: value));
+      await into(syncMeta).insertOnConflictUpdate(SyncMetaCompanion.insert(key: key, value: value));
     }
   }
 }

@@ -158,39 +158,51 @@ final categoryColorsProvider =
       };
     });
 
-/// The category of [occurrence] given [colors] (holidays are Holidays).
+/// The category of [occurrence] given [colors] (holidays are Holidays,
+/// birthdays Family).
 PlannerCategory? categoryOf(
   Occurrence occurrence,
   Map<String, PlannerCategory> colors,
-) => occurrence.kind == OccurrenceKind.holiday
-    ? PlannerCategory.holidays
-    : colors[occurrence.category];
+) => switch (occurrence.kind) {
+  OccurrenceKind.holiday => PlannerCategory.holidays,
+  OccurrenceKind.birthday => PlannerCategory.family,
+  _ => colors[occurrence.category],
+};
 
-/// The days the current view covers.
-final visibleRangeProvider = Provider.autoDispose<DateRange>((ref) {
-  final state = ref.watch(calendarViewProvider);
-  final weekStart = ref.watch(weekStartProvider).weekday;
+/// The days [state]'s view covers.
+DateRange rangeOf(CalendarViewState state, int weekStart) {
   if (state.view == CalendarView.week) {
     final days = CalendarLayout.weekDays(state.focused, weekStart);
     return (from: days.first, to: days.last);
   }
   final days = CalendarLayout.monthGridDays(state.focused, weekStart);
   return (from: days.first, to: days.last);
-});
+}
 
-/// What the calendar shows in the current view, with the filters applied.
-final visibleOccurrencesProvider =
-    Provider.autoDispose<AsyncValue<List<Occurrence>>>((ref) {
-      final range = ref.watch(visibleRangeProvider);
-      final filters = ref.watch(calendarViewProvider.select((s) => s.filters));
-      final colors = ref.watch(categoryColorsProvider);
-      return ref
-          .watch(occurrencesProvider(range))
-          .whenData(
-            (all) => CalendarFilter.apply(
-              all,
-              filters,
-              (o) => categoryOf(o, colors),
-            ),
-          );
-    });
+/// One calendar built from the Monthly page's parts: its own view state
+/// (month, selected day, view) and its own filters. The Monthly page is
+/// [CalendarScope.main]; the Family Calendar is another.
+class CalendarScope {
+  const CalendarScope({required this.view, required this.filter});
+
+  final NotifierProvider<CalendarViewController, CalendarViewState> view;
+
+  /// This calendar's filters, applied to everything in a range.
+  final List<Occurrence> Function(WidgetRef ref, List<Occurrence> all) filter;
+
+  /// The Monthly page: its category chips.
+  static final main = CalendarScope(view: calendarViewProvider, filter: _mainFilter);
+
+  static List<Occurrence> _mainFilter(WidgetRef ref, List<Occurrence> all) {
+    final filters = ref.watch(calendarViewProvider.select((s) => s.filters));
+    final colors = ref.watch(categoryColorsProvider);
+    return CalendarFilter.apply(all, filters, (o) => categoryOf(o, colors));
+  }
+
+  /// What [ref]'s calendar shows in its current view, filtered.
+  AsyncValue<List<Occurrence>> visible(WidgetRef ref) {
+    final state = ref.watch(view);
+    final range = rangeOf(state, ref.watch(weekStartProvider).weekday);
+    return ref.watch(occurrencesProvider(range)).whenData((all) => filter(ref, all));
+  }
+}

@@ -64,3 +64,26 @@ TaskRecord testTask({
   sortOrder: 0,
   reminderMinutes: reminders,
 );
+
+FamilyMemberRecord testMember({
+  String id = 'person000000001',
+  String name = 'Corbin',
+  LocalDate? birthday,
+  bool showAge = false,
+  int? birthdayReminder,
+  bool deleted = false,
+}) => FamilyMemberRecord(
+  id: id,
+  owner: 'user00000000001',
+  deleted: deleted,
+  clientUpdated: DateTime.utc(2026, 12, 4),
+  syncState: SyncState.synced,
+  name: name,
+  photo: '',
+  birthday: birthday,
+  showAge: showAge,
+  activities: const [],
+  contacts: const [],
+  sortOrder: 1,
+  birthdayReminder: birthdayReminder,
+);

@@ -99,12 +99,13 @@ class ReminderPlanner {
     required Iterable<TaskRecord> tasks,
     required Iterable<EventRecord> events,
     required DateTime now,
+    Iterable<FamilyMemberRecord> members = const [],
     Duration ahead = window,
   }) {
     final from = tz.TZDateTime.from(now, _zone);
     final until = from.add(ahead);
     final out = [
-      for (final r in _itemReminders(tasks, events, from, until))
+      for (final r in _itemReminders(tasks, events, members, from, until))
         if (r.at.isAfter(from) && !r.at.isAfter(until)) r,
       ..._prompts(from, until),
     ]..sort((a, b) => a.at.compareTo(b.at) != 0 ? a.at.compareTo(b.at) : a.key.compareTo(b.key));
@@ -118,9 +119,14 @@ class ReminderPlanner {
   Iterable<PlannedReminder> _itemReminders(
     Iterable<TaskRecord> tasks,
     Iterable<EventRecord> events,
+    Iterable<FamilyMemberRecord> members,
     tz.TZDateTime from,
     tz.TZDateTime until,
   ) sync* {
+    final birthdays = [
+      for (final m in members)
+        if (!m.deleted && m.birthday != null && m.birthdayReminder != null) m,
+    ];
     final today = LocalDate(from.year, from.month, from.day);
     final last = LocalDate(until.year, until.month, until.day);
     // A reminder a day or more ahead of its item: look past the window's
@@ -128,6 +134,7 @@ class ReminderPlanner {
     final longest = [
       for (final t in tasks) ...t.reminderMinutes,
       for (final e in events) ...e.reminderMinutes,
+      for (final m in birthdays) m.birthdayReminder!,
     ].fold<int>(0, (a, b) => b > a ? b : a);
     final occurrences = OccurrenceService(displayZone: settings.timeZone).expand(
       from: today.addDays(-1),
@@ -140,12 +147,18 @@ class ReminderPlanner {
         for (final t in tasks)
           if (!t.deleted && t.status.isOpen && t.reminderMinutes.isNotEmpty) t,
       ],
+      birthdays: birthdays,
     );
     for (final o in occurrences) {
-      final minutes = o.task?.reminderMinutes ?? o.event?.reminderMinutes ?? const <int>[];
+      final birthday = o.member?.birthdayReminder;
+      final minutes =
+          o.task?.reminderMinutes ??
+          o.event?.reminderMinutes ??
+          (birthday == null ? const <int>[] : [birthday]);
       if (minutes.isEmpty) continue;
       final kind = switch (o.kind) {
         OccurrenceKind.task => ReminderKind.task,
+        OccurrenceKind.birthday => ReminderKind.birthday,
         _ => switch (o.event?.linkedType) {
           LinkedType.appointment => ReminderKind.appointment,
           LinkedType.bill => ReminderKind.bill,

@@ -11,6 +11,7 @@ import 'package:life_hub/app/widgets/empty_state.dart';
 import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/features/family/domain/family_logic.dart';
+import 'package:life_hub/features/family/family_calendar_view.dart';
 import 'package:life_hub/features/family/family_providers.dart';
 import 'package:life_hub/features/family/member_detail.dart';
 import 'package:life_hub/features/family/member_editor.dart';
@@ -21,15 +22,23 @@ import 'package:material_ui/material_ui.dart';
 /// The Family page: everyone's profile cards in a grid; a profile opens as
 /// its own screen (`/family/<id>`, so the back button returns to the grid).
 class FamilyPage extends ConsumerWidget {
-  const FamilyPage({this.memberId, super.key});
+  const FamilyPage({this.memberId, this.calendar = false, super.key});
 
   static const addLabel = 'Add family member';
+  static const peopleLabel = 'People';
+  static const calendarLabel = 'Calendar';
 
   /// The route of one profile.
   static String pathOf(String id) => '${AppSection.family.path}/$id';
 
+  /// The route of the Family Calendar.
+  static final calendarPath = '${AppSection.family.path}/calendar';
+
   /// The profile open, from the route.
   final String? memberId;
+
+  /// Shows the Family Calendar instead of the profile cards.
+  final bool calendar;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -78,32 +87,59 @@ class FamilyPage extends ConsumerWidget {
               ),
           ],
         ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(pad, 0, pad, AppSpacing.md),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(
+                  value: false,
+                  icon: Icon(Icons.people_outline),
+                  label: Text(peopleLabel),
+                ),
+                ButtonSegment(
+                  value: true,
+                  icon: Icon(Icons.calendar_month_outlined),
+                  label: Text(calendarLabel),
+                ),
+              ],
+              selected: {calendar},
+              onSelectionChanged: (s) =>
+                  context.go(s.first ? calendarPath : AppSection.family.path),
+            ),
+          ),
+        ),
         Expanded(
-          child: switch (list) {
-            null => const Center(child: CircularProgressIndicator()),
-            [] => Center(
-              child: EmptyState(
-                icon: AppSection.family.icon,
-                message: AppSection.family.emptyMessage,
-                actionLabel: addLabel,
-                onAction: () => unawaited(add()),
-              ),
-            ),
-            final members => GridView.builder(
-              padding: EdgeInsets.fromLTRB(pad, 0, pad, AppSpacing.lg),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: AppSizes.familyCardMaxWidth,
-                mainAxisExtent: FamilyCard.height,
-                crossAxisSpacing: AppSpacing.md,
-                mainAxisSpacing: AppSpacing.md,
-              ),
-              itemCount: members.length,
-              itemBuilder: (context, i) => FamilyCard(
-                member: members[i],
-                onTap: () => context.go(pathOf(members[i].id)),
-              ),
-            ),
-          },
+          child: calendar
+              ? const FamilyCalendarView()
+              : switch (list) {
+                  null => const Center(child: CircularProgressIndicator()),
+                  [] => Center(
+                    child: EmptyState(
+                      icon: AppSection.family.icon,
+                      message: AppSection.family.emptyMessage,
+                      actionLabel: addLabel,
+                      onAction: () => unawaited(add()),
+                    ),
+                  ),
+                  final members => GridView.builder(
+                    padding: EdgeInsets.fromLTRB(pad, 0, pad, AppSpacing.lg),
+                    gridDelegate:
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: AppSizes.familyCardMaxWidth,
+                          mainAxisExtent: FamilyCard.height,
+                          crossAxisSpacing: AppSpacing.md,
+                          mainAxisSpacing: AppSpacing.md,
+                        ),
+                    itemCount: members.length,
+                    itemBuilder: (context, i) => FamilyCard(
+                      member: members[i],
+                      onTap: () => context.go(pathOf(members[i].id)),
+                    ),
+                  ),
+                },
         ),
       ],
     );

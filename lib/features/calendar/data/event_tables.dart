@@ -12,7 +12,10 @@ enum LinkedType {
   bill('bill'),
   meal('meal'),
   workout('workout'),
-  memory('memory');
+  memory('memory'),
+
+  /// Made from an activity season's schedule (Step 2.2).
+  activity('activity');
 
   const LinkedType(this.wire);
 
@@ -22,6 +25,26 @@ enum LinkedType {
 String _linkedWire(LinkedType t) => t.wire;
 
 const linkedTypeConverter = WireEnumConverter<LinkedType>(LinkedType.values, _linkedWire);
+
+/// What kind of event it is, for the Family Calendar's type filters.
+enum EventType {
+  school('school', 'School'),
+  practice('practice', 'Practice'),
+  game('game', 'Game'),
+  performance('performance', 'Performance'),
+  competition('competition', 'Competition'),
+  appointment('appointment', 'Appointment'),
+  trip('trip', 'Trip');
+
+  const EventType(this.wire, this.label);
+
+  final String wire;
+  final String label;
+}
+
+String _eventTypeWire(EventType t) => t.wire;
+
+const eventTypeConverter = WireEnumConverter<EventType>(EventType.values, _eventTypeWire);
 
 /// A list of plain dates stored as a JSON array of "YYYY-MM-DD".
 class DateListConverter extends TypeConverter<List<LocalDate>, String> {
@@ -91,6 +114,9 @@ class CalendarEvents extends Table with OwnedRecord {
 
   /// ...and the occurrence date it replaces.
   TextColumn get originalDate => text().map(const LocalDateConverter()).nullable()();
+
+  /// School, practice, game... (Step 2.2); null for none.
+  TextColumn get eventType => text().map(eventTypeConverter).nullable()();
 }
 
 /// The planner's settings: one row per owner (see UserSettingsRepository).

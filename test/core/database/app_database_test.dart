@@ -51,6 +51,10 @@ Future<void> dropSettingsColumns(AppDatabase db) async {
 Future<void> dropDashboardColumns(AppDatabase db) =>
     db.customStatement('ALTER TABLE user_settings DROP COLUMN dashboard_quote');
 
+/// Takes away the events column added at version 13 (Step 2.2).
+Future<void> dropEventType(AppDatabase db) =>
+    db.customStatement('ALTER TABLE events DROP COLUMN event_type');
+
 void main() {
   test('a version 1 database (before tasks) gains the task tables and keeps its data',
       () async {
@@ -198,6 +202,7 @@ void main() {
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_start');
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_end');
     await dropSettingsColumns(db);
+    await dropEventType(db);
     await db.customStatement('PRAGMA user_version = 3');
     await db.close();
 
@@ -253,6 +258,7 @@ void main() {
     await db.customStatement('ALTER TABLE notes DROP COLUMN links');
     await dropListColumns(db);
     await dropSettingsColumns(db);
+    await dropEventType(db);
     await db.customStatement('PRAGMA user_version = 4');
     await db.close();
 
@@ -287,6 +293,7 @@ void main() {
     await db.customStatement('ALTER TABLE notes DROP COLUMN links');
     await dropListColumns(db);
     await dropSettingsColumns(db);
+    await dropEventType(db);
     await db.customStatement('PRAGMA user_version = 5');
     await db.close();
 
@@ -331,6 +338,7 @@ void main() {
     await db.customStatement('ALTER TABLE notes DROP COLUMN links');
     await dropListColumns(db);
     await dropSettingsColumns(db);
+    await dropEventType(db);
     await db.customStatement('PRAGMA user_version = 6');
     await db.close();
 
@@ -376,6 +384,7 @@ void main() {
     );
     await dropListColumns(db);
     await dropSettingsColumns(db);
+    await dropEventType(db);
     await db.customStatement('PRAGMA user_version = 7');
     await db.close();
 
@@ -418,6 +427,7 @@ void main() {
       "('itemaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'listaaaaaaaaaa1', 'Milk', '2')",
     );
     await dropSettingsColumns(db);
+    await dropEventType(db);
     await db.customStatement('PRAGMA user_version = 8');
     await db.close();
 
@@ -447,6 +457,7 @@ void main() {
       'INSERT INTO user_settings (id, owner, client_updated, time_zone, week_start) VALUES '
       "('settingsaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Europe/London', 'monday')",
     );
+    await dropEventType(db);
     await db.customStatement('PRAGMA user_version = 9');
     await db.close();
 
@@ -477,6 +488,7 @@ void main() {
       "('settingsaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Europe/London', "
       "'Sam', '{\"cards\":[]}')",
     );
+    await dropEventType(db);
     await db.customStatement('PRAGMA user_version = 10');
     await db.close();
 
@@ -503,6 +515,7 @@ void main() {
       'INSERT INTO tasks (id, owner, client_updated, title) VALUES '
       "('taskaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Kept')",
     );
+    await dropEventType(db);
     await db.customStatement('PRAGMA user_version = 11');
     await db.close();
 
@@ -527,6 +540,53 @@ void main() {
     expect(member.activities, isEmpty);
   });
 
+  test('a version 12 database (before seasons) gains them, keeping events and people', () async {
+    final dir = await Directory.systemTemp.createTemp('life_hub_db');
+    addTearDown(() async {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // Left for the system to clean up.
+      }
+    });
+    final file = File('${dir.path}/app.sqlite');
+
+    var db = AppDatabase(NativeDatabase(file));
+    await db.customStatement('DROP TABLE activities');
+    await dropEventType(db);
+    await db.customStatement('ALTER TABLE family_members DROP COLUMN birthday_reminder');
+    await db.customStatement(
+      'INSERT INTO events (id, owner, client_updated, title, start_date) VALUES '
+      "('eventaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Recital', '2026-12-12')",
+    );
+    await db.customStatement(
+      'INSERT INTO family_members (id, owner, client_updated, name) VALUES '
+      "('membaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Corbin')",
+    );
+    await db.customStatement('PRAGMA user_version = 12');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    final event = await db.select(db.calendarEvents).getSingle();
+    expect((event.title, event.eventType), ('Recital', null));
+    final member = await db.select(db.familyMembers).getSingle();
+    expect((member.name, member.birthdayReminder), ('Corbin', null));
+    await db.into(db.activities).insert(
+      ActivitiesCompanion.insert(
+        id: 'actaaaaaaaaaaa1',
+        owner: 'user00000000001',
+        clientUpdated: DateTime.utc(2026, 12, 4),
+        name: 'Baseball',
+        seasonStart: LocalDate(2027, 3, 1),
+        seasonEnd: LocalDate(2027, 5, 31),
+      ),
+    );
+    final season = await db.select(db.activities).getSingle();
+    expect((season.name, season.coach), ('Baseball', null));
+    expect(season.schedule, isEmpty);
+  });
+
   test('categories, tags and tasks sync, and are cleared on sign-out', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
@@ -537,6 +597,7 @@ void main() {
         'categories',
         'tags',
         'family_members',
+        'activities',
         'tasks',
         'events',
         'user_settings',

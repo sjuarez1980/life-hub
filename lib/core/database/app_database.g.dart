@@ -3431,6 +3431,15 @@ class $CalendarEventsTable extends CalendarEvents
         requiredDuringInsert: false,
       ).withConverter<LocalDate?>($CalendarEventsTable.$converteroriginalDaten);
   @override
+  late final GeneratedColumnWithTypeConverter<EventType?, String> eventType =
+      GeneratedColumn<String>(
+        'event_type',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<EventType?>($CalendarEventsTable.$convertereventTypen);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     owner,
@@ -3456,6 +3465,7 @@ class $CalendarEventsTable extends CalendarEvents
     timeZone,
     seriesId,
     originalDate,
+    eventType,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3701,6 +3711,12 @@ class $CalendarEventsTable extends CalendarEvents
           data['${effectivePrefix}original_date'],
         ),
       ),
+      eventType: $CalendarEventsTable.$convertereventTypen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}event_type'],
+        ),
+      ),
     );
   }
 
@@ -3729,6 +3745,10 @@ class $CalendarEventsTable extends CalendarEvents
       const LocalDateConverter();
   static TypeConverter<LocalDate?, String?> $converteroriginalDaten =
       NullAwareTypeConverter.wrap($converteroriginalDate);
+  static TypeConverter<EventType, String> $convertereventType =
+      eventTypeConverter;
+  static TypeConverter<EventType?, String?> $convertereventTypen =
+      NullAwareTypeConverter.wrap($convertereventType);
 }
 
 class EventRecord extends DataClass implements Insertable<EventRecord> {
@@ -3781,6 +3801,9 @@ class EventRecord extends DataClass implements Insertable<EventRecord> {
 
   /// ...and the occurrence date it replaces.
   final LocalDate? originalDate;
+
+  /// School, practice, game... (Step 2.2); null for none.
+  final EventType? eventType;
   const EventRecord({
     required this.id,
     required this.owner,
@@ -3806,6 +3829,7 @@ class EventRecord extends DataClass implements Insertable<EventRecord> {
     this.timeZone,
     this.seriesId,
     this.originalDate,
+    this.eventType,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3884,6 +3908,11 @@ class EventRecord extends DataClass implements Insertable<EventRecord> {
         $CalendarEventsTable.$converteroriginalDaten.toSql(originalDate),
       );
     }
+    if (!nullToAbsent || eventType != null) {
+      map['event_type'] = Variable<String>(
+        $CalendarEventsTable.$convertereventTypen.toSql(eventType),
+      );
+    }
     return map;
   }
 
@@ -3941,6 +3970,9 @@ class EventRecord extends DataClass implements Insertable<EventRecord> {
       originalDate: originalDate == null && nullToAbsent
           ? const Value.absent()
           : Value(originalDate),
+      eventType: eventType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(eventType),
     );
   }
 
@@ -3978,6 +4010,7 @@ class EventRecord extends DataClass implements Insertable<EventRecord> {
       timeZone: serializer.fromJson<String?>(json['timeZone']),
       seriesId: serializer.fromJson<String?>(json['seriesId']),
       originalDate: serializer.fromJson<LocalDate?>(json['originalDate']),
+      eventType: serializer.fromJson<EventType?>(json['eventType']),
     );
   }
   @override
@@ -4010,6 +4043,7 @@ class EventRecord extends DataClass implements Insertable<EventRecord> {
       'timeZone': serializer.toJson<String?>(timeZone),
       'seriesId': serializer.toJson<String?>(seriesId),
       'originalDate': serializer.toJson<LocalDate?>(originalDate),
+      'eventType': serializer.toJson<EventType?>(eventType),
     };
   }
 
@@ -4038,6 +4072,7 @@ class EventRecord extends DataClass implements Insertable<EventRecord> {
     Value<String?> timeZone = const Value.absent(),
     Value<String?> seriesId = const Value.absent(),
     Value<LocalDate?> originalDate = const Value.absent(),
+    Value<EventType?> eventType = const Value.absent(),
   }) => EventRecord(
     id: id ?? this.id,
     owner: owner ?? this.owner,
@@ -4065,6 +4100,7 @@ class EventRecord extends DataClass implements Insertable<EventRecord> {
     timeZone: timeZone.present ? timeZone.value : this.timeZone,
     seriesId: seriesId.present ? seriesId.value : this.seriesId,
     originalDate: originalDate.present ? originalDate.value : this.originalDate,
+    eventType: eventType.present ? eventType.value : this.eventType,
   );
   EventRecord copyWithCompanion(CalendarEventsCompanion data) {
     return EventRecord(
@@ -4106,6 +4142,7 @@ class EventRecord extends DataClass implements Insertable<EventRecord> {
       originalDate: data.originalDate.present
           ? data.originalDate.value
           : this.originalDate,
+      eventType: data.eventType.present ? data.eventType.value : this.eventType,
     );
   }
 
@@ -4135,7 +4172,8 @@ class EventRecord extends DataClass implements Insertable<EventRecord> {
           ..write('linkedId: $linkedId, ')
           ..write('timeZone: $timeZone, ')
           ..write('seriesId: $seriesId, ')
-          ..write('originalDate: $originalDate')
+          ..write('originalDate: $originalDate, ')
+          ..write('eventType: $eventType')
           ..write(')'))
         .toString();
   }
@@ -4166,6 +4204,7 @@ class EventRecord extends DataClass implements Insertable<EventRecord> {
     timeZone,
     seriesId,
     originalDate,
+    eventType,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -4194,7 +4233,8 @@ class EventRecord extends DataClass implements Insertable<EventRecord> {
           other.linkedId == this.linkedId &&
           other.timeZone == this.timeZone &&
           other.seriesId == this.seriesId &&
-          other.originalDate == this.originalDate);
+          other.originalDate == this.originalDate &&
+          other.eventType == this.eventType);
 }
 
 class CalendarEventsCompanion extends UpdateCompanion<EventRecord> {
@@ -4222,6 +4262,7 @@ class CalendarEventsCompanion extends UpdateCompanion<EventRecord> {
   final Value<String?> timeZone;
   final Value<String?> seriesId;
   final Value<LocalDate?> originalDate;
+  final Value<EventType?> eventType;
   final Value<int> rowid;
   const CalendarEventsCompanion({
     this.id = const Value.absent(),
@@ -4248,6 +4289,7 @@ class CalendarEventsCompanion extends UpdateCompanion<EventRecord> {
     this.timeZone = const Value.absent(),
     this.seriesId = const Value.absent(),
     this.originalDate = const Value.absent(),
+    this.eventType = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CalendarEventsCompanion.insert({
@@ -4275,6 +4317,7 @@ class CalendarEventsCompanion extends UpdateCompanion<EventRecord> {
     this.timeZone = const Value.absent(),
     this.seriesId = const Value.absent(),
     this.originalDate = const Value.absent(),
+    this.eventType = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        owner = Value(owner),
@@ -4306,6 +4349,7 @@ class CalendarEventsCompanion extends UpdateCompanion<EventRecord> {
     Expression<String>? timeZone,
     Expression<String>? seriesId,
     Expression<String>? originalDate,
+    Expression<String>? eventType,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4333,6 +4377,7 @@ class CalendarEventsCompanion extends UpdateCompanion<EventRecord> {
       if (timeZone != null) 'time_zone': timeZone,
       if (seriesId != null) 'series_id': seriesId,
       if (originalDate != null) 'original_date': originalDate,
+      if (eventType != null) 'event_type': eventType,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4362,6 +4407,7 @@ class CalendarEventsCompanion extends UpdateCompanion<EventRecord> {
     Value<String?>? timeZone,
     Value<String?>? seriesId,
     Value<LocalDate?>? originalDate,
+    Value<EventType?>? eventType,
     Value<int>? rowid,
   }) {
     return CalendarEventsCompanion(
@@ -4389,6 +4435,7 @@ class CalendarEventsCompanion extends UpdateCompanion<EventRecord> {
       timeZone: timeZone ?? this.timeZone,
       seriesId: seriesId ?? this.seriesId,
       originalDate: originalDate ?? this.originalDate,
+      eventType: eventType ?? this.eventType,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4486,6 +4533,11 @@ class CalendarEventsCompanion extends UpdateCompanion<EventRecord> {
         $CalendarEventsTable.$converteroriginalDaten.toSql(originalDate.value),
       );
     }
+    if (eventType.present) {
+      map['event_type'] = Variable<String>(
+        $CalendarEventsTable.$convertereventTypen.toSql(eventType.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4519,6 +4571,7 @@ class CalendarEventsCompanion extends UpdateCompanion<EventRecord> {
           ..write('timeZone: $timeZone, ')
           ..write('seriesId: $seriesId, ')
           ..write('originalDate: $originalDate, ')
+          ..write('eventType: $eventType, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10894,6 +10947,17 @@ class $FamilyMembersTable extends FamilyMembers
       ).withConverter<Set<DashboardField>?>(
         $FamilyMembersTable.$converterdashboardFieldsn,
       );
+  static const VerificationMeta _birthdayReminderMeta = const VerificationMeta(
+    'birthdayReminder',
+  );
+  @override
+  late final GeneratedColumn<int> birthdayReminder = GeneratedColumn<int>(
+    'birthday_reminder',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -10916,6 +10980,7 @@ class $FamilyMembersTable extends FamilyMembers
     notes,
     sortOrder,
     dashboardFields,
+    birthdayReminder,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -11030,6 +11095,15 @@ class $FamilyMembersTable extends FamilyMembers
         sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
       );
     }
+    if (data.containsKey('birthday_reminder')) {
+      context.handle(
+        _birthdayReminderMeta,
+        birthdayReminder.isAcceptableOrUnknown(
+          data['birthday_reminder']!,
+          _birthdayReminderMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -11129,6 +11203,10 @@ class $FamilyMembersTable extends FamilyMembers
           data['${effectivePrefix}dashboard_fields'],
         ),
       ),
+      birthdayReminder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}birthday_reminder'],
+      ),
     );
   }
 
@@ -11202,6 +11280,10 @@ class FamilyMemberRecord extends DataClass
   /// What the Dashboard's Family card shows besides the name; null means
   /// [DashboardField.defaults].
   final Set<DashboardField>? dashboardFields;
+
+  /// Minutes before the birthday (from 9 AM on the day) to remind; null
+  /// for no reminder (Step 2.2).
+  final int? birthdayReminder;
   const FamilyMemberRecord({
     required this.id,
     required this.owner,
@@ -11223,6 +11305,7 @@ class FamilyMemberRecord extends DataClass
     this.notes,
     required this.sortOrder,
     this.dashboardFields,
+    this.birthdayReminder,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -11281,6 +11364,9 @@ class FamilyMemberRecord extends DataClass
         $FamilyMembersTable.$converterdashboardFieldsn.toSql(dashboardFields),
       );
     }
+    if (!nullToAbsent || birthdayReminder != null) {
+      map['birthday_reminder'] = Variable<int>(birthdayReminder);
+    }
     return map;
   }
 
@@ -11324,6 +11410,9 @@ class FamilyMemberRecord extends DataClass
       dashboardFields: dashboardFields == null && nullToAbsent
           ? const Value.absent()
           : Value(dashboardFields),
+      birthdayReminder: birthdayReminder == null && nullToAbsent
+          ? const Value.absent()
+          : Value(birthdayReminder),
     );
   }
 
@@ -11357,6 +11446,7 @@ class FamilyMemberRecord extends DataClass
       dashboardFields: serializer.fromJson<Set<DashboardField>?>(
         json['dashboardFields'],
       ),
+      birthdayReminder: serializer.fromJson<int?>(json['birthdayReminder']),
     );
   }
   @override
@@ -11387,6 +11477,7 @@ class FamilyMemberRecord extends DataClass
       'dashboardFields': serializer.toJson<Set<DashboardField>?>(
         dashboardFields,
       ),
+      'birthdayReminder': serializer.toJson<int?>(birthdayReminder),
     };
   }
 
@@ -11411,6 +11502,7 @@ class FamilyMemberRecord extends DataClass
     Value<String?> notes = const Value.absent(),
     double? sortOrder,
     Value<Set<DashboardField>?> dashboardFields = const Value.absent(),
+    Value<int?> birthdayReminder = const Value.absent(),
   }) => FamilyMemberRecord(
     id: id ?? this.id,
     owner: owner ?? this.owner,
@@ -11436,6 +11528,9 @@ class FamilyMemberRecord extends DataClass
     dashboardFields: dashboardFields.present
         ? dashboardFields.value
         : this.dashboardFields,
+    birthdayReminder: birthdayReminder.present
+        ? birthdayReminder.value
+        : this.birthdayReminder,
   );
   FamilyMemberRecord copyWithCompanion(FamilyMembersCompanion data) {
     return FamilyMemberRecord(
@@ -11467,6 +11562,9 @@ class FamilyMemberRecord extends DataClass
       dashboardFields: data.dashboardFields.present
           ? data.dashboardFields.value
           : this.dashboardFields,
+      birthdayReminder: data.birthdayReminder.present
+          ? data.birthdayReminder.value
+          : this.birthdayReminder,
     );
   }
 
@@ -11492,13 +11590,14 @@ class FamilyMemberRecord extends DataClass
           ..write('contacts: $contacts, ')
           ..write('notes: $notes, ')
           ..write('sortOrder: $sortOrder, ')
-          ..write('dashboardFields: $dashboardFields')
+          ..write('dashboardFields: $dashboardFields, ')
+          ..write('birthdayReminder: $birthdayReminder')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     owner,
     deleted,
@@ -11519,7 +11618,8 @@ class FamilyMemberRecord extends DataClass
     notes,
     sortOrder,
     dashboardFields,
-  );
+    birthdayReminder,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -11543,7 +11643,8 @@ class FamilyMemberRecord extends DataClass
           other.contacts == this.contacts &&
           other.notes == this.notes &&
           other.sortOrder == this.sortOrder &&
-          other.dashboardFields == this.dashboardFields);
+          other.dashboardFields == this.dashboardFields &&
+          other.birthdayReminder == this.birthdayReminder);
 }
 
 class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
@@ -11567,6 +11668,7 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
   final Value<String?> notes;
   final Value<double> sortOrder;
   final Value<Set<DashboardField>?> dashboardFields;
+  final Value<int?> birthdayReminder;
   final Value<int> rowid;
   const FamilyMembersCompanion({
     this.id = const Value.absent(),
@@ -11589,6 +11691,7 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
     this.notes = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.dashboardFields = const Value.absent(),
+    this.birthdayReminder = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   FamilyMembersCompanion.insert({
@@ -11612,6 +11715,7 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
     this.notes = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.dashboardFields = const Value.absent(),
+    this.birthdayReminder = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        owner = Value(owner),
@@ -11638,6 +11742,7 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
     Expression<String>? notes,
     Expression<double>? sortOrder,
     Expression<String>? dashboardFields,
+    Expression<int>? birthdayReminder,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -11661,6 +11766,7 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
       if (notes != null) 'notes': notes,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (dashboardFields != null) 'dashboard_fields': dashboardFields,
+      if (birthdayReminder != null) 'birthday_reminder': birthdayReminder,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -11686,6 +11792,7 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
     Value<String?>? notes,
     Value<double>? sortOrder,
     Value<Set<DashboardField>?>? dashboardFields,
+    Value<int?>? birthdayReminder,
     Value<int>? rowid,
   }) {
     return FamilyMembersCompanion(
@@ -11709,6 +11816,7 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
       notes: notes ?? this.notes,
       sortOrder: sortOrder ?? this.sortOrder,
       dashboardFields: dashboardFields ?? this.dashboardFields,
+      birthdayReminder: birthdayReminder ?? this.birthdayReminder,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -11788,6 +11896,9 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
         ),
       );
     }
+    if (birthdayReminder.present) {
+      map['birthday_reminder'] = Variable<int>(birthdayReminder.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -11817,6 +11928,1013 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
           ..write('notes: $notes, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('dashboardFields: $dashboardFields, ')
+          ..write('birthdayReminder: $birthdayReminder, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ActivitiesTable extends Activities
+    with TableInfo<$ActivitiesTable, ActivityRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ActivitiesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 15,
+      maxTextLength: 15,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerMeta = const VerificationMeta('owner');
+  @override
+  late final GeneratedColumn<String> owner = GeneratedColumn<String>(
+    'owner',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _clientUpdatedMeta = const VerificationMeta(
+    'clientUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> clientUpdated =
+      GeneratedColumn<DateTime>(
+        'client_updated',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _serverUpdatedMeta = const VerificationMeta(
+    'serverUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> serverUpdated =
+      GeneratedColumn<DateTime>(
+        'server_updated',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<SyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(SyncState.pending.name),
+      ).withConverter<SyncState>($ActivitiesTable.$convertersyncState);
+  static const VerificationMeta _personIdMeta = const VerificationMeta(
+    'personId',
+  );
+  @override
+  late final GeneratedColumn<String> personId = GeneratedColumn<String>(
+    'person_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<LocalDate, String> seasonStart =
+      GeneratedColumn<String>(
+        'season_start',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<LocalDate>($ActivitiesTable.$converterseasonStart);
+  @override
+  late final GeneratedColumnWithTypeConverter<LocalDate, String> seasonEnd =
+      GeneratedColumn<String>(
+        'season_end',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<LocalDate>($ActivitiesTable.$converterseasonEnd);
+  @override
+  late final GeneratedColumnWithTypeConverter<List<ScheduleSlot>, String>
+  schedule = GeneratedColumn<String>(
+    'schedule',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  ).withConverter<List<ScheduleSlot>>($ActivitiesTable.$converterschedule);
+  static const VerificationMeta _locationMeta = const VerificationMeta(
+    'location',
+  );
+  @override
+  late final GeneratedColumn<String> location = GeneratedColumn<String>(
+    'location',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<FamilyContact?, String> coach =
+      GeneratedColumn<String>(
+        'coach',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<FamilyContact?>($ActivitiesTable.$convertercoachn);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<int>, String>
+  reminderMinutes = GeneratedColumn<String>(
+    'reminder_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  ).withConverter<List<int>>($ActivitiesTable.$converterreminderMinutes);
+  static const VerificationMeta _packingListIdMeta = const VerificationMeta(
+    'packingListId',
+  );
+  @override
+  late final GeneratedColumn<String> packingListId = GeneratedColumn<String>(
+    'packing_list_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    personId,
+    name,
+    seasonStart,
+    seasonEnd,
+    schedule,
+    location,
+    coach,
+    notes,
+    category,
+    reminderMinutes,
+    packingListId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'activities';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ActivityRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner')) {
+      context.handle(
+        _ownerMeta,
+        owner.isAcceptableOrUnknown(data['owner']!, _ownerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('client_updated')) {
+      context.handle(
+        _clientUpdatedMeta,
+        clientUpdated.isAcceptableOrUnknown(
+          data['client_updated']!,
+          _clientUpdatedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_clientUpdatedMeta);
+    }
+    if (data.containsKey('server_updated')) {
+      context.handle(
+        _serverUpdatedMeta,
+        serverUpdated.isAcceptableOrUnknown(
+          data['server_updated']!,
+          _serverUpdatedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('person_id')) {
+      context.handle(
+        _personIdMeta,
+        personId.isAcceptableOrUnknown(data['person_id']!, _personIdMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('location')) {
+      context.handle(
+        _locationMeta,
+        location.isAcceptableOrUnknown(data['location']!, _locationMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    }
+    if (data.containsKey('packing_list_id')) {
+      context.handle(
+        _packingListIdMeta,
+        packingListId.isAcceptableOrUnknown(
+          data['packing_list_id']!,
+          _packingListIdMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ActivityRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ActivityRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      owner: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      clientUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}client_updated'],
+      )!,
+      serverUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}server_updated'],
+      ),
+      syncState: $ActivitiesTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      personId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}person_id'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      seasonStart: $ActivitiesTable.$converterseasonStart.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}season_start'],
+        )!,
+      ),
+      seasonEnd: $ActivitiesTable.$converterseasonEnd.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}season_end'],
+        )!,
+      ),
+      schedule: $ActivitiesTable.$converterschedule.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}schedule'],
+        )!,
+      ),
+      location: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}location'],
+      ),
+      coach: $ActivitiesTable.$convertercoachn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}coach'],
+        ),
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      ),
+      reminderMinutes: $ActivitiesTable.$converterreminderMinutes.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}reminder_minutes'],
+        )!,
+      ),
+      packingListId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}packing_list_id'],
+      ),
+    );
+  }
+
+  @override
+  $ActivitiesTable createAlias(String alias) {
+    return $ActivitiesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SyncState, String, String> $convertersyncState =
+      const EnumNameConverter<SyncState>(SyncState.values);
+  static TypeConverter<LocalDate, String> $converterseasonStart =
+      const LocalDateConverter();
+  static TypeConverter<LocalDate, String> $converterseasonEnd =
+      const LocalDateConverter();
+  static TypeConverter<List<ScheduleSlot>, String> $converterschedule =
+      const ScheduleConverter();
+  static TypeConverter<FamilyContact, String> $convertercoach =
+      const CoachConverter();
+  static TypeConverter<FamilyContact?, String?> $convertercoachn =
+      NullAwareTypeConverter.wrap($convertercoach);
+  static TypeConverter<List<int>, String> $converterreminderMinutes =
+      const IntListConverter();
+}
+
+class ActivityRecord extends DataClass implements Insertable<ActivityRecord> {
+  /// 15 characters, a–z and 0–9, made on the device (see newLocalId) so
+  /// PocketBase accepts it as the record id.
+  final String id;
+
+  /// The account id, or the local profile id in device-only mode.
+  final String owner;
+
+  /// Soft delete: the record stays until the deletion has reached the
+  /// server, so other devices learn about it.
+  final bool deleted;
+
+  /// When this record last changed on a device (UTC).
+  final DateTime clientUpdated;
+
+  /// The server's `updated` time when this device last saw the record
+  /// (UTC); null until it has reached the server.
+  final DateTime? serverUpdated;
+  final SyncState syncState;
+
+  /// The family member.
+  final String? personId;
+  final String name;
+  final LocalDate seasonStart;
+  final LocalDate seasonEnd;
+  final List<ScheduleSlot> schedule;
+  final String? location;
+  final FamilyContact? coach;
+  final String? notes;
+
+  /// A category id for its events.
+  final String? category;
+
+  /// Reminders for its events, minutes before.
+  final List<int> reminderMinutes;
+
+  /// A list to take along (usually a packing list).
+  final String? packingListId;
+  const ActivityRecord({
+    required this.id,
+    required this.owner,
+    required this.deleted,
+    required this.clientUpdated,
+    this.serverUpdated,
+    required this.syncState,
+    this.personId,
+    required this.name,
+    required this.seasonStart,
+    required this.seasonEnd,
+    required this.schedule,
+    this.location,
+    this.coach,
+    this.notes,
+    this.category,
+    required this.reminderMinutes,
+    this.packingListId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner'] = Variable<String>(owner);
+    map['deleted'] = Variable<bool>(deleted);
+    map['client_updated'] = Variable<DateTime>(clientUpdated);
+    if (!nullToAbsent || serverUpdated != null) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $ActivitiesTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    if (!nullToAbsent || personId != null) {
+      map['person_id'] = Variable<String>(personId);
+    }
+    map['name'] = Variable<String>(name);
+    {
+      map['season_start'] = Variable<String>(
+        $ActivitiesTable.$converterseasonStart.toSql(seasonStart),
+      );
+    }
+    {
+      map['season_end'] = Variable<String>(
+        $ActivitiesTable.$converterseasonEnd.toSql(seasonEnd),
+      );
+    }
+    {
+      map['schedule'] = Variable<String>(
+        $ActivitiesTable.$converterschedule.toSql(schedule),
+      );
+    }
+    if (!nullToAbsent || location != null) {
+      map['location'] = Variable<String>(location);
+    }
+    if (!nullToAbsent || coach != null) {
+      map['coach'] = Variable<String>(
+        $ActivitiesTable.$convertercoachn.toSql(coach),
+      );
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || category != null) {
+      map['category'] = Variable<String>(category);
+    }
+    {
+      map['reminder_minutes'] = Variable<String>(
+        $ActivitiesTable.$converterreminderMinutes.toSql(reminderMinutes),
+      );
+    }
+    if (!nullToAbsent || packingListId != null) {
+      map['packing_list_id'] = Variable<String>(packingListId);
+    }
+    return map;
+  }
+
+  ActivitiesCompanion toCompanion(bool nullToAbsent) {
+    return ActivitiesCompanion(
+      id: Value(id),
+      owner: Value(owner),
+      deleted: Value(deleted),
+      clientUpdated: Value(clientUpdated),
+      serverUpdated: serverUpdated == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverUpdated),
+      syncState: Value(syncState),
+      personId: personId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(personId),
+      name: Value(name),
+      seasonStart: Value(seasonStart),
+      seasonEnd: Value(seasonEnd),
+      schedule: Value(schedule),
+      location: location == null && nullToAbsent
+          ? const Value.absent()
+          : Value(location),
+      coach: coach == null && nullToAbsent
+          ? const Value.absent()
+          : Value(coach),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      category: category == null && nullToAbsent
+          ? const Value.absent()
+          : Value(category),
+      reminderMinutes: Value(reminderMinutes),
+      packingListId: packingListId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(packingListId),
+    );
+  }
+
+  factory ActivityRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ActivityRecord(
+      id: serializer.fromJson<String>(json['id']),
+      owner: serializer.fromJson<String>(json['owner']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      clientUpdated: serializer.fromJson<DateTime>(json['clientUpdated']),
+      serverUpdated: serializer.fromJson<DateTime?>(json['serverUpdated']),
+      syncState: $ActivitiesTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      personId: serializer.fromJson<String?>(json['personId']),
+      name: serializer.fromJson<String>(json['name']),
+      seasonStart: serializer.fromJson<LocalDate>(json['seasonStart']),
+      seasonEnd: serializer.fromJson<LocalDate>(json['seasonEnd']),
+      schedule: serializer.fromJson<List<ScheduleSlot>>(json['schedule']),
+      location: serializer.fromJson<String?>(json['location']),
+      coach: serializer.fromJson<FamilyContact?>(json['coach']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      category: serializer.fromJson<String?>(json['category']),
+      reminderMinutes: serializer.fromJson<List<int>>(json['reminderMinutes']),
+      packingListId: serializer.fromJson<String?>(json['packingListId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner': serializer.toJson<String>(owner),
+      'deleted': serializer.toJson<bool>(deleted),
+      'clientUpdated': serializer.toJson<DateTime>(clientUpdated),
+      'serverUpdated': serializer.toJson<DateTime?>(serverUpdated),
+      'syncState': serializer.toJson<String>(
+        $ActivitiesTable.$convertersyncState.toJson(syncState),
+      ),
+      'personId': serializer.toJson<String?>(personId),
+      'name': serializer.toJson<String>(name),
+      'seasonStart': serializer.toJson<LocalDate>(seasonStart),
+      'seasonEnd': serializer.toJson<LocalDate>(seasonEnd),
+      'schedule': serializer.toJson<List<ScheduleSlot>>(schedule),
+      'location': serializer.toJson<String?>(location),
+      'coach': serializer.toJson<FamilyContact?>(coach),
+      'notes': serializer.toJson<String?>(notes),
+      'category': serializer.toJson<String?>(category),
+      'reminderMinutes': serializer.toJson<List<int>>(reminderMinutes),
+      'packingListId': serializer.toJson<String?>(packingListId),
+    };
+  }
+
+  ActivityRecord copyWith({
+    String? id,
+    String? owner,
+    bool? deleted,
+    DateTime? clientUpdated,
+    Value<DateTime?> serverUpdated = const Value.absent(),
+    SyncState? syncState,
+    Value<String?> personId = const Value.absent(),
+    String? name,
+    LocalDate? seasonStart,
+    LocalDate? seasonEnd,
+    List<ScheduleSlot>? schedule,
+    Value<String?> location = const Value.absent(),
+    Value<FamilyContact?> coach = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    Value<String?> category = const Value.absent(),
+    List<int>? reminderMinutes,
+    Value<String?> packingListId = const Value.absent(),
+  }) => ActivityRecord(
+    id: id ?? this.id,
+    owner: owner ?? this.owner,
+    deleted: deleted ?? this.deleted,
+    clientUpdated: clientUpdated ?? this.clientUpdated,
+    serverUpdated: serverUpdated.present
+        ? serverUpdated.value
+        : this.serverUpdated,
+    syncState: syncState ?? this.syncState,
+    personId: personId.present ? personId.value : this.personId,
+    name: name ?? this.name,
+    seasonStart: seasonStart ?? this.seasonStart,
+    seasonEnd: seasonEnd ?? this.seasonEnd,
+    schedule: schedule ?? this.schedule,
+    location: location.present ? location.value : this.location,
+    coach: coach.present ? coach.value : this.coach,
+    notes: notes.present ? notes.value : this.notes,
+    category: category.present ? category.value : this.category,
+    reminderMinutes: reminderMinutes ?? this.reminderMinutes,
+    packingListId: packingListId.present
+        ? packingListId.value
+        : this.packingListId,
+  );
+  ActivityRecord copyWithCompanion(ActivitiesCompanion data) {
+    return ActivityRecord(
+      id: data.id.present ? data.id.value : this.id,
+      owner: data.owner.present ? data.owner.value : this.owner,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      clientUpdated: data.clientUpdated.present
+          ? data.clientUpdated.value
+          : this.clientUpdated,
+      serverUpdated: data.serverUpdated.present
+          ? data.serverUpdated.value
+          : this.serverUpdated,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      personId: data.personId.present ? data.personId.value : this.personId,
+      name: data.name.present ? data.name.value : this.name,
+      seasonStart: data.seasonStart.present
+          ? data.seasonStart.value
+          : this.seasonStart,
+      seasonEnd: data.seasonEnd.present ? data.seasonEnd.value : this.seasonEnd,
+      schedule: data.schedule.present ? data.schedule.value : this.schedule,
+      location: data.location.present ? data.location.value : this.location,
+      coach: data.coach.present ? data.coach.value : this.coach,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      category: data.category.present ? data.category.value : this.category,
+      reminderMinutes: data.reminderMinutes.present
+          ? data.reminderMinutes.value
+          : this.reminderMinutes,
+      packingListId: data.packingListId.present
+          ? data.packingListId.value
+          : this.packingListId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivityRecord(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('personId: $personId, ')
+          ..write('name: $name, ')
+          ..write('seasonStart: $seasonStart, ')
+          ..write('seasonEnd: $seasonEnd, ')
+          ..write('schedule: $schedule, ')
+          ..write('location: $location, ')
+          ..write('coach: $coach, ')
+          ..write('notes: $notes, ')
+          ..write('category: $category, ')
+          ..write('reminderMinutes: $reminderMinutes, ')
+          ..write('packingListId: $packingListId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    personId,
+    name,
+    seasonStart,
+    seasonEnd,
+    schedule,
+    location,
+    coach,
+    notes,
+    category,
+    reminderMinutes,
+    packingListId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ActivityRecord &&
+          other.id == this.id &&
+          other.owner == this.owner &&
+          other.deleted == this.deleted &&
+          other.clientUpdated == this.clientUpdated &&
+          other.serverUpdated == this.serverUpdated &&
+          other.syncState == this.syncState &&
+          other.personId == this.personId &&
+          other.name == this.name &&
+          other.seasonStart == this.seasonStart &&
+          other.seasonEnd == this.seasonEnd &&
+          other.schedule == this.schedule &&
+          other.location == this.location &&
+          other.coach == this.coach &&
+          other.notes == this.notes &&
+          other.category == this.category &&
+          other.reminderMinutes == this.reminderMinutes &&
+          other.packingListId == this.packingListId);
+}
+
+class ActivitiesCompanion extends UpdateCompanion<ActivityRecord> {
+  final Value<String> id;
+  final Value<String> owner;
+  final Value<bool> deleted;
+  final Value<DateTime> clientUpdated;
+  final Value<DateTime?> serverUpdated;
+  final Value<SyncState> syncState;
+  final Value<String?> personId;
+  final Value<String> name;
+  final Value<LocalDate> seasonStart;
+  final Value<LocalDate> seasonEnd;
+  final Value<List<ScheduleSlot>> schedule;
+  final Value<String?> location;
+  final Value<FamilyContact?> coach;
+  final Value<String?> notes;
+  final Value<String?> category;
+  final Value<List<int>> reminderMinutes;
+  final Value<String?> packingListId;
+  final Value<int> rowid;
+  const ActivitiesCompanion({
+    this.id = const Value.absent(),
+    this.owner = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.clientUpdated = const Value.absent(),
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.personId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.seasonStart = const Value.absent(),
+    this.seasonEnd = const Value.absent(),
+    this.schedule = const Value.absent(),
+    this.location = const Value.absent(),
+    this.coach = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.category = const Value.absent(),
+    this.reminderMinutes = const Value.absent(),
+    this.packingListId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ActivitiesCompanion.insert({
+    required String id,
+    required String owner,
+    this.deleted = const Value.absent(),
+    required DateTime clientUpdated,
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.personId = const Value.absent(),
+    required String name,
+    required LocalDate seasonStart,
+    required LocalDate seasonEnd,
+    this.schedule = const Value.absent(),
+    this.location = const Value.absent(),
+    this.coach = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.category = const Value.absent(),
+    this.reminderMinutes = const Value.absent(),
+    this.packingListId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       owner = Value(owner),
+       clientUpdated = Value(clientUpdated),
+       name = Value(name),
+       seasonStart = Value(seasonStart),
+       seasonEnd = Value(seasonEnd);
+  static Insertable<ActivityRecord> custom({
+    Expression<String>? id,
+    Expression<String>? owner,
+    Expression<bool>? deleted,
+    Expression<DateTime>? clientUpdated,
+    Expression<DateTime>? serverUpdated,
+    Expression<String>? syncState,
+    Expression<String>? personId,
+    Expression<String>? name,
+    Expression<String>? seasonStart,
+    Expression<String>? seasonEnd,
+    Expression<String>? schedule,
+    Expression<String>? location,
+    Expression<String>? coach,
+    Expression<String>? notes,
+    Expression<String>? category,
+    Expression<String>? reminderMinutes,
+    Expression<String>? packingListId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (owner != null) 'owner': owner,
+      if (deleted != null) 'deleted': deleted,
+      if (clientUpdated != null) 'client_updated': clientUpdated,
+      if (serverUpdated != null) 'server_updated': serverUpdated,
+      if (syncState != null) 'sync_state': syncState,
+      if (personId != null) 'person_id': personId,
+      if (name != null) 'name': name,
+      if (seasonStart != null) 'season_start': seasonStart,
+      if (seasonEnd != null) 'season_end': seasonEnd,
+      if (schedule != null) 'schedule': schedule,
+      if (location != null) 'location': location,
+      if (coach != null) 'coach': coach,
+      if (notes != null) 'notes': notes,
+      if (category != null) 'category': category,
+      if (reminderMinutes != null) 'reminder_minutes': reminderMinutes,
+      if (packingListId != null) 'packing_list_id': packingListId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ActivitiesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? owner,
+    Value<bool>? deleted,
+    Value<DateTime>? clientUpdated,
+    Value<DateTime?>? serverUpdated,
+    Value<SyncState>? syncState,
+    Value<String?>? personId,
+    Value<String>? name,
+    Value<LocalDate>? seasonStart,
+    Value<LocalDate>? seasonEnd,
+    Value<List<ScheduleSlot>>? schedule,
+    Value<String?>? location,
+    Value<FamilyContact?>? coach,
+    Value<String?>? notes,
+    Value<String?>? category,
+    Value<List<int>>? reminderMinutes,
+    Value<String?>? packingListId,
+    Value<int>? rowid,
+  }) {
+    return ActivitiesCompanion(
+      id: id ?? this.id,
+      owner: owner ?? this.owner,
+      deleted: deleted ?? this.deleted,
+      clientUpdated: clientUpdated ?? this.clientUpdated,
+      serverUpdated: serverUpdated ?? this.serverUpdated,
+      syncState: syncState ?? this.syncState,
+      personId: personId ?? this.personId,
+      name: name ?? this.name,
+      seasonStart: seasonStart ?? this.seasonStart,
+      seasonEnd: seasonEnd ?? this.seasonEnd,
+      schedule: schedule ?? this.schedule,
+      location: location ?? this.location,
+      coach: coach ?? this.coach,
+      notes: notes ?? this.notes,
+      category: category ?? this.category,
+      reminderMinutes: reminderMinutes ?? this.reminderMinutes,
+      packingListId: packingListId ?? this.packingListId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (owner.present) {
+      map['owner'] = Variable<String>(owner.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (clientUpdated.present) {
+      map['client_updated'] = Variable<DateTime>(clientUpdated.value);
+    }
+    if (serverUpdated.present) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $ActivitiesTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (personId.present) {
+      map['person_id'] = Variable<String>(personId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (seasonStart.present) {
+      map['season_start'] = Variable<String>(
+        $ActivitiesTable.$converterseasonStart.toSql(seasonStart.value),
+      );
+    }
+    if (seasonEnd.present) {
+      map['season_end'] = Variable<String>(
+        $ActivitiesTable.$converterseasonEnd.toSql(seasonEnd.value),
+      );
+    }
+    if (schedule.present) {
+      map['schedule'] = Variable<String>(
+        $ActivitiesTable.$converterschedule.toSql(schedule.value),
+      );
+    }
+    if (location.present) {
+      map['location'] = Variable<String>(location.value);
+    }
+    if (coach.present) {
+      map['coach'] = Variable<String>(
+        $ActivitiesTable.$convertercoachn.toSql(coach.value),
+      );
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (reminderMinutes.present) {
+      map['reminder_minutes'] = Variable<String>(
+        $ActivitiesTable.$converterreminderMinutes.toSql(reminderMinutes.value),
+      );
+    }
+    if (packingListId.present) {
+      map['packing_list_id'] = Variable<String>(packingListId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivitiesCompanion(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('personId: $personId, ')
+          ..write('name: $name, ')
+          ..write('seasonStart: $seasonStart, ')
+          ..write('seasonEnd: $seasonEnd, ')
+          ..write('schedule: $schedule, ')
+          ..write('location: $location, ')
+          ..write('coach: $coach, ')
+          ..write('notes: $notes, ')
+          ..write('category: $category, ')
+          ..write('reminderMinutes: $reminderMinutes, ')
+          ..write('packingListId: $packingListId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -13541,6 +14659,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $FamilyMembersTable familyMembers = $FamilyMembersTable(this);
+  late final $ActivitiesTable activities = $ActivitiesTable(this);
   late final $FileCacheTable fileCache = $FileCacheTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncCursorsTable syncCursors = $SyncCursorsTable(this);
@@ -13564,6 +14683,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     dailyNotes,
     noteAttachments,
     familyMembers,
+    activities,
     fileCache,
     outbox,
     syncCursors,
@@ -15046,6 +16166,7 @@ typedef $$CalendarEventsTableCreateCompanionBuilder =
       Value<String?> timeZone,
       Value<String?> seriesId,
       Value<LocalDate?> originalDate,
+      Value<EventType?> eventType,
       Value<int> rowid,
     });
 typedef $$CalendarEventsTableUpdateCompanionBuilder =
@@ -15074,6 +16195,7 @@ typedef $$CalendarEventsTableUpdateCompanionBuilder =
       Value<String?> timeZone,
       Value<String?> seriesId,
       Value<LocalDate?> originalDate,
+      Value<EventType?> eventType,
       Value<int> rowid,
     });
 
@@ -15212,6 +16334,12 @@ class $$CalendarEventsTableFilterComposer
     column: $table.originalDate,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<EventType?, EventType, String> get eventType =>
+      $composableBuilder(
+        column: $table.eventType,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 }
 
 class $$CalendarEventsTableOrderingComposer
@@ -15342,6 +16470,11 @@ class $$CalendarEventsTableOrderingComposer
     column: $table.originalDate,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get eventType => $composableBuilder(
+    column: $table.eventType,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CalendarEventsTableAnnotationComposer
@@ -15442,6 +16575,9 @@ class $$CalendarEventsTableAnnotationComposer
         column: $table.originalDate,
         builder: (column) => column,
       );
+
+  GeneratedColumnWithTypeConverter<EventType?, String> get eventType =>
+      $composableBuilder(column: $table.eventType, builder: (column) => column);
 }
 
 class $$CalendarEventsTableTableManager
@@ -15501,6 +16637,7 @@ class $$CalendarEventsTableTableManager
                 Value<String?> timeZone = const Value.absent(),
                 Value<String?> seriesId = const Value.absent(),
                 Value<LocalDate?> originalDate = const Value.absent(),
+                Value<EventType?> eventType = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CalendarEventsCompanion(
                 id: id,
@@ -15527,6 +16664,7 @@ class $$CalendarEventsTableTableManager
                 timeZone: timeZone,
                 seriesId: seriesId,
                 originalDate: originalDate,
+                eventType: eventType,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -15555,6 +16693,7 @@ class $$CalendarEventsTableTableManager
                 Value<String?> timeZone = const Value.absent(),
                 Value<String?> seriesId = const Value.absent(),
                 Value<LocalDate?> originalDate = const Value.absent(),
+                Value<EventType?> eventType = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CalendarEventsCompanion.insert(
                 id: id,
@@ -15581,6 +16720,7 @@ class $$CalendarEventsTableTableManager
                 timeZone: timeZone,
                 seriesId: seriesId,
                 originalDate: originalDate,
+                eventType: eventType,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -18453,6 +19593,7 @@ typedef $$FamilyMembersTableCreateCompanionBuilder =
       Value<String?> notes,
       Value<double> sortOrder,
       Value<Set<DashboardField>?> dashboardFields,
+      Value<int?> birthdayReminder,
       Value<int> rowid,
     });
 typedef $$FamilyMembersTableUpdateCompanionBuilder =
@@ -18477,6 +19618,7 @@ typedef $$FamilyMembersTableUpdateCompanionBuilder =
       Value<String?> notes,
       Value<double> sortOrder,
       Value<Set<DashboardField>?> dashboardFields,
+      Value<int?> birthdayReminder,
       Value<int> rowid,
     });
 
@@ -18601,6 +19743,11 @@ class $$FamilyMembersTableFilterComposer
     column: $table.dashboardFields,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
+
+  ColumnFilters<int> get birthdayReminder => $composableBuilder(
+    column: $table.birthdayReminder,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$FamilyMembersTableOrderingComposer
@@ -18711,6 +19858,11 @@ class $$FamilyMembersTableOrderingComposer
     column: $table.dashboardFields,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get birthdayReminder => $composableBuilder(
+    column: $table.birthdayReminder,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FamilyMembersTableAnnotationComposer
@@ -18791,6 +19943,11 @@ class $$FamilyMembersTableAnnotationComposer
     column: $table.dashboardFields,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get birthdayReminder => $composableBuilder(
+    column: $table.birthdayReminder,
+    builder: (column) => column,
+  );
 }
 
 class $$FamilyMembersTableTableManager
@@ -18849,6 +20006,7 @@ class $$FamilyMembersTableTableManager
                 Value<double> sortOrder = const Value.absent(),
                 Value<Set<DashboardField>?> dashboardFields =
                     const Value.absent(),
+                Value<int?> birthdayReminder = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FamilyMembersCompanion(
                 id: id,
@@ -18871,6 +20029,7 @@ class $$FamilyMembersTableTableManager
                 notes: notes,
                 sortOrder: sortOrder,
                 dashboardFields: dashboardFields,
+                birthdayReminder: birthdayReminder,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -18896,6 +20055,7 @@ class $$FamilyMembersTableTableManager
                 Value<double> sortOrder = const Value.absent(),
                 Value<Set<DashboardField>?> dashboardFields =
                     const Value.absent(),
+                Value<int?> birthdayReminder = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FamilyMembersCompanion.insert(
                 id: id,
@@ -18918,6 +20078,7 @@ class $$FamilyMembersTableTableManager
                 notes: notes,
                 sortOrder: sortOrder,
                 dashboardFields: dashboardFields,
+                birthdayReminder: birthdayReminder,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -18952,6 +20113,459 @@ typedef $$FamilyMembersTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $FamilyMembersTable, FamilyMemberRecord>,
       ),
       FamilyMemberRecord,
+      PrefetchHooks Function()
+    >;
+typedef $$ActivitiesTableCreateCompanionBuilder = ActivitiesCompanion Function({
+  required String id,
+  required String owner,
+  Value<bool> deleted,
+  required DateTime clientUpdated,
+  Value<DateTime?> serverUpdated,
+  Value<SyncState> syncState,
+  Value<String?> personId,
+  required String name,
+  required LocalDate seasonStart,
+  required LocalDate seasonEnd,
+  Value<List<ScheduleSlot>> schedule,
+  Value<String?> location,
+  Value<FamilyContact?> coach,
+  Value<String?> notes,
+  Value<String?> category,
+  Value<List<int>> reminderMinutes,
+  Value<String?> packingListId,
+  Value<int> rowid,
+});
+typedef $$ActivitiesTableUpdateCompanionBuilder = ActivitiesCompanion Function({
+  Value<String> id,
+  Value<String> owner,
+  Value<bool> deleted,
+  Value<DateTime> clientUpdated,
+  Value<DateTime?> serverUpdated,
+  Value<SyncState> syncState,
+  Value<String?> personId,
+  Value<String> name,
+  Value<LocalDate> seasonStart,
+  Value<LocalDate> seasonEnd,
+  Value<List<ScheduleSlot>> schedule,
+  Value<String?> location,
+  Value<FamilyContact?> coach,
+  Value<String?> notes,
+  Value<String?> category,
+  Value<List<int>> reminderMinutes,
+  Value<String?> packingListId,
+  Value<int> rowid,
+});
+
+class $$ActivitiesTableFilterComposer
+    extends Composer<_$AppDatabase, $ActivitiesTable> {
+  $$ActivitiesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SyncState, SyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get personId => $composableBuilder(
+    column: $table.personId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<LocalDate, LocalDate, String>
+  get seasonStart => $composableBuilder(
+    column: $table.seasonStart,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<LocalDate, LocalDate, String> get seasonEnd =>
+      $composableBuilder(
+        column: $table.seasonEnd,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<List<ScheduleSlot>, List<ScheduleSlot>, String>
+  get schedule => $composableBuilder(
+    column: $table.schedule,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get location => $composableBuilder(
+    column: $table.location,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<FamilyContact?, FamilyContact, String>
+  get coach => $composableBuilder(
+    column: $table.coach,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<int>, List<int>, String>
+  get reminderMinutes => $composableBuilder(
+    column: $table.reminderMinutes,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get packingListId => $composableBuilder(
+    column: $table.packingListId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ActivitiesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ActivitiesTable> {
+  $$ActivitiesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get personId => $composableBuilder(
+    column: $table.personId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get seasonStart => $composableBuilder(
+    column: $table.seasonStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get seasonEnd => $composableBuilder(
+    column: $table.seasonEnd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get schedule => $composableBuilder(
+    column: $table.schedule,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get location => $composableBuilder(
+    column: $table.location,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get coach => $composableBuilder(
+    column: $table.coach,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reminderMinutes => $composableBuilder(
+    column: $table.reminderMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get packingListId => $composableBuilder(
+    column: $table.packingListId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ActivitiesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ActivitiesTable> {
+  $$ActivitiesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get owner =>
+      $composableBuilder(column: $table.owner, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<SyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get personId =>
+      $composableBuilder(column: $table.personId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<LocalDate, String> get seasonStart =>
+      $composableBuilder(
+        column: $table.seasonStart,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<LocalDate, String> get seasonEnd =>
+      $composableBuilder(column: $table.seasonEnd, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<ScheduleSlot>, String> get schedule =>
+      $composableBuilder(column: $table.schedule, builder: (column) => column);
+
+  GeneratedColumn<String> get location =>
+      $composableBuilder(column: $table.location, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<FamilyContact?, String> get coach =>
+      $composableBuilder(column: $table.coach, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<int>, String> get reminderMinutes =>
+      $composableBuilder(
+        column: $table.reminderMinutes,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get packingListId => $composableBuilder(
+    column: $table.packingListId,
+    builder: (column) => column,
+  );
+}
+
+class $$ActivitiesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ActivitiesTable,
+          ActivityRecord,
+          $$ActivitiesTableFilterComposer,
+          $$ActivitiesTableOrderingComposer,
+          $$ActivitiesTableAnnotationComposer,
+          $$ActivitiesTableCreateCompanionBuilder,
+          $$ActivitiesTableUpdateCompanionBuilder,
+          (
+            ActivityRecord,
+            BaseReferences<_$AppDatabase, $ActivitiesTable, ActivityRecord>,
+          ),
+          ActivityRecord,
+          PrefetchHooks Function()
+        > {
+  $$ActivitiesTableTableManager(_$AppDatabase db, $ActivitiesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ActivitiesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ActivitiesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ActivitiesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> owner = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<DateTime> clientUpdated = const Value.absent(),
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                Value<String?> personId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<LocalDate> seasonStart = const Value.absent(),
+                Value<LocalDate> seasonEnd = const Value.absent(),
+                Value<List<ScheduleSlot>> schedule = const Value.absent(),
+                Value<String?> location = const Value.absent(),
+                Value<FamilyContact?> coach = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> category = const Value.absent(),
+                Value<List<int>> reminderMinutes = const Value.absent(),
+                Value<String?> packingListId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ActivitiesCompanion(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                personId: personId,
+                name: name,
+                seasonStart: seasonStart,
+                seasonEnd: seasonEnd,
+                schedule: schedule,
+                location: location,
+                coach: coach,
+                notes: notes,
+                category: category,
+                reminderMinutes: reminderMinutes,
+                packingListId: packingListId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String owner,
+                Value<bool> deleted = const Value.absent(),
+                required DateTime clientUpdated,
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                Value<String?> personId = const Value.absent(),
+                required String name,
+                required LocalDate seasonStart,
+                required LocalDate seasonEnd,
+                Value<List<ScheduleSlot>> schedule = const Value.absent(),
+                Value<String?> location = const Value.absent(),
+                Value<FamilyContact?> coach = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> category = const Value.absent(),
+                Value<List<int>> reminderMinutes = const Value.absent(),
+                Value<String?> packingListId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ActivitiesCompanion.insert(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                personId: personId,
+                name: name,
+                seasonStart: seasonStart,
+                seasonEnd: seasonEnd,
+                schedule: schedule,
+                location: location,
+                coach: coach,
+                notes: notes,
+                category: category,
+                reminderMinutes: reminderMinutes,
+                packingListId: packingListId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ActivitiesTable, ActivityRecord>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ActivitiesTable,
+                    ActivityRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ActivitiesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ActivitiesTable,
+      ActivityRecord,
+      $$ActivitiesTableFilterComposer,
+      $$ActivitiesTableOrderingComposer,
+      $$ActivitiesTableAnnotationComposer,
+      $$ActivitiesTableCreateCompanionBuilder,
+      $$ActivitiesTableUpdateCompanionBuilder,
+      (
+        ActivityRecord,
+        BaseReferences<_$AppDatabase, $ActivitiesTable, ActivityRecord>,
+      ),
+      ActivityRecord,
       PrefetchHooks Function()
     >;
 typedef $$FileCacheTableCreateCompanionBuilder = FileCacheCompanion Function({
@@ -19965,6 +21579,8 @@ class $AppDatabaseManager {
       $$NoteAttachmentsTableTableManager(_db, _db.noteAttachments);
   $$FamilyMembersTableTableManager get familyMembers =>
       $$FamilyMembersTableTableManager(_db, _db.familyMembers);
+  $$ActivitiesTableTableManager get activities =>
+      $$ActivitiesTableTableManager(_db, _db.activities);
   $$FileCacheTableTableManager get fileCache =>
       $$FileCacheTableTableManager(_db, _db.fileCache);
   $$OutboxTableTableManager get outbox =>
