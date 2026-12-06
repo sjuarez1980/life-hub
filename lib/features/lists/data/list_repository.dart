@@ -128,6 +128,11 @@ class ListRepository {
             ..orderBy([(i) => OrderingTerm.asc(i.sortOrder), (i) => OrderingTerm.asc(i.id)]))
           .watch();
 
+  /// Every unchecked item on any list.
+  Stream<List<ListItemRecord>> watchOpenItems() => (_db.select(
+    _db.listItems,
+  )..where((i) => i.deleted.equals(false) & i.checked.equals(false))).watch();
+
   Future<List<ListItemRecord>> _items(String listId) =>
       (_db.select(_db.listItems)
             ..where((i) => i.listId.equals(listId) & i.deleted.equals(false))

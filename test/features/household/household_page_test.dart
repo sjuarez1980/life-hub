@@ -38,7 +38,7 @@ void main() {
     WidgetTester tester, {
     double width = TestWidths.expanded,
     double height = 1200,
-    String location = '/household',
+    String location = '/household/projects',
   }) async {
     db = memoryDatabase();
     addTearDown(db.close);
@@ -136,7 +136,7 @@ void main() {
       expect(find.text(r'Budget $1,250.50'), findsOneWidget);
 
       await tapIn(tester, find.byTooltip(ProjectDetail.backTooltip));
-      expect(currentPath(tester), '/household');
+      expect(currentPath(tester), '/household/projects');
       expect(find.widgetWithText(ProjectCard, 'Backsplash'), findsOneWidget);
     });
 

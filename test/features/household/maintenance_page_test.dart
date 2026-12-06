@@ -147,13 +147,13 @@ void main() {
     });
 
     testWidgets('Projects and Maintenance switch between the two', (tester) async {
-      await start(tester, location: '/household');
+      await start(tester, location: '/household/projects');
       expect(find.text(HouseholdPage.maintenanceEmpty), findsNothing);
       await tapIn(tester, find.text(HouseholdPage.maintenanceLabel));
       expect(routerOf(tester).state.uri.path, maintenanceListPath);
       expect(find.text(HouseholdPage.maintenanceEmpty), findsOneWidget);
       await tapIn(tester, find.text(HouseholdPage.projectsLabel));
-      expect(routerOf(tester).state.uri.path, '/household');
+      expect(routerOf(tester).state.uri.path, '/household/projects');
     });
 
     testWidgets('a new item from the editor opens on its own page', (tester) async {

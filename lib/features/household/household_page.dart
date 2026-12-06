@@ -8,6 +8,7 @@ import 'package:life_hub/app/shell/page_header.dart';
 import 'package:life_hub/app/theme/app_spacing.dart';
 import 'package:life_hub/app/widgets/empty_state.dart';
 import 'package:life_hub/features/household/domain/project_logic.dart';
+import 'package:life_hub/features/household/home_overview_view.dart';
 import 'package:life_hub/features/household/household_providers.dart';
 import 'package:life_hub/features/household/inventory_views.dart';
 import 'package:life_hub/features/household/maintenance_detail.dart';
@@ -24,9 +25,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// The Household page's tabs, each with its route.
 enum HouseholdTab {
-  projects('Projects', Icons.construction_outlined, '/household'),
+  overview('Overview', Icons.dashboard_outlined, '/household'),
+  projects('Projects', Icons.construction_outlined, HouseholdPaths.projects),
   maintenance('Maintenance', Icons.event_repeat_outlined, '/household/maintenance'),
-  routines('Routines', Icons.cleaning_services_outlined, '/household/routines'),
+  routines('Routines', Icons.cleaning_services_outlined, HouseholdPaths.routines),
   inventory('Inventory', Icons.inventory_2_outlined, inventoryListPath);
 
   const HouseholdTab(this.label, this.icon, this.path);
@@ -36,13 +38,13 @@ enum HouseholdTab {
   final String path;
 }
 
-/// The Home & Household page: Projects (a list by room or status, or a
+/// The Home & Household page: the Overview (`/household`), Projects (a list by room or status, or a
 /// board by status), Maintenance (recurring jobs by when they're due),
 /// Routines (a board by how often) and, when turned on in Settings, the
 /// Inventory. A project opens at `/household/projects/<id>` and a
 /// maintenance item at `/household/maintenance/<id>`.
 class HouseholdPage extends ConsumerWidget {
-  const HouseholdPage({this.projectId, this.tab = HouseholdTab.projects, this.itemId, super.key});
+  const HouseholdPage({this.projectId, this.tab = HouseholdTab.overview, this.itemId, super.key});
 
   static const addLabel = 'New project';
   static const addItemLabel = 'Add item';
@@ -97,7 +99,7 @@ class HouseholdPage extends ConsumerWidget {
         ProjectDetail(
           key: ValueKey(id),
           projectId: id,
-          onBack: () => context.go(AppSection.household.path),
+          onBack: () => context.go(HouseholdPaths.projects),
         ),
       );
     }
@@ -133,6 +135,7 @@ class HouseholdPage extends ConsumerWidget {
       ),
     );
     return switch (tab) {
+      HouseholdTab.overview => _OverviewTab(tabs: tabs),
       HouseholdTab.projects => _ProjectsTab(tabs: tabs, pad: pad),
       HouseholdTab.maintenance => _MaintenanceTab(tabs: tabs),
       HouseholdTab.routines => _RoutinesTab(tabs: tabs),
@@ -392,4 +395,20 @@ class _InventoryTab extends ConsumerWidget {
       ],
     );
   }
+}
+
+class _OverviewTab extends StatelessWidget {
+  const _OverviewTab({required this.tabs});
+
+  final Widget tabs;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const PageHeader(section: AppSection.household),
+      tabs,
+      const Expanded(child: HomeOverview()),
+    ],
+  );
 }

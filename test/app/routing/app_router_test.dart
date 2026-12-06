@@ -9,6 +9,7 @@ import 'package:life_hub/app/widgets/script_title.dart';
 import 'package:life_hub/features/calendar/monthly/monthly_page.dart';
 import 'package:life_hub/features/daily/daily_page.dart';
 import 'package:life_hub/features/dashboard/dashboard_page.dart';
+import 'package:life_hub/features/household/home_overview_view.dart';
 import 'package:life_hub/features/lists/lists_page.dart';
 import 'package:life_hub/features/notes/notes_page.dart';
 import 'package:life_hub/features/settings/settings_page.dart';
@@ -26,6 +27,7 @@ Finder pageOf(AppSection section) => switch (section) {
   AppSection.daily => find.byType(DailyPage),
   AppSection.notes => find.byType(NotesPage),
   AppSection.lists => find.byType(ListsPage),
+  AppSection.household => find.byType(HomeOverview),
   _ => find.text(section.emptyMessage),
 };
 
@@ -57,6 +59,7 @@ void main() {
         AppSection.daily,
         AppSection.notes,
         AppSection.lists,
+        AppSection.household,
       }.contains(section)) {
         expect(find.byType(EmptyState), findsOneWidget);
       }

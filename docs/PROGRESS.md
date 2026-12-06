@@ -267,6 +267,14 @@
 - [x] Tests: due logic per frequency (weekdays, month-end clamp, seasons across the year end), routines for a day, dots and streaks, labels, warranties ending soon and their reminders (off when the inventory or the switch is off), repository (validation, one completion per day, delete with history, inventory receipts), sync, board at 400/700/1280/1920, Daily Household tick and untick, inventory hidden until enabled, inventory editor and receipt, reminder center, backend validation and owner isolation, upgrade from 16
 - [ ] Not checked on a real phone yet; receipt picking was tested with a fake picker only; a receipt can be replaced but not removed without deleting the item
 
+### Step 2.7 — Home & Household overview
+
+- [x] Overview is now the first tab and the landing page of Home & Household (`/household`); Projects moved to `/household/projects` (projects still open at `/household/projects/<id>`). No backend or database changes
+- [x] Six cards, each with a friendly empty state and a link to its full page: Active projects (in progress, then planned, nearest target first, with progress bars), Tasks due this week (open Home tasks due by the end of the week from Settings, overdue first, ticked off with one tap), Upcoming maintenance (next 30 days, overdue first), Household shopping (unchecked items on Shopping and Home projects lists, by list, ticked off with one tap), Cleaning schedule (today's routines with one-tap complete, and weekly and monthly routines due later this week) and Seasonal reminders (this season's seasonal routines and maintenance due later in the season)
+- [x] Layout: one column on compact windows, two on medium, three on expanded, up to 1400px wide; long cards show five rows then "N more"
+- [x] Tests: overview logic (week end by week start, active project order, tasks due, maintenance window, shopping lists and items, routines later this week, seasonal reminders, day labels), page at 400/700/1280/1920 empty and filled, ticking tasks, shopping items and routines, links to projects, maintenance and tabs, golden snapshots (compact, medium, expanded; empty and filled)
+- [ ] Not checked on a real phone yet
+
 ## Phase 3 — Personal management
 
 ## Phase 4 — Health and fitness
