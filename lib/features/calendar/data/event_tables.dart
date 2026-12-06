@@ -161,4 +161,7 @@ class UserSettings extends Table with OwnedRecord {
 
   /// The line at the foot of the Dashboard; empty means the default.
   TextColumn get dashboardQuote => text().withDefault(const Constant(''))();
+
+  /// Whether the home inventory shows (it is hidden until turned on).
+  BoolColumn get showInventory => boolean().withDefault(const Constant(false))();
 }

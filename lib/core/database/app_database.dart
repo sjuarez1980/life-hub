@@ -8,6 +8,7 @@ import 'package:life_hub/features/family/data/activity_tables.dart';
 import 'package:life_hub/features/family/data/family_tables.dart';
 import 'package:life_hub/features/household/data/home_project_tables.dart';
 import 'package:life_hub/features/household/data/maintenance_tables.dart';
+import 'package:life_hub/features/household/data/routine_tables.dart';
 import 'package:life_hub/features/lists/data/list_tables.dart';
 import 'package:life_hub/features/notes/data/note_tables.dart';
 import 'package:life_hub/features/tasks/data/task_tables.dart';
@@ -20,6 +21,7 @@ export 'package:life_hub/features/family/data/activity_tables.dart';
 export 'package:life_hub/features/family/data/family_tables.dart';
 export 'package:life_hub/features/household/data/home_project_tables.dart';
 export 'package:life_hub/features/household/data/maintenance_tables.dart';
+export 'package:life_hub/features/household/data/routine_tables.dart';
 export 'package:life_hub/features/lists/data/list_tables.dart';
 export 'package:life_hub/features/notes/data/note_tables.dart';
 export 'package:life_hub/features/tasks/data/task_tables.dart';
@@ -51,6 +53,9 @@ part 'app_database.g.dart';
     MaintenanceItems,
     MaintenanceLogs,
     MaintenanceReceipts,
+    Routines,
+    RoutineCompletions,
+    InventoryItems,
     FileCache,
     Outbox,
     SyncCursors,
@@ -62,7 +67,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   /// Version 2 (Step 1.1): categories, tags and tasks.
   static const _tasksVersion = 2;
@@ -106,6 +111,10 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   /// Version 16 (Step 2.5): home maintenance items, logs and receipts.
   static const _maintenanceVersion = 16;
 
+  /// Version 17 (Step 2.6): routines, their completions, the inventory
+  /// and the setting that shows it.
+  static const _routinesVersion = 17;
+
   /// Every table that syncs with the server. Each table's name is its
   /// server collection's name. Add new synced tables here.
   /// Listed so that records other records link to come first.
@@ -118,6 +127,9 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     homeProjects,
     maintenanceItems,
     maintenanceLogs,
+    routines,
+    routineCompletions,
+    inventoryItems,
     tasks,
     calendarEvents,
     userSettings,
@@ -141,6 +153,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     'family_members': {'photo'},
     'project_photos': {'file'},
     'maintenance_receipts': {'file'},
+    'inventory_items': {'receipt'},
   };
 
   /// JSON fields per collection: stored locally as JSON text, sent to the
@@ -154,6 +167,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     'user_settings': {'default_reminder_minutes', 'notifications', 'dashboard_layout'},
     'family_members': {'activities', 'contacts', 'dashboard_fields', 'school_info'},
     'activities': {'schedule', 'coach', 'reminder_minutes'},
+    'routines': {'days', 'seasons'},
   };
 
   /// The synced table for a collection name, or null.
@@ -264,6 +278,15 @@ class AppDatabase extends _$AppDatabase implements LocalData {
         await m.createTable(maintenanceItems);
         await m.createTable(maintenanceLogs);
         await m.createTable(maintenanceReceipts);
+      }
+      if (from < _routinesVersion) {
+        // Settings made above already have the column.
+        if (from >= _eventsVersion) {
+          await m.addColumn(userSettings, userSettings.showInventory);
+        }
+        await m.createTable(routines);
+        await m.createTable(routineCompletions);
+        await m.createTable(inventoryItems);
       }
     },
     beforeOpen: (details) async {

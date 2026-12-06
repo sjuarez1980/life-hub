@@ -63,6 +63,10 @@ Future<void> dropSchoolInfo(AppDatabase db) =>
 Future<void> dropParentTask(AppDatabase db) =>
     db.customStatement('ALTER TABLE tasks DROP COLUMN parent_task_id');
 
+/// Takes away the settings column added at version 17 (Step 2.6).
+Future<void> dropShowInventory(AppDatabase db) =>
+    db.customStatement('ALTER TABLE user_settings DROP COLUMN show_inventory');
+
 void main() {
   test('a version 1 database (before tasks) gains the task tables and keeps its data',
       () async {
@@ -213,6 +217,7 @@ void main() {
     await dropSettingsColumns(db);
     await dropEventType(db);
     await dropParentTask(db);
+    await dropShowInventory(db);
     await db.customStatement('PRAGMA user_version = 3');
     await db.close();
 
@@ -270,6 +275,7 @@ void main() {
     await dropSettingsColumns(db);
     await dropEventType(db);
     await dropParentTask(db);
+    await dropShowInventory(db);
     await db.customStatement('PRAGMA user_version = 4');
     await db.close();
 
@@ -306,6 +312,7 @@ void main() {
     await dropSettingsColumns(db);
     await dropEventType(db);
     await dropParentTask(db);
+    await dropShowInventory(db);
     await db.customStatement('PRAGMA user_version = 5');
     await db.close();
 
@@ -352,6 +359,7 @@ void main() {
     await dropSettingsColumns(db);
     await dropEventType(db);
     await dropParentTask(db);
+    await dropShowInventory(db);
     await db.customStatement('PRAGMA user_version = 6');
     await db.close();
 
@@ -399,6 +407,7 @@ void main() {
     await dropSettingsColumns(db);
     await dropEventType(db);
     await dropParentTask(db);
+    await dropShowInventory(db);
     await db.customStatement('PRAGMA user_version = 7');
     await db.close();
 
@@ -443,6 +452,7 @@ void main() {
     await dropSettingsColumns(db);
     await dropEventType(db);
     await dropParentTask(db);
+    await dropShowInventory(db);
     await db.customStatement('PRAGMA user_version = 8');
     await db.close();
 
@@ -474,6 +484,7 @@ void main() {
     );
     await dropEventType(db);
     await dropParentTask(db);
+    await dropShowInventory(db);
     await db.customStatement('PRAGMA user_version = 9');
     await db.close();
 
@@ -506,6 +517,7 @@ void main() {
     );
     await dropEventType(db);
     await dropParentTask(db);
+    await dropShowInventory(db);
     await db.customStatement('PRAGMA user_version = 10');
     await db.close();
 
@@ -534,6 +546,7 @@ void main() {
     );
     await dropEventType(db);
     await dropParentTask(db);
+    await dropShowInventory(db);
     await db.customStatement('PRAGMA user_version = 11');
     await db.close();
 
@@ -583,6 +596,7 @@ void main() {
       "('membaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Corbin')",
     );
     await dropParentTask(db);
+    await dropShowInventory(db);
     await db.customStatement('PRAGMA user_version = 12');
     await db.close();
 
@@ -625,6 +639,7 @@ void main() {
       "('membaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Corbin', '4th')",
     );
     await dropParentTask(db);
+    await dropShowInventory(db);
     await db.customStatement('PRAGMA user_version = 13');
     await db.close();
 
@@ -658,6 +673,7 @@ void main() {
       'INSERT INTO tasks (id, owner, client_updated, title, section) VALUES '
       "('taskaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Paint', 'home')",
     );
+    await dropShowInventory(db);
     await db.customStatement('PRAGMA user_version = 14');
     await db.close();
 
@@ -697,6 +713,7 @@ void main() {
       'INSERT INTO home_projects (id, owner, client_updated, name) VALUES '
       "('projaaaaaaaaaa1', 'user00000000001', '2026-12-05T09:00:00.000Z', 'Kitchen')",
     );
+    await dropShowInventory(db);
     await db.customStatement('PRAGMA user_version = 15');
     await db.close();
 
@@ -722,6 +739,52 @@ void main() {
     expect(await db.select(db.maintenanceReceipts).get(), isEmpty);
   });
 
+  test('a version 16 database (before routines) gains its tables and the inventory switch',
+      () async {
+    final dir = await Directory.systemTemp.createTemp('life_hub_db');
+    addTearDown(() async {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // Left for the system to clean up.
+      }
+    });
+    final file = File('${dir.path}/app.sqlite');
+
+    var db = AppDatabase(NativeDatabase(file));
+    await db.customStatement('DROP TABLE routines');
+    await db.customStatement('DROP TABLE routine_completions');
+    await db.customStatement('DROP TABLE inventory_items');
+    await dropShowInventory(db);
+    await db.customStatement(
+      'INSERT INTO maintenance_items (id, owner, client_updated, name) VALUES '
+      "('itemaaaaaaaaaa1', 'user00000000001', '2026-12-06T09:00:00.000Z', 'Filter')",
+    );
+    await db.customStatement(
+      'INSERT INTO user_settings (id, owner, client_updated) VALUES '
+      "('settaaaaaaaaaa1', 'user00000000001', '2026-12-06T09:00:00.000Z')",
+    );
+    await db.customStatement('PRAGMA user_version = 16');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    expect((await db.select(db.maintenanceItems).getSingle()).name, 'Filter');
+    expect((await db.select(db.userSettings).getSingle()).showInventory, isFalse);
+    await db.into(db.routines).insert(
+      RoutinesCompanion.insert(
+        id: 'routaaaaaaaaaa1',
+        owner: 'user00000000001',
+        clientUpdated: DateTime.utc(2026, 12, 6),
+        name: 'Trash',
+      ),
+    );
+    final r = await db.select(db.routines).getSingle();
+    expect((r.frequency, r.days.length, r.seasons.length), (RoutineFrequency.daily, 0, 0));
+    expect(await db.select(db.routineCompletions).get(), isEmpty);
+    expect(await db.select(db.inventoryItems).get(), isEmpty);
+  });
+
   test('categories, tags and tasks sync, and are cleared on sign-out', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
@@ -736,6 +799,9 @@ void main() {
         'home_projects',
         'maintenance_items',
         'maintenance_logs',
+        'routines',
+        'routine_completions',
+        'inventory_items',
         'tasks',
         'events',
         'user_settings',

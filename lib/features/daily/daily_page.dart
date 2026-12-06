@@ -16,6 +16,8 @@ import 'package:life_hub/features/daily/daily_providers.dart';
 import 'package:life_hub/features/daily/daily_sections.dart';
 import 'package:life_hub/features/daily/daily_task_row.dart';
 import 'package:life_hub/features/daily/day_schedule_view.dart';
+import 'package:life_hub/features/household/routine_providers.dart';
+import 'package:life_hub/features/household/routine_views.dart';
 import 'package:life_hub/features/tasks/task_providers.dart';
 import 'package:life_hub/features/weekly/weekly_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,6 +75,7 @@ class _Body extends ConsumerWidget {
     final sections = ref.watch(shownDaySectionsProvider);
     final fromYesterday = ref.watch(fromYesterdayProvider).value ?? const [];
     final reminders = ref.watch(remindersForShownDayProvider).value ?? const [];
+    final hasRoutines = ref.watch(routinesProvider).value?.isNotEmpty ?? false;
     final compact = size == WindowSize.compact;
     final pad = compact ? AppSpacing.md : AppSpacing.lg;
     final wide = !compact;
@@ -128,6 +131,7 @@ class _Body extends ConsumerWidget {
         day: day,
         draggable: wide,
       ),
+      if (hasRoutines) HouseholdRoutinesCard(day: day),
       const ComingLaterCard(
         title: DailySections.meals,
         icon: Icons.restaurant_menu,

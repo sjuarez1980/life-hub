@@ -166,6 +166,7 @@ void main() {
           ReminderKind.habit: true,
           ReminderKind.birthday: true,
           ReminderKind.maintenance: true,
+          ReminderKind.warranty: true,
           ReminderKind.dailyPlanning: false,
           ReminderKind.weeklyPlanning: false,
         },

@@ -2,6 +2,7 @@ import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/core/time_zones.dart';
 import 'package:life_hub/features/calendar/domain/occurrence_service.dart';
+import 'package:life_hub/features/household/domain/routine_logic.dart';
 import 'package:life_hub/features/settings/data/user_settings_repository.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -101,6 +102,7 @@ class ReminderPlanner {
     required DateTime now,
     Iterable<FamilyMemberRecord> members = const [],
     Iterable<MaintenanceItemRecord> maintenance = const [],
+    Iterable<InventoryItemRecord> inventory = const [],
     Duration ahead = window,
   }) {
     final from = tz.TZDateTime.from(now, _zone);
@@ -109,6 +111,8 @@ class ReminderPlanner {
       for (final r in _itemReminders(tasks, events, members, from, until))
         if (r.at.isAfter(from) && !r.at.isAfter(until)) r,
       for (final r in _maintenanceReminders(maintenance, from))
+        if (r.at.isAfter(from) && !r.at.isAfter(until)) r,
+      for (final r in _warrantyReminders(inventory))
         if (r.at.isAfter(from) && !r.at.isAfter(until)) r,
       ..._prompts(from, until),
     ]..sort((a, b) => a.at.compareTo(b.at) != 0 ? a.at.compareTo(b.at) : a.key.compareTo(b.key));
@@ -212,6 +216,30 @@ class ReminderPlanner {
     }
   }
 
+  /// One reminder per inventory item with a warranty, at [allDayHour]
+  /// [warrantyNoticeDays] days before it ends. Only while the inventory is
+  /// turned on in the settings.
+  Iterable<PlannedReminder> _warrantyReminders(Iterable<InventoryItemRecord> items) sync* {
+    if (!settings.showInventory || !settings.notifications.isOn(ReminderKind.warranty)) return;
+    for (final item in items) {
+      final end = item.warrantyEnd;
+      if (item.deleted || end == null) continue;
+      final day = end.addDays(-warrantyNoticeDays);
+      final at = _localAt(day, allDayHour);
+      yield PlannedReminder(
+        key: 'warranty:${item.id}:$end:0',
+        kind: ReminderKind.warranty,
+        at: at,
+        title: item.name,
+        body: 'Warranty ends in $warrantyNoticeDays days, on ${EditorDates.short(end)}',
+        itemAt: at,
+        allDay: true,
+        sourceId: item.id,
+        occurrenceDate: end,
+      );
+    }
+  }
+
   Iterable<PlannedReminder> _prompts(tz.TZDateTime from, tz.TZDateTime until) sync* {
     final hour = settings.dayStartHour.clamp(0, 23);
     final first = LocalDate(from.year, from.month, from.day);
@@ -270,6 +298,15 @@ class ReminderPlanner {
       final byDue = a.nextDue!.compareTo(b.nextDue!);
       return byDue != 0 ? byDue : a.name.compareTo(b.name);
     });
+  }
+
+  /// Inventory items whose warranty ends in the next
+  /// [warrantyNoticeDays] days, soonest first; none while the inventory is
+  /// turned off.
+  List<InventoryItemRecord> warrantiesEnding(Iterable<InventoryItemRecord> items, DateTime now) {
+    if (!settings.showInventory) return const [];
+    final at = tz.TZDateTime.from(now, _zone);
+    return warrantiesEndingSoon(items, LocalDate(at.year, at.month, at.day));
   }
 
   static int? _minutes(String? hhmm) {

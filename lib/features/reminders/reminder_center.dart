@@ -11,6 +11,8 @@ import 'package:life_hub/features/calendar/calendar_providers.dart';
 import 'package:life_hub/features/capture/event_editor.dart';
 import 'package:life_hub/features/capture/task_editor.dart';
 import 'package:life_hub/features/capture/widgets/editor_fields.dart';
+import 'package:life_hub/features/household/domain/routine_logic.dart';
+import 'package:life_hub/features/household/inventory_views.dart';
 import 'package:life_hub/features/household/maintenance_views.dart';
 import 'package:life_hub/features/reminders/domain/reminder_planner.dart';
 import 'package:life_hub/features/reminders/reminder_providers.dart';
@@ -121,7 +123,7 @@ class _Lists extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (data.overdueCount == 0 && data.upcoming.isEmpty) {
+    if (data.overdueCount == 0 && data.upcoming.isEmpty && data.warrantiesEnding.isEmpty) {
       return const EmptyState(
         icon: Icons.notifications_none,
         message:
@@ -154,6 +156,16 @@ class _Lists extends ConsumerWidget {
               title: Text(item.name),
               subtitle: Text('Was due ${EditorFormat.date(item.nextDue!)}'),
               onTap: () => _goTo(context, maintenancePath(item.id)),
+            ),
+        ],
+        if (data.warrantiesEnding.isNotEmpty) ...[
+          _Heading('Warranties ending (${data.warrantiesEnding.length})'),
+          for (final item in data.warrantiesEnding)
+            ListTile(
+              leading: Icon(_icon(ReminderKind.warranty)),
+              title: Text(item.name),
+              subtitle: Text(warrantyLabel(item.warrantyEnd!, ref.watch(todayProvider))),
+              onTap: () => _goTo(context, inventoryListPath),
             ),
         ],
         if (data.upcoming.isNotEmpty) ...[
@@ -193,6 +205,7 @@ class _Lists extends ConsumerWidget {
     ReminderKind.habit => Icons.repeat,
     ReminderKind.birthday => Icons.cake_outlined,
     ReminderKind.maintenance => Icons.home_repair_service_outlined,
+    ReminderKind.warranty => Icons.verified_user_outlined,
     ReminderKind.dailyPlanning => Icons.today,
     ReminderKind.weeklyPlanning => Icons.view_week,
   };
@@ -215,6 +228,7 @@ class _Lists extends ConsumerWidget {
       return _goTo(context, '${AppSection.family.path}/${r.sourceId}');
     }
     if (r.kind == ReminderKind.maintenance) return _goTo(context, maintenancePath(r.sourceId!));
+    if (r.kind == ReminderKind.warranty) return _goTo(context, inventoryListPath);
     final event = ref.read(allEventsProvider).value?.where((e) => e.id == r.sourceId).firstOrNull;
     if (event != null) {
       unawaited(showEventEditor(context, event: event, occurrenceDate: r.occurrenceDate));

@@ -185,18 +185,28 @@ GoRouter createAppRouter({
                       GoRoute(
                         path: 'maintenance',
                         pageBuilder: (context, state) =>
-                            page(const HouseholdPage(maintenance: true)),
+                            page(const HouseholdPage(tab: HouseholdTab.maintenance)),
                         routes: [
                           GoRoute(
                             path: ':id',
                             pageBuilder: (context, state) => page(
                               HouseholdPage(
-                                maintenance: true,
+                                tab: HouseholdTab.maintenance,
                                 itemId: state.pathParameters['id'],
                               ),
                             ),
                           ),
                         ],
+                      ),
+                      GoRoute(
+                        path: 'routines',
+                        pageBuilder: (context, state) =>
+                            page(const HouseholdPage(tab: HouseholdTab.routines)),
+                      ),
+                      GoRoute(
+                        path: 'inventory',
+                        pageBuilder: (context, state) =>
+                            page(const HouseholdPage(tab: HouseholdTab.inventory)),
                       ),
                     ],
                   )

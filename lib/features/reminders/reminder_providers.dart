@@ -5,6 +5,7 @@ import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/features/calendar/calendar_providers.dart';
 import 'package:life_hub/features/family/family_providers.dart';
 import 'package:life_hub/features/household/maintenance_providers.dart';
+import 'package:life_hub/features/household/routine_providers.dart';
 import 'package:life_hub/features/reminders/domain/reminder_planner.dart';
 import 'package:life_hub/features/reminders/local_notification_scheduler.dart';
 import 'package:life_hub/features/reminders/reminder_scheduler.dart';
@@ -76,25 +77,35 @@ typedef ReminderInputs = ({
   List<EventRecord> events,
   List<FamilyMemberRecord> members,
   List<MaintenanceItemRecord> maintenance,
+  List<InventoryItemRecord> inventory,
 });
 
-/// The planner settings, tasks, events, family birthdays and maintenance
-/// items reminders are worked out from, or the first error or loading
-/// state among them.
+/// The planner settings, tasks, events, family birthdays, maintenance
+/// items and inventory reminders are worked out from, or the first error
+/// or loading state among them.
 AsyncValue<ReminderInputs> _inputs(Ref ref) {
   final settings = ref.watch(plannerSettingsProvider);
   final tasks = ref.watch(allTasksProvider);
   final events = ref.watch(allEventsProvider);
   final members = ref.watch(familyMembersProvider);
   final upkeep = ref.watch(maintenanceItemsProvider);
-  for (final v in [settings, tasks, events, members, upkeep]) {
+  final owned = ref.watch(inventoryItemsProvider);
+  for (final v in [settings, tasks, events, members, upkeep, owned]) {
     if (v.hasError) return AsyncValue.error(v.error!, v.stackTrace!);
   }
   final (s, t, e, m, u) = (settings.value, tasks.value, events.value, members.value, upkeep.value);
-  if (s == null || t == null || e == null || m == null || u == null) {
+  final o = owned.value;
+  if (s == null || t == null || e == null || m == null || u == null || o == null) {
     return const AsyncValue.loading();
   }
-  return AsyncValue.data((settings: s, tasks: t, events: e, members: m, maintenance: u));
+  return AsyncValue.data((
+    settings: s,
+    tasks: t,
+    events: e,
+    members: m,
+    maintenance: u,
+    inventory: o,
+  ));
 }
 
 /// The reminders to hand to the phone, worked out again when tasks,
@@ -109,6 +120,7 @@ final scheduledRemindersProvider = Provider.autoDispose<AsyncValue<List<PlannedR
             events: v.events,
             members: v.members,
             maintenance: v.maintenance,
+            inventory: v.inventory,
             now: now,
           ),
   );
@@ -120,6 +132,7 @@ class ReminderCenterData {
     required this.overdue,
     required this.upcoming,
     this.overdueMaintenance = const [],
+    this.warrantiesEnding = const [],
   });
 
   /// Open tasks past their due time.
@@ -127,6 +140,10 @@ class ReminderCenterData {
 
   /// Maintenance items past their due day.
   final List<MaintenanceItemRecord> overdueMaintenance;
+
+  /// Inventory items whose warranty ends in the next 30 days (when the
+  /// inventory is on).
+  final List<InventoryItemRecord> warrantiesEnding;
 
   /// How many things are overdue: the bell's badge.
   int get overdueCount => overdue.length + overdueMaintenance.length;
@@ -154,6 +171,7 @@ final reminderCenterProvider = Provider.autoDispose<AsyncValue<ReminderCenterDat
         events: v.events,
         members: v.members,
         maintenance: v.maintenance,
+        inventory: v.inventory,
         now: now,
         ahead: const Duration(days: reminderCenterDays),
       ))
@@ -164,6 +182,7 @@ final reminderCenterProvider = Provider.autoDispose<AsyncValue<ReminderCenterDat
       overdue: planner.overdue(v.tasks, now),
       upcoming: upcoming,
       overdueMaintenance: planner.overdueMaintenance(v.maintenance, now),
+      warrantiesEnding: planner.warrantiesEnding(v.inventory, now),
     );
   });
 });

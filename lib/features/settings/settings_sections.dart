@@ -413,6 +413,7 @@ class NotificationsCard extends ConsumerWidget {
     ReminderKind.habit => 'Habit check-ins, once Habits is ready.',
     ReminderKind.birthday => 'Family birthdays with a reminder.',
     ReminderKind.maintenance => 'At 9 AM on the day home upkeep is due.',
+    ReminderKind.warranty => 'At 9 AM, 30 days before a warranty ends (when the inventory is on).',
     ReminderKind.dailyPlanning => 'Each morning when your day starts.',
     ReminderKind.weeklyPlanning => 'On the first day of your week.',
   };
@@ -437,6 +438,35 @@ class NotificationsCard extends ConsumerWidget {
               onChanged: (on) => repository.setNotification(kind, on),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Settings → Optional sections: parts of the planner that stay hidden
+/// until turned on.
+class OptionalSectionsCard extends ConsumerWidget {
+  const OptionalSectionsCard({super.key});
+
+  static const title = 'Optional sections';
+  static const inventoryLabel = 'Home inventory';
+  static const inventoryNote =
+      'What you own, where it is, receipts and warranty dates. Shows as a tab '
+      'on Home & Household.';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = _settings(ref);
+    final repository = ref.watch(userSettingsRepositoryProvider);
+    return PlannerCard(
+      title: title,
+      icon: Icons.tune,
+      child: SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: const Text(inventoryLabel),
+        subtitle: const Text(inventoryNote),
+        value: settings.showInventory,
+        onChanged: repository.setShowInventory,
       ),
     );
   }

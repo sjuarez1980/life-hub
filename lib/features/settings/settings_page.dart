@@ -85,6 +85,7 @@ class SettingsPage extends StatelessWidget {
                   AppearanceCard(),
                   CalendarSettingsCard(),
                   NotificationsCard(),
+                  OptionalSectionsCard(),
                   DataPrivacyCard(),
                   AboutCard(),
                 ]) ...[const SizedBox(height: AppSpacing.lg), card],

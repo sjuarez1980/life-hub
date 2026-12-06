@@ -256,6 +256,17 @@
 - [x] Tests: next-due math (month ends, leap years, intervals), overdue and due-soon detection, labels, grouping, calendar due days (projection, overdue items, far ranges), history (mark done, older entries, newest first, delete restoring dates, receipts), starter checklist, reminders (9 AM, off switch, overdue), sync, page at 400/700/1280/1920, editor, mark done, Daily page and reminder center, backend validation and owner isolation, upgrade from 15
 - [ ] Not checked on a real phone yet; receipt picking was tested with a fake picker only; PDF receipts show as a file and can't be opened in the app yet
 
+### Step 2.6 — Household routines and home inventory
+
+- [x] Backend migration `1796342420_routines_inventory.js`: owned `routines` (name, room or area, daily / weekly on chosen days / monthly on a day / seasonal, optional family member, notes), `routine_completions` (routine, plain date; one per day, id worked out so devices don't make two) and `inventory_items` (item, location, quantity, purchase date, price in cents, warranty end, protected receipt up to 20 MB removed on delete by `inventory_items.pb.js`, notes); user_settings gains show_inventory. Drift schema version 17, upgrade from 16
+- [x] Due logic: daily every day; weekly on its days; monthly from its day (or the month's last day) to the month's end until done; seasonal once in each chosen season (spring Mar–May, summer Jun–Aug, fall Sep–Nov, winter Dec–Feb across the new year)
+- [x] Daily page: a Household group (only once there are routines) lists the routines due that day, ticked with one tap; ones done that day stay so the tick can be undone
+- [x] Home page has Projects | Maintenance | Routines (`/household/routines`) | Inventory: routines on a board with a column per frequency (side by side on wide screens, scrolling sideways on narrow ones), each card with its last 30 days as dots, its streak and a tick for today
+- [x] Inventory (`/household/inventory`) is hidden until turned on in Settings > Optional sections > Home inventory: items grouped by location with quantity, price, purchase date and warranty (in red within 30 days of ending); editor with receipt attach or replace (images preview)
+- [x] Warranties: reminder at 9 AM 30 days before a warranty ends ("Warranty reminders" switch in Settings > Notifications), and a "Warranties ending" list in the reminder center; both only while the inventory is on
+- [x] Tests: due logic per frequency (weekdays, month-end clamp, seasons across the year end), routines for a day, dots and streaks, labels, warranties ending soon and their reminders (off when the inventory or the switch is off), repository (validation, one completion per day, delete with history, inventory receipts), sync, board at 400/700/1280/1920, Daily Household tick and untick, inventory hidden until enabled, inventory editor and receipt, reminder center, backend validation and owner isolation, upgrade from 16
+- [ ] Not checked on a real phone yet; receipt picking was tested with a fake picker only; a receipt can be replaced but not removed without deleting the item
+
 ## Phase 3 — Personal management
 
 ## Phase 4 — Health and fitness

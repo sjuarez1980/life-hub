@@ -9,6 +9,7 @@ import 'package:life_hub/app/theme/app_spacing.dart';
 import 'package:life_hub/app/widgets/empty_state.dart';
 import 'package:life_hub/features/household/domain/project_logic.dart';
 import 'package:life_hub/features/household/household_providers.dart';
+import 'package:life_hub/features/household/inventory_views.dart';
 import 'package:life_hub/features/household/maintenance_detail.dart';
 import 'package:life_hub/features/household/maintenance_editor.dart';
 import 'package:life_hub/features/household/maintenance_providers.dart';
@@ -16,15 +17,32 @@ import 'package:life_hub/features/household/maintenance_views.dart';
 import 'package:life_hub/features/household/project_detail.dart';
 import 'package:life_hub/features/household/project_editor.dart';
 import 'package:life_hub/features/household/project_views.dart';
+import 'package:life_hub/features/household/routine_editor.dart';
+import 'package:life_hub/features/household/routine_providers.dart';
+import 'package:life_hub/features/household/routine_views.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The Household page's tabs, each with its route.
+enum HouseholdTab {
+  projects('Projects', Icons.construction_outlined, '/household'),
+  maintenance('Maintenance', Icons.event_repeat_outlined, '/household/maintenance'),
+  routines('Routines', Icons.cleaning_services_outlined, '/household/routines'),
+  inventory('Inventory', Icons.inventory_2_outlined, inventoryListPath);
+
+  const HouseholdTab(this.label, this.icon, this.path);
+
+  final String label;
+  final IconData icon;
+  final String path;
+}
+
 /// The Home & Household page: Projects (a list by room or status, or a
-/// board by status) and Maintenance (recurring jobs by when they're due).
-/// A project opens at `/household/projects/<id>`, the maintenance list is
-/// `/household/maintenance` and an item opens at
-/// `/household/maintenance/<id>`.
+/// board by status), Maintenance (recurring jobs by when they're due),
+/// Routines (a board by how often) and, when turned on in Settings, the
+/// Inventory. A project opens at `/household/projects/<id>` and a
+/// maintenance item at `/household/maintenance/<id>`.
 class HouseholdPage extends ConsumerWidget {
-  const HouseholdPage({this.projectId, this.maintenance = false, this.itemId, super.key});
+  const HouseholdPage({this.projectId, this.tab = HouseholdTab.projects, this.itemId, super.key});
 
   static const addLabel = 'New project';
   static const addItemLabel = 'Add item';
@@ -34,6 +52,17 @@ class HouseholdPage extends ConsumerWidget {
   static const groupLabel = 'Group by';
   static const projectsLabel = 'Projects';
   static const maintenanceLabel = 'Maintenance';
+  static const addRoutineLabel = 'New routine';
+  static const addInventoryLabel = 'Add to inventory';
+  static const routinesEmpty =
+      'Set up chores that come round again: trash night, weekly vacuuming, '
+      'a monthly deep clean. Due ones show on the Daily page.';
+  static const inventoryEmpty =
+      'List what you own, where it is, what it cost and when its warranty '
+      'ends. Warranties ending soon show in the reminder center.';
+  static const inventoryOff =
+      'The home inventory is turned off. Turn it on in Settings, under '
+      'Optional sections.';
   static const maintenanceEmpty =
       'Keep track of filters, gutters, detectors and other upkeep. Start '
       'from the starter checklist or add your own.';
@@ -41,8 +70,8 @@ class HouseholdPage extends ConsumerWidget {
   /// The project open, from the route.
   final String? projectId;
 
-  /// Shows Maintenance instead of Projects.
-  final bool maintenance;
+  /// The tab shown, from the route.
+  final HouseholdTab tab;
 
   /// The maintenance item open, from the route.
   final String? itemId;
@@ -83,31 +112,32 @@ class HouseholdPage extends ConsumerWidget {
       );
     }
 
+    final showInventory = ref.watch(showInventoryProvider);
     final tabs = Padding(
       padding: EdgeInsets.fromLTRB(pad, 0, pad, AppSpacing.md),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: SegmentedButton<bool>(
-          showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(
-              value: false,
-              icon: Icon(Icons.construction_outlined),
-              label: Text(projectsLabel),
-            ),
-            ButtonSegment(
-              value: true,
-              icon: Icon(Icons.event_repeat_outlined),
-              label: Text(maintenanceLabel),
-            ),
-          ],
-          selected: {maintenance},
-          onSelectionChanged: (s) =>
-              context.go(s.first ? maintenanceListPath : AppSection.household.path),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SegmentedButton<HouseholdTab>(
+            showSelectedIcon: false,
+            segments: [
+              for (final t in HouseholdTab.values)
+                if (t != HouseholdTab.inventory || showInventory || tab == t)
+                  ButtonSegment(value: t, icon: Icon(t.icon), label: Text(t.label)),
+            ],
+            selected: {tab},
+            onSelectionChanged: (s) => context.go(s.first.path),
+          ),
         ),
       ),
     );
-    return maintenance ? _MaintenanceTab(tabs: tabs) : _ProjectsTab(tabs: tabs, pad: pad);
+    return switch (tab) {
+      HouseholdTab.projects => _ProjectsTab(tabs: tabs, pad: pad),
+      HouseholdTab.maintenance => _MaintenanceTab(tabs: tabs),
+      HouseholdTab.routines => _RoutinesTab(tabs: tabs),
+      HouseholdTab.inventory => _InventoryTab(tabs: tabs, enabled: showInventory),
+    };
   }
 }
 
@@ -264,6 +294,100 @@ class _MaintenanceTab extends ConsumerWidget {
             ),
             final all => MaintenanceList(items: all),
           },
+        ),
+      ],
+    );
+  }
+}
+
+class _RoutinesTab extends ConsumerWidget {
+  const _RoutinesTab({required this.tabs});
+
+  final Widget tabs;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    void add() => unawaited(showRoutineEditor(context));
+    final routines = ref.watch(routinesProvider).value;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PageHeader(
+          section: AppSection.household,
+          actions: [
+            if (routines != null && routines.isNotEmpty)
+              FilledButton.icon(
+                onPressed: add,
+                icon: const Icon(Icons.add),
+                label: const Text(HouseholdPage.addRoutineLabel),
+              ),
+          ],
+        ),
+        tabs,
+        Expanded(
+          child: switch (routines) {
+            null => const Center(child: CircularProgressIndicator()),
+            [] => Center(
+              child: EmptyState(
+                icon: HouseholdTab.routines.icon,
+                message: HouseholdPage.routinesEmpty,
+                actionLabel: HouseholdPage.addRoutineLabel,
+                onAction: add,
+              ),
+            ),
+            final all => RoutineBoard(routines: all),
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _InventoryTab extends ConsumerWidget {
+  const _InventoryTab({required this.tabs, required this.enabled});
+
+  final Widget tabs;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    void add() => unawaited(showInventoryEditor(context));
+    final items = ref.watch(inventoryItemsProvider).value;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PageHeader(
+          section: AppSection.household,
+          actions: [
+            if (enabled && items != null && items.isNotEmpty)
+              FilledButton.icon(
+                onPressed: add,
+                icon: const Icon(Icons.add),
+                label: const Text(HouseholdPage.addInventoryLabel),
+              ),
+          ],
+        ),
+        tabs,
+        Expanded(
+          child: !enabled
+              ? Center(
+                  child: EmptyState(
+                    icon: HouseholdTab.inventory.icon,
+                    message: HouseholdPage.inventoryOff,
+                  ),
+                )
+              : switch (items) {
+                  null => const Center(child: CircularProgressIndicator()),
+                  [] => Center(
+                    child: EmptyState(
+                      icon: HouseholdTab.inventory.icon,
+                      message: HouseholdPage.inventoryEmpty,
+                      actionLabel: HouseholdPage.addInventoryLabel,
+                      onAction: add,
+                    ),
+                  ),
+                  final all => InventoryList(items: all),
+                },
         ),
       ],
     );

@@ -50,6 +50,7 @@ class PlannerSettings {
     this.weatherCity,
     this.notifications = const NotificationPrefs(),
     this.privacyMode = false,
+    this.showInventory = false,
     this.dashboardLayout = const DashboardLayout(),
     this.dashboardQuote,
   });
@@ -106,6 +107,10 @@ class PlannerSettings {
   /// Dashboard blurs its numbers.
   final bool privacyMode;
 
+  /// Whether the home inventory shows on the Home page (and its warranty
+  /// reminders); hidden until turned on.
+  final bool showInventory;
+
   /// The Dashboard's cards and Quick Links.
   final DashboardLayout dashboardLayout;
 
@@ -131,6 +136,7 @@ class PlannerSettings {
     weatherCity,
     notifications,
     privacyMode,
+    showInventory,
     dashboardLayout,
     dashboardQuote,
   ];
@@ -256,6 +262,10 @@ class UserSettingsRepository {
 
   Future<void> setPrivacyMode(bool on) => _save(UserSettingsCompanion(privacyMode: Value(on)));
 
+  /// Shows or hides the home inventory.
+  Future<void> setShowInventory(bool on) =>
+      _save(UserSettingsCompanion(showInventory: Value(on)));
+
   /// Saves the Dashboard's cards and Quick Links.
   Future<void> setDashboardLayout(DashboardLayout layout) =>
       _save(UserSettingsCompanion(dashboardLayout: Value(jsonEncode(layout.toJson()))));
@@ -336,6 +346,7 @@ class UserSettingsRepository {
         weatherLon: Value(current.weatherCity?.longitude),
         notifications: Value(jsonEncode(current.notifications.toJson())),
         privacyMode: Value(current.privacyMode),
+        showInventory: Value(current.showInventory),
         dashboardLayout: Value(jsonEncode(current.dashboardLayout.toJson())),
         dashboardQuote: Value(current.dashboardQuote ?? ''),
       ),
@@ -380,6 +391,7 @@ class UserSettingsRepository {
           weatherCity: _city(row),
           notifications: NotificationPrefs.fromJson(_json(row.notifications)),
           privacyMode: row.privacyMode,
+          showInventory: row.showInventory,
           dashboardLayout: DashboardLayout.fromJson(_json(row.dashboardLayout)),
           dashboardQuote: _blankToNull(row.dashboardQuote),
         );
