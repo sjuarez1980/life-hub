@@ -53,7 +53,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   /// Version 2 (Step 1.1): categories, tags and tasks.
   static const _tasksVersion = 2;
@@ -91,6 +91,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   /// Version 13 (Step 2.2): activity seasons, event types and birthday
   /// reminders.
   static const _familyCalendarVersion = 13;
+  static const _familyHubVersion = 14;
 
   /// Every table that syncs with the server. Each table's name is its
   /// server collection's name. Add new synced tables here.
@@ -131,7 +132,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     'weekly_plans': {'top_priorities'},
     'daily_notes': {'tomorrow_reminders'},
     'user_settings': {'default_reminder_minutes', 'notifications', 'dashboard_layout'},
-    'family_members': {'activities', 'contacts', 'dashboard_fields'},
+    'family_members': {'activities', 'contacts', 'dashboard_fields', 'school_info'},
     'activities': {'schedule', 'coach', 'reminder_minutes'},
   };
 
@@ -228,6 +229,10 @@ class AppDatabase extends _$AppDatabase implements LocalData {
           await m.addColumn(familyMembers, familyMembers.birthdayReminder);
         }
         await m.createTable(activities);
+      }
+      if (from < _familyHubVersion && from >= _familyVersion) {
+        // Profiles created above already have the column.
+        await m.addColumn(familyMembers, familyMembers.schoolInfo);
       }
     },
     beforeOpen: (details) async {

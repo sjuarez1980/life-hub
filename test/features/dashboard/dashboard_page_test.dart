@@ -204,7 +204,7 @@ void main() {
         await tap(tester, find.byTooltip(PrivacyToggle.hideTooltip));
         expect(
           inCard<SummaryCards>(find.byType(ImageFiltered)),
-          findsNWidgets(2),
+          findsNWidgets(3),
         );
         expect(find.bySemanticsLabel('Hidden Tasks Today'), findsOneWidget);
         expect(find.bySemanticsLabel('1 Tasks Today'), findsNothing);

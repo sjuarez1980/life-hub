@@ -226,6 +226,17 @@
 - [x] Unit, widget and backend tests: season event generation and editing without duplicates (rename, shorter season, new days and time, removed and added times, skipped and changed days kept, splits replaced, two devices), birthdays (yearly, ages, Feb 29, New Year, before birth), birthday reminders, family filters (people, types, both), Family Calendar at 400/700/1280/1920, season editor, family tasks, event type, upgrade from 12
 - [ ] Not checked on a real phone yet
 
+### Step 2.3 — Family Hub
+
+- [x] Backend migration `1796342417_family_hub.js`: lists gain list_type "outing_ideas"; family_members gain school_info (JSON teacher, room, phone, hours, notes). Drift schema version 14, upgrade from 13
+- [x] Family page header: This week (the family's events and birthdays, Open week opens the Family Calendar's week), Birthdays in the next 60 days (opens the profile), Important dates in the next 60 days (all-day events in a School category or with the School type; Add date starts a School event). One to three columns by width, then the people grid
+- [x] Family tools: Birthdays & gifts and Family outing ideas open a list (the first one of that type, or one made by rule with an id worked out from the owner, so devices don't make two); packing lists show as chips (tooltip names the seasons that use them) with New packing list. The full gift tracker comes in Phase 3
+- [x] School card: per child grade, school, teacher, room, hours, notes and a copyable school phone, edited in a small dialog; Add picks someone without school details. Teacher and school hours also show on the profile. School details never reach the Dashboard
+- [x] Dashboard: Family Hub card like the mockup (blush, photo, "Corbin (Boob)", "9 yrs • 4th Grade", current activities including seasons under way, chevron to the profile, View Family Calendar); Family Activities count (family events and birthdays in the next 7 days, opens the Family Calendar agenda) beside Tasks Today and Upcoming Events
+- [x] Choosing what shows: Customize has a Family Hub section with a switch per person and detail chips (dashboard_fields) for each one shown; the profile has a matching "Show … on the Family Hub card" switch. Who is left off is stored in dashboard_layout (hidden_members), so someone added later shows until hidden
+- [x] Tests: golden of the Family Hub card at compact, medium and expanded widths; widget tests for the detail chips, member switches (Customize and profile), everyone hidden, header cards at 400/700/1280/1920, tools, school editor, Family Activities count; unit tests for upcoming birthdays (60-day edge, Feb 29), important dates, current activities, hub details, Family Hub lists, layout JSON; backend tests for school_info and outing ideas; upgrade from 13
+- [ ] Not checked on a real phone yet
+
 ## Phase 3 — Personal management
 
 ## Phase 4 — Health and fitness

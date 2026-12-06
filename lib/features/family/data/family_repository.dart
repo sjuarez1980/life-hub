@@ -65,6 +65,25 @@ class FamilyRepository {
   Future<void> setDashboardFields(String id, Set<DashboardField> fields) =>
       edit(id, FamilyMembersCompanion(dashboardFields: Value(fields)));
 
+  /// Saves [id]'s grade, school and school details. Empty text clears a
+  /// value; empty details are stored as none.
+  Future<void> setSchool(
+    String id, {
+    required String grade,
+    required String school,
+    required SchoolInfo info,
+  }) {
+    String? text(String v) => v.trim().isEmpty ? null : v.trim();
+    return edit(
+      id,
+      FamilyMembersCompanion(
+        grade: Value(text(grade)),
+        school: Value(text(school)),
+        schoolInfo: Value(info.isEmpty ? null : info),
+      ),
+    );
+  }
+
   /// Saves a new photo. It is queued to upload on the next sync; the bytes
   /// are kept on this device meanwhile. Up to 5 MB.
   Future<void> setPhoto(

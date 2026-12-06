@@ -19,6 +19,7 @@ import 'package:life_hub/features/capture/capture_providers.dart';
 import 'package:life_hub/features/daily/daily_providers.dart';
 import 'package:life_hub/features/daily/daily_task_row.dart';
 import 'package:life_hub/features/dashboard/dashboard_providers.dart';
+import 'package:life_hub/features/family/widgets/family_overview.dart';
 import 'package:life_hub/features/settings/data/user_settings_repository.dart';
 import 'package:life_hub/features/tasks/task_providers.dart';
 import 'package:life_hub/features/weekly/data/weekly_plan_repository.dart';
@@ -51,14 +52,16 @@ String shortDay(LocalDate d, DateOrder order) {
 // ---------------------------------------------------------------------------
 // Summary
 
-/// The counts across the top: tasks due on the Dashboard's day and events
-/// in the next seven days. Each opens the matching page.
+/// The counts across the top: tasks due on the Dashboard's day, events in
+/// the next seven days and family activities in the next seven days. Each
+/// opens the matching page.
 class SummaryCards extends ConsumerWidget {
   const SummaryCards({super.key});
 
   static const tasksToday = 'Tasks Today';
   static const tasksDue = 'Tasks Due';
   static const upcomingEvents = 'Upcoming Events';
+  static const familyActivities = 'Family Activities';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -66,6 +69,7 @@ class SummaryCards extends ConsumerWidget {
     final today = ref.watch(todayProvider);
     final tasks = ref.watch(dashboardTasksDueProvider).value?.length;
     final events = ref.watch(dashboardUpcomingEventsProvider).value?.length;
+    final family = ref.watch(dashboardFamilyActivitiesProvider).value?.length;
     final private = ref.watch(dashboardSettingsProvider.select((s) => s.privacyMode));
     return Row(
       children: [
@@ -92,6 +96,16 @@ class SummaryCards extends ConsumerWidget {
                 ..setView(CalendarView.agenda);
               context.go(AppSection.monthly.path);
             },
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: StatCard(
+            value: family?.toString() ?? '–',
+            label: familyActivities,
+            icon: Icons.favorite_border,
+            private: private,
+            onTap: () => openFamilyCalendar(context, ref, day: day, view: CalendarView.agenda),
           ),
         ),
       ],

@@ -10959,6 +10959,15 @@ class $FamilyMembersTable extends FamilyMembers
     requiredDuringInsert: false,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<SchoolInfo?, String> schoolInfo =
+      GeneratedColumn<String>(
+        'school_info',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<SchoolInfo?>($FamilyMembersTable.$converterschoolInfon);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     owner,
@@ -10981,6 +10990,7 @@ class $FamilyMembersTable extends FamilyMembers
     sortOrder,
     dashboardFields,
     birthdayReminder,
+    schoolInfo,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -11207,6 +11217,12 @@ class $FamilyMembersTable extends FamilyMembers
         DriftSqlType.int,
         data['${effectivePrefix}birthday_reminder'],
       ),
+      schoolInfo: $FamilyMembersTable.$converterschoolInfon.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}school_info'],
+        ),
+      ),
     );
   }
 
@@ -11231,6 +11247,10 @@ class $FamilyMembersTable extends FamilyMembers
   $converterdashboardFieldsn = NullAwareTypeConverter.wrap(
     $converterdashboardFields,
   );
+  static TypeConverter<SchoolInfo, String> $converterschoolInfo =
+      const SchoolInfoConverter();
+  static TypeConverter<SchoolInfo?, String?> $converterschoolInfon =
+      NullAwareTypeConverter.wrap($converterschoolInfo);
 }
 
 class FamilyMemberRecord extends DataClass
@@ -11284,6 +11304,10 @@ class FamilyMemberRecord extends DataClass
   /// Minutes before the birthday (from 9 AM on the day) to remind; null
   /// for no reminder (Step 2.2).
   final int? birthdayReminder;
+
+  /// Teacher, room, school phone, hours and notes; null for none
+  /// (Step 2.3).
+  final SchoolInfo? schoolInfo;
   const FamilyMemberRecord({
     required this.id,
     required this.owner,
@@ -11306,6 +11330,7 @@ class FamilyMemberRecord extends DataClass
     required this.sortOrder,
     this.dashboardFields,
     this.birthdayReminder,
+    this.schoolInfo,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -11367,6 +11392,11 @@ class FamilyMemberRecord extends DataClass
     if (!nullToAbsent || birthdayReminder != null) {
       map['birthday_reminder'] = Variable<int>(birthdayReminder);
     }
+    if (!nullToAbsent || schoolInfo != null) {
+      map['school_info'] = Variable<String>(
+        $FamilyMembersTable.$converterschoolInfon.toSql(schoolInfo),
+      );
+    }
     return map;
   }
 
@@ -11413,6 +11443,9 @@ class FamilyMemberRecord extends DataClass
       birthdayReminder: birthdayReminder == null && nullToAbsent
           ? const Value.absent()
           : Value(birthdayReminder),
+      schoolInfo: schoolInfo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(schoolInfo),
     );
   }
 
@@ -11447,6 +11480,7 @@ class FamilyMemberRecord extends DataClass
         json['dashboardFields'],
       ),
       birthdayReminder: serializer.fromJson<int?>(json['birthdayReminder']),
+      schoolInfo: serializer.fromJson<SchoolInfo?>(json['schoolInfo']),
     );
   }
   @override
@@ -11478,6 +11512,7 @@ class FamilyMemberRecord extends DataClass
         dashboardFields,
       ),
       'birthdayReminder': serializer.toJson<int?>(birthdayReminder),
+      'schoolInfo': serializer.toJson<SchoolInfo?>(schoolInfo),
     };
   }
 
@@ -11503,6 +11538,7 @@ class FamilyMemberRecord extends DataClass
     double? sortOrder,
     Value<Set<DashboardField>?> dashboardFields = const Value.absent(),
     Value<int?> birthdayReminder = const Value.absent(),
+    Value<SchoolInfo?> schoolInfo = const Value.absent(),
   }) => FamilyMemberRecord(
     id: id ?? this.id,
     owner: owner ?? this.owner,
@@ -11531,6 +11567,7 @@ class FamilyMemberRecord extends DataClass
     birthdayReminder: birthdayReminder.present
         ? birthdayReminder.value
         : this.birthdayReminder,
+    schoolInfo: schoolInfo.present ? schoolInfo.value : this.schoolInfo,
   );
   FamilyMemberRecord copyWithCompanion(FamilyMembersCompanion data) {
     return FamilyMemberRecord(
@@ -11565,6 +11602,9 @@ class FamilyMemberRecord extends DataClass
       birthdayReminder: data.birthdayReminder.present
           ? data.birthdayReminder.value
           : this.birthdayReminder,
+      schoolInfo: data.schoolInfo.present
+          ? data.schoolInfo.value
+          : this.schoolInfo,
     );
   }
 
@@ -11591,7 +11631,8 @@ class FamilyMemberRecord extends DataClass
           ..write('notes: $notes, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('dashboardFields: $dashboardFields, ')
-          ..write('birthdayReminder: $birthdayReminder')
+          ..write('birthdayReminder: $birthdayReminder, ')
+          ..write('schoolInfo: $schoolInfo')
           ..write(')'))
         .toString();
   }
@@ -11619,6 +11660,7 @@ class FamilyMemberRecord extends DataClass
     sortOrder,
     dashboardFields,
     birthdayReminder,
+    schoolInfo,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -11644,7 +11686,8 @@ class FamilyMemberRecord extends DataClass
           other.notes == this.notes &&
           other.sortOrder == this.sortOrder &&
           other.dashboardFields == this.dashboardFields &&
-          other.birthdayReminder == this.birthdayReminder);
+          other.birthdayReminder == this.birthdayReminder &&
+          other.schoolInfo == this.schoolInfo);
 }
 
 class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
@@ -11669,6 +11712,7 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
   final Value<double> sortOrder;
   final Value<Set<DashboardField>?> dashboardFields;
   final Value<int?> birthdayReminder;
+  final Value<SchoolInfo?> schoolInfo;
   final Value<int> rowid;
   const FamilyMembersCompanion({
     this.id = const Value.absent(),
@@ -11692,6 +11736,7 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
     this.sortOrder = const Value.absent(),
     this.dashboardFields = const Value.absent(),
     this.birthdayReminder = const Value.absent(),
+    this.schoolInfo = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   FamilyMembersCompanion.insert({
@@ -11716,6 +11761,7 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
     this.sortOrder = const Value.absent(),
     this.dashboardFields = const Value.absent(),
     this.birthdayReminder = const Value.absent(),
+    this.schoolInfo = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        owner = Value(owner),
@@ -11743,6 +11789,7 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
     Expression<double>? sortOrder,
     Expression<String>? dashboardFields,
     Expression<int>? birthdayReminder,
+    Expression<String>? schoolInfo,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -11767,6 +11814,7 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
       if (sortOrder != null) 'sort_order': sortOrder,
       if (dashboardFields != null) 'dashboard_fields': dashboardFields,
       if (birthdayReminder != null) 'birthday_reminder': birthdayReminder,
+      if (schoolInfo != null) 'school_info': schoolInfo,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -11793,6 +11841,7 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
     Value<double>? sortOrder,
     Value<Set<DashboardField>?>? dashboardFields,
     Value<int?>? birthdayReminder,
+    Value<SchoolInfo?>? schoolInfo,
     Value<int>? rowid,
   }) {
     return FamilyMembersCompanion(
@@ -11817,6 +11866,7 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
       sortOrder: sortOrder ?? this.sortOrder,
       dashboardFields: dashboardFields ?? this.dashboardFields,
       birthdayReminder: birthdayReminder ?? this.birthdayReminder,
+      schoolInfo: schoolInfo ?? this.schoolInfo,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -11899,6 +11949,11 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
     if (birthdayReminder.present) {
       map['birthday_reminder'] = Variable<int>(birthdayReminder.value);
     }
+    if (schoolInfo.present) {
+      map['school_info'] = Variable<String>(
+        $FamilyMembersTable.$converterschoolInfon.toSql(schoolInfo.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -11929,6 +11984,7 @@ class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
           ..write('sortOrder: $sortOrder, ')
           ..write('dashboardFields: $dashboardFields, ')
           ..write('birthdayReminder: $birthdayReminder, ')
+          ..write('schoolInfo: $schoolInfo, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -19594,6 +19650,7 @@ typedef $$FamilyMembersTableCreateCompanionBuilder =
       Value<double> sortOrder,
       Value<Set<DashboardField>?> dashboardFields,
       Value<int?> birthdayReminder,
+      Value<SchoolInfo?> schoolInfo,
       Value<int> rowid,
     });
 typedef $$FamilyMembersTableUpdateCompanionBuilder =
@@ -19619,6 +19676,7 @@ typedef $$FamilyMembersTableUpdateCompanionBuilder =
       Value<double> sortOrder,
       Value<Set<DashboardField>?> dashboardFields,
       Value<int?> birthdayReminder,
+      Value<SchoolInfo?> schoolInfo,
       Value<int> rowid,
     });
 
@@ -19748,6 +19806,12 @@ class $$FamilyMembersTableFilterComposer
     column: $table.birthdayReminder,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<SchoolInfo?, SchoolInfo, String>
+  get schoolInfo => $composableBuilder(
+    column: $table.schoolInfo,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 }
 
 class $$FamilyMembersTableOrderingComposer
@@ -19863,6 +19927,11 @@ class $$FamilyMembersTableOrderingComposer
     column: $table.birthdayReminder,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get schoolInfo => $composableBuilder(
+    column: $table.schoolInfo,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FamilyMembersTableAnnotationComposer
@@ -19948,6 +20017,12 @@ class $$FamilyMembersTableAnnotationComposer
     column: $table.birthdayReminder,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<SchoolInfo?, String> get schoolInfo =>
+      $composableBuilder(
+        column: $table.schoolInfo,
+        builder: (column) => column,
+      );
 }
 
 class $$FamilyMembersTableTableManager
@@ -20007,6 +20082,7 @@ class $$FamilyMembersTableTableManager
                 Value<Set<DashboardField>?> dashboardFields =
                     const Value.absent(),
                 Value<int?> birthdayReminder = const Value.absent(),
+                Value<SchoolInfo?> schoolInfo = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FamilyMembersCompanion(
                 id: id,
@@ -20030,6 +20106,7 @@ class $$FamilyMembersTableTableManager
                 sortOrder: sortOrder,
                 dashboardFields: dashboardFields,
                 birthdayReminder: birthdayReminder,
+                schoolInfo: schoolInfo,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -20056,6 +20133,7 @@ class $$FamilyMembersTableTableManager
                 Value<Set<DashboardField>?> dashboardFields =
                     const Value.absent(),
                 Value<int?> birthdayReminder = const Value.absent(),
+                Value<SchoolInfo?> schoolInfo = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FamilyMembersCompanion.insert(
                 id: id,
@@ -20079,6 +20157,7 @@ class $$FamilyMembersTableTableManager
                 sortOrder: sortOrder,
                 dashboardFields: dashboardFields,
                 birthdayReminder: birthdayReminder,
+                schoolInfo: schoolInfo,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

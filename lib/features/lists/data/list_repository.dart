@@ -51,6 +51,18 @@ class ListRepository {
   /// every device makes the same one (see [activeGroceryList]).
   static String activeGroceryId(String owner) => derivedId('active-grocery:$owner');
 
+  /// The id of [owner]'s Family Hub list of [type] (gift ideas, outing
+  /// ideas), worked out from the owner so every device makes the same one
+  /// (see [familyList]).
+  static String familyListId(String owner, ListType type) =>
+      derivedId('family-list:${type.wire}:$owner');
+
+  /// The lists the Family Hub opens from its tools, with their names.
+  static const familyLists = {
+    ListType.giftIdeas: 'Gift ideas',
+    ListType.outingIdeas: 'Family outing ideas',
+  };
+
   /// "Packing (copy)".
   static String copyName(String name) => '$name (copy)';
 
@@ -271,6 +283,53 @@ class ListRepository {
     return id;
   }
 
+  /// The list the Family Hub opens for [type] (one of [familyLists]): the
+  /// first everyday list of that type, or, when there is none, the
+  /// Family Hub's own one, made now (or brought back if it was deleted).
+  Future<String> familyList(ListType type) async {
+    final name = familyLists[type];
+    if (name == null) throw ArgumentError('No Family Hub list for ${type.label}.');
+    final first =
+        await (_db.select(_db.plannerLists)
+              ..where(
+                (l) =>
+                    l.deleted.equals(false) &
+                    l.archived.equals(false) &
+                    l.isTemplate.equals(false) &
+                    l.listType.equals(type.wire),
+              )
+              ..orderBy([
+                (l) => OrderingTerm.asc(l.sortOrder),
+                (l) => OrderingTerm.asc(l.name),
+                (l) => OrderingTerm.asc(l.id),
+              ])
+              ..limit(1))
+            .getSingleOrNull();
+    if (first != null) return first.id;
+    final id = familyListId(_writer.ownerId, type);
+    final own = await findList(id);
+    if (own != null) {
+      // Archived (or a template, or its type changed): bring it back as is.
+      await _writer.update(
+        _db.plannerLists,
+        id,
+        PlannerListsCompanion(
+          archived: const Value(false),
+          isTemplate: const Value(false),
+          listType: Value(type),
+        ),
+      );
+      return id;
+    }
+    await _writer.put(
+      _db.plannerLists,
+      id,
+      PlannerListsCompanion(name: Value(name), listType: Value(type), archived: const Value(false)),
+      clientUpdated: generatedRecordTime,
+    );
+    return id;
+  }
+
   // Items
 
   /// Adds an item to [listId] or, with none, to the quick-add list (made
@@ -436,7 +495,12 @@ class QuickListSetup implements PlannerSetup {
 
   @override
   Future<void> ownerChanged(AppDatabase db, {required String from, required String to}) async {
-    for (final idOf in [ListRepository.quickListId, ListRepository.activeGroceryId]) {
+    for (final idOf in <String Function(String)>[
+      ListRepository.quickListId,
+      ListRepository.activeGroceryId,
+      for (final type in ListRepository.familyLists.keys)
+        (owner) => ListRepository.familyListId(owner, type),
+    ]) {
       final oldId = idOf(from);
       final newId = idOf(to);
       await db.customUpdate(

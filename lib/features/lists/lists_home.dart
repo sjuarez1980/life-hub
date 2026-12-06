@@ -20,6 +20,7 @@ IconData listTypeIcon(ListType type) => switch (type) {
   ListType.travel => Icons.flight_outlined,
   ListType.errands => Icons.directions_car_outlined,
   ListType.custom => Icons.list_alt,
+  ListType.outingIdeas => Icons.park_outlined,
 };
 
 /// The Lists home: the lists, templates or archive, grouped by type.

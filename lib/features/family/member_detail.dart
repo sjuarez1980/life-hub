@@ -42,8 +42,7 @@ final personOccurrencesProvider = Provider.autoDispose
           .whenData(
             (all) => [
               for (final o in all)
-                if (o.kind != OccurrenceKind.task && personOf(o) == personId)
-                  o,
+                if (o.kind != OccurrenceKind.task && personOf(o) == personId) o,
             ],
           );
     });
@@ -173,6 +172,9 @@ class _OverviewTab extends ConsumerWidget {
   static const dashboardHelp =
       'Name always shows. Contacts and notes never appear on the Dashboard.';
 
+  /// "Show Corbin on the Family Hub card".
+  static String showOnHub(String name) => 'Show $name on the Family Hub card';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(todayProvider);
@@ -197,12 +199,24 @@ class _OverviewTab extends ConsumerWidget {
         (Icons.school_outlined, 'Grade', member.grade!),
       if ((member.school ?? '').isNotEmpty)
         (Icons.apartment_outlined, 'School or work', member.school!),
+      if (member.schoolInfo?.teacher case final teacher?
+          when teacher.isNotEmpty)
+        (Icons.person_pin_outlined, 'Teacher', teacher),
+      if (member.schoolInfo?.hours case final hours? when hours.isNotEmpty)
+        (Icons.schedule_outlined, 'School hours', hours),
       if ((member.interests ?? '').isNotEmpty)
         (Icons.interests_outlined, 'Interests', member.interests!),
     ];
     final upcoming =
         ref.watch(personOccurrencesProvider(member.id)).value ?? const [];
     final shown = member.dashboardFields ?? DashboardField.defaults;
+    final onHub =
+        ref
+            .watch(plannerSettingsProvider)
+            .value
+            ?.dashboardLayout
+            .showsMember(member.id) ??
+        true;
     final repo = ref.read(familyRepositoryProvider);
     return _TabList(
       children: [
@@ -250,19 +264,33 @@ class _OverviewTab extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(dashboardHelp, style: Theme.of(context).textTheme.bodySmall),
-              for (final field in DashboardField.values)
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(field.label),
-                  value: shown.contains(field),
-                  onChanged: (on) => unawaited(
-                    repo.setDashboardFields(member.id, {
-                      for (final f in shown)
-                        if (f != field) f,
-                      if (on) field,
-                    }),
-                  ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(showOnHub(member.name)),
+                value: onHub,
+                onChanged: (on) => unawaited(
+                  ref
+                      .read(userSettingsRepositoryProvider)
+                      .updateDashboardLayout(
+                        (l) => l.withMemberShown(member.id, on),
+                      ),
                 ),
+              ),
+              if (onHub) const Divider(),
+              if (onHub)
+                for (final field in DashboardField.values)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(field.label),
+                    value: shown.contains(field),
+                    onChanged: (on) => unawaited(
+                      repo.setDashboardFields(member.id, {
+                        for (final f in shown)
+                          if (f != field) f,
+                        if (on) field,
+                      }),
+                    ),
+                  ),
             ],
           ),
         ),

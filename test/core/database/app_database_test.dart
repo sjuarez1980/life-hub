@@ -55,6 +55,10 @@ Future<void> dropDashboardColumns(AppDatabase db) =>
 Future<void> dropEventType(AppDatabase db) =>
     db.customStatement('ALTER TABLE events DROP COLUMN event_type');
 
+/// Takes away the family_members column added at version 14 (Step 2.3).
+Future<void> dropSchoolInfo(AppDatabase db) =>
+    db.customStatement('ALTER TABLE family_members DROP COLUMN school_info');
+
 void main() {
   test('a version 1 database (before tasks) gains the task tables and keeps its data',
       () async {
@@ -555,6 +559,7 @@ void main() {
     await db.customStatement('DROP TABLE activities');
     await dropEventType(db);
     await db.customStatement('ALTER TABLE family_members DROP COLUMN birthday_reminder');
+    await dropSchoolInfo(db);
     await db.customStatement(
       'INSERT INTO events (id, owner, client_updated, title, start_date) VALUES '
       "('eventaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Recital', '2026-12-12')",
@@ -585,6 +590,37 @@ void main() {
     final season = await db.select(db.activities).getSingle();
     expect((season.name, season.coach), ('Baseball', null));
     expect(season.schedule, isEmpty);
+  });
+
+  test('a version 13 database (before school details) gains them, keeping people', () async {
+    final dir = await Directory.systemTemp.createTemp('life_hub_db');
+    addTearDown(() async {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // Left for the system to clean up.
+      }
+    });
+    final file = File('${dir.path}/app.sqlite');
+
+    var db = AppDatabase(NativeDatabase(file));
+    await dropSchoolInfo(db);
+    await db.customStatement(
+      'INSERT INTO family_members (id, owner, client_updated, name, grade) VALUES '
+      "('membaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Corbin', '4th')",
+    );
+    await db.customStatement('PRAGMA user_version = 13');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    final member = await db.select(db.familyMembers).getSingle();
+    expect((member.name, member.grade, member.schoolInfo), ('Corbin', '4th', null));
+    await (db.update(db.familyMembers)..where((m) => m.id.equals(member.id))).write(
+      const FamilyMembersCompanion(schoolInfo: Value(SchoolInfo(teacher: 'Ms. Rivera'))),
+    );
+    final saved = await db.select(db.familyMembers).getSingle();
+    expect(saved.schoolInfo, const SchoolInfo(teacher: 'Ms. Rivera'));
   });
 
   test('categories, tags and tasks sync, and are cleared on sign-out', () async {

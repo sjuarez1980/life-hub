@@ -39,7 +39,8 @@ void main() {
     WidgetTester tester, {
     double width = TestWidths.compact,
     String location = '/family',
-    double height = 900,
+    // Tall enough that the people grid below the Family Hub header is built.
+    double height = 2600,
   }) async {
     db = memoryDatabase();
     addTearDown(db.close);
@@ -385,7 +386,7 @@ void main() {
       expect(inRow(find.text('Soccer')), findsOneWidget);
       expect(inRow(find.byType(MemberAvatar)), findsOneWidget);
       expect(inRow(find.textContaining('4th')), findsNothing);
-      expect(inRow(find.textContaining('Age')), findsNothing);
+      expect(inRow(find.textContaining('yrs')), findsNothing);
 
       await act(
         tester,
@@ -394,7 +395,7 @@ void main() {
           DashboardField.grade,
         }),
       );
-      expect(inRow(find.text('Age 10 · 4th')), findsOneWidget);
+      expect(inRow(find.text('10 yrs • 4th')), findsOneWidget);
       expect(inRow(find.text('Soccer')), findsNothing);
       expect(inRow(find.byType(MemberAvatar)), findsNothing);
       // Contacts and notes never reach the Dashboard.

@@ -109,6 +109,82 @@ class FamilyContactListConverter
       jsonEncode([for (final c in value) c.toJson()]);
 }
 
+/// A child's school details: teacher, room, school phone, school hours
+/// and notes. All optional; never shown on the Dashboard.
+class SchoolInfo {
+  const SchoolInfo({
+    this.teacher = '',
+    this.room = '',
+    this.phone = '',
+    this.hours = '',
+    this.notes = '',
+  });
+
+  /// Reads the server's JSON; null when it is not an object.
+  static SchoolInfo? fromJson(Object? json) {
+    if (json is! Map) return null;
+    String text(Object? v) => v is String ? v.trim() : '';
+    return SchoolInfo(
+      teacher: text(json['teacher']),
+      room: text(json['room']),
+      phone: text(json['phone']),
+      hours: text(json['hours']),
+      notes: text(json['notes']),
+    );
+  }
+
+  final String teacher;
+  final String room;
+  final String phone;
+
+  /// "8:15 – 3:05".
+  final String hours;
+  final String notes;
+
+  bool get isEmpty =>
+      teacher.isEmpty &&
+      room.isEmpty &&
+      phone.isEmpty &&
+      hours.isEmpty &&
+      notes.isEmpty;
+
+  Map<String, Object?> toJson() => {
+    'teacher': teacher,
+    'room': room,
+    'phone': phone,
+    'hours': hours,
+    'notes': notes,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is SchoolInfo &&
+      other.teacher == teacher &&
+      other.room == room &&
+      other.phone == phone &&
+      other.hours == hours &&
+      other.notes == notes;
+
+  @override
+  int get hashCode => Object.hash(teacher, room, phone, hours, notes);
+
+  @override
+  String toString() => 'SchoolInfo($teacher, $room, $phone, $hours)';
+}
+
+/// School details as a JSON object.
+class SchoolInfoConverter extends TypeConverter<SchoolInfo, String> {
+  const SchoolInfoConverter();
+
+  @override
+  SchoolInfo fromSql(String fromDb) =>
+      SchoolInfo.fromJson(jsonDecode(fromDb.isEmpty ? '{}' : fromDb)) ??
+      const SchoolInfo();
+
+  @override
+  String toSql(SchoolInfo value) => jsonEncode(value.toJson());
+}
+
 /// Family member profiles (the server's `family_members` collection).
 /// Tasks and events link to a member with their `personId`.
 @DataClassName('FamilyMemberRecord')
@@ -149,4 +225,9 @@ class FamilyMembers extends Table with OwnedRecord {
   /// Minutes before the birthday (from 9 AM on the day) to remind; null
   /// for no reminder (Step 2.2).
   IntColumn get birthdayReminder => integer().nullable()();
+
+  /// Teacher, room, school phone, hours and notes; null for none
+  /// (Step 2.3).
+  TextColumn get schoolInfo =>
+      text().map(const SchoolInfoConverter()).nullable()();
 }

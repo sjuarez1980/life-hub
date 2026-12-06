@@ -15,6 +15,8 @@ import 'package:life_hub/features/family/family_calendar_view.dart';
 import 'package:life_hub/features/family/family_providers.dart';
 import 'package:life_hub/features/family/member_detail.dart';
 import 'package:life_hub/features/family/member_editor.dart';
+import 'package:life_hub/features/family/widgets/family_overview.dart';
+import 'package:life_hub/features/family/widgets/family_tools.dart';
 import 'package:life_hub/features/family/widgets/member_avatar.dart';
 import 'package:life_hub/features/tasks/task_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,9 +45,7 @@ class FamilyPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final width = MediaQuery.sizeOf(context).width;
-    final pad = Breakpoints.of(width) == WindowSize.compact
-        ? AppSpacing.md
-        : AppSpacing.lg;
+    final pad = Breakpoints.of(width) == WindowSize.compact ? AppSpacing.md : AppSpacing.lg;
     final id = memberId;
     if (id != null) {
       return Padding(
@@ -53,9 +53,7 @@ class FamilyPage extends ConsumerWidget {
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppSizes.familyDetailMaxWidth,
-            ),
+            constraints: const BoxConstraints(maxWidth: AppSizes.familyDetailMaxWidth),
             child: MemberDetail(
               key: ValueKey(id),
               memberId: id,
@@ -124,20 +122,35 @@ class FamilyPage extends ConsumerWidget {
                       onAction: () => unawaited(add()),
                     ),
                   ),
-                  final members => GridView.builder(
-                    padding: EdgeInsets.fromLTRB(pad, 0, pad, AppSpacing.lg),
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: AppSizes.familyCardMaxWidth,
-                          mainAxisExtent: FamilyCard.height,
-                          crossAxisSpacing: AppSpacing.md,
-                          mainAxisSpacing: AppSpacing.md,
+                  final members => CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(pad, 0, pad, AppSpacing.md),
+                        sliver: const SliverToBoxAdapter(child: FamilyHubOverview()),
+                      ),
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(pad, 0, pad, AppSpacing.sm),
+                        sliver: SliverToBoxAdapter(
+                          child: Text(peopleLabel, style: Theme.of(context).textTheme.titleMedium),
                         ),
-                    itemCount: members.length,
-                    itemBuilder: (context, i) => FamilyCard(
-                      member: members[i],
-                      onTap: () => context.go(pathOf(members[i].id)),
-                    ),
+                      ),
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(pad, 0, pad, AppSpacing.lg),
+                        sliver: SliverGrid.builder(
+                          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                            maxCrossAxisExtent: AppSizes.familyCardMaxWidth,
+                            mainAxisExtent: FamilyCard.height,
+                            crossAxisSpacing: AppSpacing.md,
+                            mainAxisSpacing: AppSpacing.md,
+                          ),
+                          itemCount: members.length,
+                          itemBuilder: (context, i) => FamilyCard(
+                            member: members[i],
+                            onTap: () => context.go(pathOf(members[i].id)),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 },
         ),
@@ -146,19 +159,29 @@ class FamilyPage extends ConsumerWidget {
   }
 }
 
+/// The top of the Family page: this week, birthdays and important dates,
+/// then the family tools and school information.
+class FamilyHubOverview extends StatelessWidget {
+  const FamilyHubOverview({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      CardColumns(children: [FamilyWeekCard(), UpcomingBirthdaysCard(), ImportantDatesCard()]),
+      SizedBox(height: AppSpacing.md),
+      CardColumns(maxColumns: 2, children: [FamilyToolsCard(), SchoolInfoCard()]),
+    ],
+  );
+}
+
 /// The short lines under a member's name: nickname, age, grade and school.
-List<String> memberFacts(
-  FamilyMemberRecord m,
-  LocalDate today, {
-  Set<DashboardField>? only,
-}) {
+List<String> memberFacts(FamilyMemberRecord m, LocalDate today, {Set<DashboardField>? only}) {
   bool shows(DashboardField f) => only == null || only.contains(f);
   final age = m.birthday == null ? null : FamilyDates.ageOn(m.birthday!, today);
   return [
-    if (shows(DashboardField.nickname) && (m.nickname ?? '').isNotEmpty)
-      '"${m.nickname}"',
-    if (shows(DashboardField.age) && m.showAge && age != null)
-      FamilyDates.ageLabel(age),
+    if (shows(DashboardField.nickname) && (m.nickname ?? '').isNotEmpty) '"${m.nickname}"',
+    if (shows(DashboardField.age) && m.showAge && age != null) FamilyDates.ageLabel(age),
     if (shows(DashboardField.grade) && (m.grade ?? '').isNotEmpty) m.grade!,
     if (shows(DashboardField.school) && (m.school ?? '').isNotEmpty) m.school!,
   ];
@@ -204,9 +227,7 @@ class FamilyCard extends ConsumerWidget {
                         if (facts.isNotEmpty)
                           Text(
                             facts.join(' · '),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: muted,
-                            ),
+                            style: theme.textTheme.bodySmall?.copyWith(color: muted),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -220,9 +241,7 @@ class FamilyCard extends ConsumerWidget {
                 child: member.activities.isEmpty
                     ? Text(
                         'No activities yet',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: muted,
-                        ),
+                        style: theme.textTheme.bodySmall?.copyWith(color: muted),
                       )
                     : ClipRect(
                         child: Wrap(
@@ -233,8 +252,7 @@ class FamilyCard extends ConsumerWidget {
                               Chip(
                                 label: Text(a),
                                 visualDensity: VisualDensity.compact,
-                                materialTapTargetSize:
-                                    MaterialTapTargetSize.shrinkWrap,
+                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
                           ],
                         ),

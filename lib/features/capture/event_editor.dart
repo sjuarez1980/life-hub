@@ -27,6 +27,7 @@ Future<String?> showEventEditor(
   String? title,
   LocalDate? date,
   String? personId,
+  EventType? type,
 }) => showAdaptiveEditor<String>(
   context,
   builder: (_) => EventEditor(
@@ -35,6 +36,7 @@ Future<String?> showEventEditor(
     initialTitle: title,
     initialDate: date,
     initialPersonId: personId,
+    initialType: type,
   ),
 );
 
@@ -57,6 +59,7 @@ class EventEditor extends ConsumerStatefulWidget {
     this.initialTitle,
     this.initialDate,
     this.initialPersonId,
+    this.initialType,
     super.key,
   });
 
@@ -67,6 +70,9 @@ class EventEditor extends ConsumerStatefulWidget {
 
   /// Who a new event is for (a family member's id).
   final String? initialPersonId;
+
+  /// A new event's type (the Family page's important dates are School).
+  final EventType? initialType;
 
   static const newTitle = 'New event';
   static const editTitle = 'Edit event';
@@ -141,7 +147,7 @@ class _EventEditorState extends ConsumerState<EventEditor> {
         : {...e.reminderMinutes};
     _linkedTask = e?.linkedType == LinkedType.task ? e?.linkedId : null;
     _person = e == null ? widget.initialPersonId : e.personId;
-    _type = e?.eventType;
+    _type = e == null ? widget.initialType : e.eventType;
     _initial = _snapshot();
     for (final c in [_title, _location, _notes]) {
       c.addListener(() => setState(() {}));

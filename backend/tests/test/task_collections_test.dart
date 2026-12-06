@@ -333,6 +333,7 @@ void main() {
       for (final type in [
         'grocery', 'todo', 'packing', 'shopping', 'gift_ideas',
         'school_supplies', 'home_projects', 'travel', 'errands', 'custom',
+        'outing_ideas',
       ]) {
         final ok = await a.client.post('/api/collections/lists/records', {
           ...sample('lists', a.id),

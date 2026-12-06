@@ -56,3 +56,6 @@ backend/bin/
 
 # ---- Claude Code local settings ----
 .claude/settings.local.json
+
+# Golden test failure images
+**/failures/

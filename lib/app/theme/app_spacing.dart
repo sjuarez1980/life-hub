@@ -106,4 +106,7 @@ abstract final class AppSizes {
   static const double familyAvatarSmall = 32;
   static const double familyAvatarHub = 40;
   static const double familyDetailMaxWidth = 900;
+
+  /// The narrowest a Family page header card gets before the cards stack.
+  static const double familyOverviewMinWidth = 280;
 }

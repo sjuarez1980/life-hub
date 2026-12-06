@@ -109,13 +109,15 @@ class QuickLink {
 }
 
 /// How the Dashboard is arranged: the cards in order, which are hidden,
-/// and the Quick Links. Stored as JSON in user_settings.dashboard_layout.
+/// the Quick Links, and the family members left off the Family Hub card.
+/// Stored as JSON in user_settings.dashboard_layout.
 @immutable
 class DashboardLayout {
   const DashboardLayout({
     this.order = DashboardCard.values,
     this.hidden = const {},
     this.quickLinks = const [],
+    this.hiddenMembers = const {},
   });
 
   /// Reads the stored JSON. Unknown cards are ignored, cards missing from
@@ -138,6 +140,7 @@ class DashboardLayout {
       if (!order.contains(card)) order.add(card);
     }
     final links = json['quick_links'];
+    final members = json['hidden_members'];
     final seen = <String>{};
     return DashboardLayout(
       order: List.unmodifiable(order),
@@ -147,12 +150,21 @@ class DashboardLayout {
           for (final l in links.map(QuickLink.fromJson))
             if (l != null && seen.add(l.id)) l,
       ]),
+      hiddenMembers: Set.unmodifiable({
+        if (members is List)
+          for (final m in members)
+            if (m is String) m,
+      }),
     );
   }
 
   final List<DashboardCard> order;
   final Set<DashboardCard> hidden;
   final List<QuickLink> quickLinks;
+
+  /// Family member ids not shown on the Family Hub card. Stored as the
+  /// ones left off, so someone added later shows until hidden.
+  final Set<String> hiddenMembers;
 
   /// The most Quick Links kept.
   static const maxQuickLinks = 12;
@@ -165,10 +177,21 @@ class DashboardLayout {
 
   bool isVisible(DashboardCard card) => !hidden.contains(card);
 
+  /// Whether family member [id] is on the Family Hub card.
+  bool showsMember(String id) => !hiddenMembers.contains(id);
+
   DashboardLayout withVisible(DashboardCard card, bool visible) => DashboardLayout(
     order: order,
     hidden: visible ? ({...hidden}..remove(card)) : {...hidden, card},
     quickLinks: quickLinks,
+    hiddenMembers: hiddenMembers,
+  );
+
+  DashboardLayout withMemberShown(String id, bool shown) => DashboardLayout(
+    order: order,
+    hidden: hidden,
+    quickLinks: quickLinks,
+    hiddenMembers: shown ? ({...hiddenMembers}..remove(id)) : {...hiddenMembers, id},
   );
 
   /// Moves the card at [from] to [to] (indexes in [order], [to] counted
@@ -176,23 +199,32 @@ class DashboardLayout {
   DashboardLayout moveCard(int from, int to) {
     final next = [...order];
     next.insert(to.clamp(0, next.length - 1), next.removeAt(from));
-    return DashboardLayout(order: next, hidden: hidden, quickLinks: quickLinks);
+    return DashboardLayout(
+      order: next,
+      hidden: hidden,
+      quickLinks: quickLinks,
+      hiddenMembers: hiddenMembers,
+    );
   }
 
   DashboardLayout withQuickLinks(List<QuickLink> links) => DashboardLayout(
     order: order,
     hidden: hidden,
     quickLinks: links.length > maxQuickLinks ? links.sublist(0, maxQuickLinks) : links,
+    hiddenMembers: hiddenMembers,
   );
 
-  /// The default cards and order, keeping the Quick Links.
-  DashboardLayout resetCards() => DashboardLayout(quickLinks: quickLinks);
+  /// The default cards and order, keeping the Quick Links and who shows
+  /// on the Family Hub card.
+  DashboardLayout resetCards() =>
+      DashboardLayout(quickLinks: quickLinks, hiddenMembers: hiddenMembers);
 
   Map<String, Object?> toJson() => {
     'cards': [
       for (final c in order) {'id': c.wire, 'visible': !hidden.contains(c)},
     ],
     'quick_links': [for (final l in quickLinks) l.toJson()],
+    'hidden_members': [...hiddenMembers.toList()..sort()],
   };
 
   @override
@@ -200,9 +232,14 @@ class DashboardLayout {
       other is DashboardLayout &&
       listEquals(other.order, order) &&
       setEquals(other.hidden, hidden) &&
-      listEquals(other.quickLinks, quickLinks);
+      listEquals(other.quickLinks, quickLinks) &&
+      setEquals(other.hiddenMembers, hiddenMembers);
 
   @override
-  int get hashCode =>
-      Object.hash(Object.hashAll(order), Object.hashAllUnordered(hidden), Object.hashAll(quickLinks));
+  int get hashCode => Object.hash(
+    Object.hashAll(order),
+    Object.hashAllUnordered(hidden),
+    Object.hashAll(quickLinks),
+    Object.hashAllUnordered(hiddenMembers),
+  );
 }

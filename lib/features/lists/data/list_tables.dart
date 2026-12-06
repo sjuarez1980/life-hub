@@ -13,6 +13,7 @@ enum ListType {
   homeProjects('home_projects', 'Home projects'),
   travel('travel', 'Travel'),
   errands('errands', 'Errands'),
+  outingIdeas('outing_ideas', 'Outing ideas'),
   custom('custom', 'Custom');
 
   const ListType(this.wire, this.label);

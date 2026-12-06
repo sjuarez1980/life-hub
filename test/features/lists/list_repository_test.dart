@@ -329,6 +329,53 @@ void main() {
     });
   });
 
+  group('Family Hub lists', () {
+    test('gift and outing ideas are made once, by rule, and reused', () async {
+      final gifts = await lists.familyList(ListType.giftIdeas);
+      expect(gifts, ListRepository.familyListId('user00000000001', ListType.giftIdeas));
+      expect(await lists.familyList(ListType.giftIdeas), gifts);
+      final outings = await lists.familyList(ListType.outingIdeas);
+      expect(outings, isNot(gifts));
+      final made = (await lists.findList(outings))!;
+      expect((made.name, made.listType), ('Family outing ideas', ListType.outingIdeas));
+      expect(await shelf(ListShelf.lists), ['Family outing ideas', 'Gift ideas']);
+    });
+
+    test('opens a gift list the person already has instead of making one', () async {
+      final mine = await lists.addList('Christmas gifts', type: ListType.giftIdeas);
+      expect(await lists.familyList(ListType.giftIdeas), mine);
+      expect(await shelf(ListShelf.lists), ['Christmas gifts']);
+    });
+
+    test('an archived one comes back with its items', () async {
+      final id = await lists.familyList(ListType.outingIdeas);
+      await lists.quickAdd(id, 'Zoo');
+      await lists.setArchived(id, true);
+      expect(await lists.familyList(ListType.outingIdeas), id);
+      expect((await lists.findList(id))!.archived, isFalse);
+      expect(await device.names(id), ['Zoo']);
+    });
+
+    test('only gift and outing ideas have one', () {
+      expect(() => lists.familyList(ListType.packing), throwsArgumentError);
+    });
+
+    test('a device-only one moves to the account with its items', () async {
+      final local = Device(server, owner: 'local0000000001', tracks: false);
+      addTearDown(local.db.close);
+      final id = await local.lists.familyList(ListType.giftIdeas);
+      await local.lists.quickAdd(id, 'Lego');
+      await const QuickListSetup().ownerChanged(
+        local.db,
+        from: 'local0000000001',
+        to: 'user00000000001',
+      );
+      final newId = ListRepository.familyListId('user00000000001', ListType.giftIdeas);
+      expect((await local.db.select(local.db.plannerLists).getSingle()).id, newId);
+      expect((await local.db.select(local.db.listItems).getSingle()).listId, newId);
+    });
+  });
+
   group('two devices', () {
     test('check-offs on two devices both arrive', () async {
       final list = await lists.activeGroceryList();

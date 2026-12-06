@@ -6,6 +6,7 @@ import 'package:life_hub/features/calendar/calendar_providers.dart';
 import 'package:life_hub/features/calendar/domain/occurrence_service.dart';
 import 'package:life_hub/features/calendar/monthly/calendar_layout.dart';
 import 'package:life_hub/features/calendar/monthly/calendar_view_state.dart';
+import 'package:life_hub/features/family/domain/family_hub.dart';
 import 'package:life_hub/features/lists/data/list_repository.dart';
 import 'package:life_hub/features/lists/lists_providers.dart';
 import 'package:life_hub/features/settings/data/user_settings_repository.dart';
@@ -55,6 +56,16 @@ final dashboardUpcomingEventsProvider = Provider.autoDispose<AsyncValue<List<Occ
             for (final o in all)
               if (o.kind == OccurrenceKind.event) o,
           ]);
+});
+
+/// Family activities (events for someone in the family or in the Family
+/// category, and birthdays) in the 7 days from the Dashboard's day.
+final dashboardFamilyActivitiesProvider = Provider.autoDispose<AsyncValue<List<Occurrence>>>((ref) {
+  final from = ref.watch(dashboardDateProvider);
+  final colors = ref.watch(categoryColorsProvider);
+  return ref
+      .watch(occurrencesProvider((from: from, to: from.addDays(upcomingEventDays - 1))))
+      .whenData((all) => familyActivitiesIn(all, colors));
 });
 
 /// The seven days of the week the Dashboard's day is in.

@@ -28,6 +28,32 @@ void main() {
       expect(layout.toJson()['cards'], contains(equals({'id': 'quick_links', 'visible': true})));
     });
 
+    test('family members left off the Family Hub card are kept and survive changes', () {
+      final layout = const DashboardLayout()
+          .withMemberShown('person000000002', false)
+          .withMemberShown('person000000001', false)
+          .withMemberShown('person000000002', true);
+      expect(layout.hiddenMembers, {'person000000001'});
+      expect(layout.showsMember('person000000001'), isFalse);
+      // Someone never mentioned (added later) shows.
+      expect(layout.showsMember('person000000003'), isTrue);
+      expect(layout.toJson()['hidden_members'], ['person000000001']);
+      expect(DashboardLayout.fromJson(layout.toJson()), layout);
+      // Other changes and Reset keep the choice.
+      final changed = layout
+          .withVisible(DashboardCard.grocery, false)
+          .moveCard(0, 2)
+          .withQuickLinks([groceries])
+          .resetCards();
+      expect(changed.hiddenMembers, {'person000000001'});
+      expect(
+        DashboardLayout.fromJson({
+          'hidden_members': ['person000000001', 7, null],
+        }).hiddenMembers,
+        {'person000000001'},
+      );
+    });
+
     test('unknown or repeated cards are ignored and missing ones are added, shown', () {
       final layout = DashboardLayout.fromJson({
         'cards': [
