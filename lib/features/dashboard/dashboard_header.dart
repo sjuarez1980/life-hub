@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:life_hub/app/app_scope.dart';
 import 'package:life_hub/app/layout/breakpoints.dart';
 import 'package:life_hub/app/providers.dart';
 import 'package:life_hub/app/theme/app_spacing.dart';
 import 'package:life_hub/app/theme/planner_colors.dart';
 import 'package:life_hub/app/widgets/script_title.dart';
+import 'package:life_hub/core/auth/auth_state.dart';
 import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/core/utils/dates.dart';
 import 'package:life_hub/features/calendar/calendar_providers.dart';
@@ -15,17 +17,26 @@ import 'package:life_hub/features/tasks/task_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-/// "Good morning, Sam!" (or "Good morning!" with no name).
+/// "Good morning, Sam!" (or "Good morning!" with no name). The name is the
+/// one saved in Settings > Profile; without one, the first name on the
+/// signed-in account.
 class DashboardGreeting extends ConsumerWidget {
   const DashboardGreeting({super.key});
 
-  static String text(DateTime now, String? name) =>
-      name == null ? '${Dates.greeting(now)}!' : '${Dates.greeting(now)}, $name!';
+  static String text(DateTime now, String? name) => name == null
+      ? '${Dates.greeting(now)}!'
+      : '${Dates.greeting(now)}, $name!';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(clockProvider)();
-    final name = ref.watch(dashboardSettingsProvider).displayName;
+    final saved = ref.watch(dashboardSettingsProvider).displayName;
+    final name =
+        saved ??
+        switch (AppScope.of(context).state) {
+          SignedIn(:final account) => account.firstName,
+          _ => null,
+        };
     return ScriptTitle(text(now, name), level: ScriptTitleLevel.page);
   }
 }
@@ -43,8 +54,11 @@ class PrivacyToggle extends ConsumerWidget {
     return IconButton(
       tooltip: on ? showTooltip : hideTooltip,
       isSelected: on,
-      onPressed: () => ref.read(userSettingsRepositoryProvider).setPrivacyMode(!on),
-      icon: Icon(on ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+      onPressed: () =>
+          ref.read(userSettingsRepositoryProvider).setPrivacyMode(!on),
+      icon: Icon(
+        on ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+      ),
     );
   }
 }
@@ -83,7 +97,8 @@ class DashboardDateButton extends ConsumerWidget {
         ),
         if (day != today)
           TextButton(
-            onPressed: () => ref.read(dashboardDateProvider.notifier).goToToday(),
+            onPressed: () =>
+                ref.read(dashboardDateProvider.notifier).goToToday(),
             child: const Text(todayLabel),
           ),
       ],
@@ -157,7 +172,10 @@ class WeatherCard extends ConsumerWidget {
         color: planner.sand,
         margin: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
           child: content,
         ),
       ),
@@ -199,7 +217,8 @@ class MountainArtwork extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final compact = Breakpoints.of(MediaQuery.sizeOf(context).width) == WindowSize.compact;
+    final compact =
+        Breakpoints.of(MediaQuery.sizeOf(context).width) == WindowSize.compact;
     return ExcludeSemantics(
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadii.card),
@@ -223,7 +242,8 @@ class DashboardHeaderBand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final compact = Breakpoints.of(MediaQuery.sizeOf(context).width) == WindowSize.compact;
+    final compact =
+        Breakpoints.of(MediaQuery.sizeOf(context).width) == WindowSize.compact;
     const left = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -238,7 +258,10 @@ class DashboardHeaderBand extends StatelessWidget {
         if (compact) ...[
           left,
           const SizedBox(height: AppSpacing.sm),
-          const Align(alignment: AlignmentDirectional.centerStart, child: WeatherCard()),
+          const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: WeatherCard(),
+          ),
         ] else
           const Row(
             crossAxisAlignment: CrossAxisAlignment.start,

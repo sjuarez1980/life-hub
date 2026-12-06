@@ -43,8 +43,8 @@ Wherever this guide shows a word in angle brackets, use your value.
 
 | Name | Example | How to find it |
 | --- | --- | --- |
-| `<domain>` | `example.com` | The domain your other NPM sites use. The app will live at `https://lifehub.<domain>` |
-| `<nas-ip>` | `192.168.1.20` | TrueNAS → Network, or the address you type to open TrueNAS |
+| `<domain>` | `juarezcloud.com` | The domain your other NPM sites use. The app will live at `https://lifehub.<domain>` |
+| `<nas-ip>` | `192.168.1.133` | TrueNAS → Network, or the address you type to open TrueNAS |
 | `<lan>` | `192.168.1.0/24` | The first three numbers of `<nas-ip>`, then `.0/24` |
 | `<admin-user>` | `truenas_admin` | The name you sign in to TrueNAS with |
 | `<port>` | `8090` | Keep 8090 unless another app on the NAS already uses it |
@@ -437,7 +437,7 @@ Then sign in at `http://<nas-ip>:8090/_/`.
 
 ### 6.2 Application settings
 
-**Settings** (gear on the left) → **Application**:
+**Settings** (in the bar at the top) → **Application**:
 
 1. **Application name:** `The Life Hub`
 2. **Application URL:** `https://lifehub.<domain>`, with no `/` at the end.
@@ -446,8 +446,9 @@ Then sign in at `http://<nas-ip>:8090/_/`.
    and logs see each visitor's real address instead of NPM's.
 4. **Rate limiting:** **on**, keep the default rules. They slow down password
    guessing and floods.
-5. **Hide collection create and edit controls:** **on**. The database layout
-   comes only from the app's migrations.
+5. Leave **Hide/Lock collection and record controls** **off** for now. It
+   hides the collection settings you need in 6.4 and 6.5; you turn it on
+   in 6.7.
 6. **Save changes**.
 
 ### 6.3 Outgoing email
@@ -480,28 +481,43 @@ admin sign-in codes (6.4). **Option A (Gmail) is the simplest.**
 5. **Save changes**, then **Send test email** to yourself.
 6. Check your inbox **and spam**. Don't go on until it arrives.
 
-**Option B: Brevo, Resend or a similar service** (mail comes from
-`lifehub@<domain>`; check their current free limits)
+**Option B: Resend, Brevo or a similar service** (mail comes from your own
+domain; check their current free limits)
 
-1. Sign up and add your domain. The service shows a few DNS records
-   (SPF/DKIM, sometimes DMARC); add them at your DNS provider and wait until
-   the service says the domain is verified.
-2. Create an SMTP key in the service.
-3. Fill in PocketBase's Mail settings like Option A, with the service's
-   host, port (587 with StartTLS, or 465 with TLS), username and key, and
-   sender `lifehub@<domain>`.
-4. Send a test email as in Option A.
+1. Sign up and add your domain (or a subdomain such as
+   `lifehub.<domain>`). The service shows a few DNS records (SPF/DKIM,
+   sometimes DMARC); add them at your DNS provider and wait until the
+   service says the domain is verified.
+2. Create an SMTP key in the service. **Resend:** **API Keys → Create API
+   Key**, permission **Sending access**, domain = the one you verified. The
+   key starts with `re_` and is shown only once; save it as **"The Life Hub
+   – SMTP key"**.
+3. Fill in PocketBase's Mail settings like Option A, but:
+   - **Sender address** must end in **exactly** the domain you verified. If
+     you verified `lifehub.<domain>`, use `noreply@lifehub.<domain>`.
+   - **Resend:** host `smtp.resend.com`, port `587`, TLS **Auto
+     (StartTLS)**, username `resend` (that word), password the `re_...` key.
+   - **Other services:** the host, port (587 with StartTLS, or 465 with TLS
+     **Always**), username and key they give you.
+4. Send a test email as in Option A. If it times out, try port `465` with
+   TLS **Always**.
 
 ### 6.4 Two-step sign-in for your admin account
 
 Only once the test email arrives. The second step is a code emailed to you.
 
-1. **Collections** (left) → **_superusers** → **gear** (top) → **Options**.
-2. Turn on **One-time password (OTP)** (keep the default length and
-   duration).
-3. Turn on **Multi-factor authentication (MFA)**.
-4. **Save changes**.
-5. Test: sign out and sign back in. After your password it asks for a code
+1. **Collections** (top bar) → **_superusers** (in the **System** group at
+   the bottom of the left list).
+2. Click the small round **gear** right next to the title **Collections /
+   _superusers** (beside the refresh icon; its tooltip is "Collection
+   settings"). No gear? **Hide/Lock collection and record controls** is on:
+   turn it off in **Settings → Application** and come back.
+3. In the panel, open the options tab and its **Auth methods** section.
+4. Click **One-time password (OTP)** and tick **Enable** (keep the default
+   length and duration).
+5. Click **Multi-factor authentication (MFA)** and tick **Enable**.
+6. **Save changes**.
+7. Test: sign out and sign back in. After your password it asks for a code
    from your email.
 
 If email ever breaks and you're locked out, reset your admin password from
@@ -537,6 +553,17 @@ changing anything. (The smoke test checks it too.)
 button (the server restarts with that data). Or: stop the stack in Dockge,
 replace the contents of `pb_data` with an unzipped backup, and start it.
 
+### 6.7 Lock the controls
+
+Last, so nobody changes the database layout by accident (it comes only from
+the app's migrations):
+
+1. **Settings → Application**.
+2. **Hide/Lock collection and record controls:** **on**.
+3. **Save changes**.
+
+This hides the collection gear. Turn it off again whenever a step needs it.
+
 ---
 
 ## Part 7: Create accounts, starting with your own
@@ -553,7 +580,9 @@ You never learn anyone's password, not even your own account's.
    it (the server also marks it temporary).
 4. **Create**.
 5. Click the new record to open it → **⋯** menu (top right) → **Send
-   password reset email**.
+   password reset email**. (With the controls locked (6.7), an existing
+   record opens locked; click **Unlock** at the bottom first if the menu
+   isn't available.)
 6. The person gets **"Choose your password for The Life Hub"**. They tap the
    button, choose their own password on the page that opens
    (`https://lifehub.<domain>/reset-password/...`), then sign in.

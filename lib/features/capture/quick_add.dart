@@ -376,7 +376,7 @@ class _QuickAddState extends ConsumerState<QuickAdd> {
               onPressed: _type == CaptureType.note
                   ? () => _save(open: true)
                   : () => Navigator.of(context)
-                      .pop(QuickAddMore(_type, _title.text.trim(), _date)),
+                        .pop(QuickAddMore(_type, _title.text.trim(), _date)),
             ),
           ),
       ],
@@ -385,7 +385,8 @@ class _QuickAddState extends ConsumerState<QuickAdd> {
 
   /// The quick-add list's id for the open planner, if one is open.
   List<int> _defaultReminders() =>
-      ref.read(plannerSettingsProvider).value?.defaultReminderMinutes ?? const [];
+      ref.read(plannerSettingsProvider).value?.defaultReminderMinutes ??
+      const [];
 
   String? _quickListIdOrNull() {
     try {

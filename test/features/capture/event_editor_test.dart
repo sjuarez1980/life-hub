@@ -302,14 +302,16 @@ void main() {
     Future<void> seed(WidgetTester tester) async {
       final id = await withProviders(
         tester,
-        (c) => c.read(eventRepositoryProvider).add(
-          CalendarEventsCompanion(
-            title: const Value('Choir'),
-            startDate: Value(today),
-            allDay: const Value(true),
-            recurrence: const Value('RRULE:FREQ=WEEKLY'),
-          ),
-        ),
+        (c) => c
+            .read(eventRepositoryProvider)
+            .add(
+              CalendarEventsCompanion(
+                title: const Value('Choir'),
+                startDate: Value(today),
+                allDay: const Value(true),
+                recurrence: const Value('RRULE:FREQ=WEEKLY'),
+              ),
+            ),
       );
       // Let the app's live queries catch up before reading outside them.
       await tester.pumpAndSettle();
@@ -368,6 +370,28 @@ void main() {
       expect((await db.select(db.calendarEvents).getSingle()).title, 'Choir');
     });
 
+    testWidgets('deleting one occurrence asks and removes only that day', (
+      tester,
+    ) async {
+      await start(tester);
+      await seed(tester);
+      final next = today.addDays(7);
+      final result = open(tester, event: series, occurrenceDate: next);
+      await tester.pumpAndSettle();
+      await tapIn(tester, find.byTooltip(EditorFrame.deleteLabel));
+      expect(find.text('Delete a repeating event'), findsOneWidget);
+      await tester.tap(find.text(EditScope.thisOne.label));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EventEditor), findsNothing);
+      expect(await result, isNull);
+      final row = (await tester.runAsync(
+        () => db.select(db.calendarEvents).getSingle(),
+      ))!;
+      expect(row.deleted, isFalse);
+      expect(row.exceptionDates, [next]);
+    });
+
     testWidgets('saving with no change does not ask', (tester) async {
       await start(tester);
       await seed(tester);
@@ -377,6 +401,69 @@ void main() {
       expect(find.text('Change a repeating event'), findsNothing);
       expect(await result, series.id);
     });
+  });
+
+  group('delete', () {
+    Future<EventRecord> seedOne(WidgetTester tester) async {
+      final id = await withProviders(
+        tester,
+        (c) => c
+            .read(eventRepositoryProvider)
+            .add(
+              CalendarEventsCompanion(
+                title: const Value('Dentist'),
+                startDate: Value(LocalDate.today().addDays(1)),
+                allDay: const Value(true),
+              ),
+            ),
+      );
+      await tester.pumpAndSettle();
+      return (await withProviders(
+        tester,
+        (c) async => (await c.read(eventRepositoryProvider).find(id))!,
+      ));
+    }
+
+    testWidgets('a new event has no Delete button', (tester) async {
+      await start(tester);
+      unawaited(open(tester));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip(EditorFrame.deleteLabel), findsNothing);
+    });
+
+    for (final width in [TestWidths.compact, TestWidths.expanded]) {
+      testWidgets('asks, then deletes the event at ${width}dp', (tester) async {
+        await start(tester, width: width);
+        final event = await seedOne(tester);
+        final result = open(tester, event: event);
+        await tester.pumpAndSettle();
+
+        await tapIn(tester, find.byTooltip(EditorFrame.deleteLabel));
+        expect(find.text(EventEditor.deleteTitle), findsOneWidget);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(find.byType(EventEditor), findsOneWidget);
+        expect(
+          (await db.select(db.calendarEvents).getSingle()).deleted,
+          isFalse,
+        );
+
+        // Even with unsaved changes, Delete doesn't ask about discarding.
+        await tester.enterText(field('Title'), 'Dentist (moved)');
+        await tapIn(tester, find.byTooltip(EditorFrame.deleteLabel));
+        await tester.tap(
+          find.widgetWithText(FilledButton, EditorFrame.deleteLabel),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(EditorFrame.discardTitle), findsNothing);
+        expect(find.byType(EventEditor), findsNothing);
+        expect(await result, isNull);
+        // Device-only mode removes it outright (signed in, it is marked
+        // deleted and the deletion syncs; see the local writer tests).
+        expect(await db.select(db.calendarEvents).get(), isEmpty);
+      });
+    }
   });
 
   testWidgets('closing after a change asks first', (tester) async {

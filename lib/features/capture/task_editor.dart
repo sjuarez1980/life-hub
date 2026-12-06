@@ -69,6 +69,10 @@ class TaskEditor extends ConsumerStatefulWidget {
   static const editTitle = 'Edit task';
   static const titleRequired = 'Give the task a title.';
   static const repeatNeedsDate = 'A repeating task needs a due date.';
+  static const deleteTitle = 'Delete this task?';
+  static const deleteMessage = 'It will be removed on every device.';
+  static const deleteRepeatingMessage =
+      'It repeats; deleting it removes every future repeat too, on every device.';
 
   @override
   ConsumerState<TaskEditor> createState() => _TaskEditorState();
@@ -246,6 +250,26 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
     }
   }
 
+  Future<void> _delete() async {
+    final existing = widget.task!;
+    final repeats = existing.recurrence?.trim().isNotEmpty ?? false;
+    final yes = await confirmDelete(
+      context,
+      title: TaskEditor.deleteTitle,
+      message: repeats
+          ? TaskEditor.deleteRepeatingMessage
+          : TaskEditor.deleteMessage,
+    );
+    if (!yes || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      await ref.read(taskRepositoryProvider).delete(existing.id);
+      if (mounted) Navigator.of(context).pop();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final today = ref.watch(todayProvider);
@@ -254,6 +278,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
       dirty: _dirty,
       saving: _saving,
       onSave: _save,
+      onDelete: widget.task == null ? null : _delete,
       children: [
         TextField(
           controller: _title,

@@ -3,12 +3,12 @@ import 'package:life_hub/app/theme/planner_colors.dart';
 import 'package:life_hub/app/widgets/cowhide_accent.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The round monogram badge at the top of the side menu, sitting on a
-/// cowhide-print band.
+/// The round "LH" monogram badge (The Life Hub) at the top of the side
+/// menu and the sign-in screens, sitting on a cowhide-print band.
 class LogoBadge extends StatelessWidget {
   const LogoBadge({
     super.key,
-    this.initial = 'W',
+    this.initial = 'LH',
     this.diameter = 88,
     this.bandHeight = 120,
   });
@@ -45,15 +45,24 @@ class LogoBadge extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: planner.blush, width: 3),
                 ),
-                child: Text(
-                  initial,
-                  style: TextStyle(
-                    fontFamily: AppFonts.script,
-                    fontSize: diameter * 0.55,
-                    height: 1.1,
-                    color: planner.onMenu,
+                // Several letters shrink to fit inside the ring.
+                padding: EdgeInsets.symmetric(horizontal: diameter * 0.07),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    initial,
+                    maxLines: 1,
+                    // The same script face as the page titles; a little
+                    // spacing keeps the joined capitals of LH apart.
+                    style: TextStyle(
+                      fontFamily: AppFonts.script,
+                      fontSize: diameter * 0.55,
+                      letterSpacing: initial.length > 1 ? diameter * 0.01 : 0,
+                      height: 1.1,
+                      color: planner.onMenu,
+                    ),
+                    textScaler: TextScaler.noScaling,
                   ),
-                  textScaler: TextScaler.noScaling,
                 ),
               ),
             ],

@@ -342,7 +342,9 @@ void main() {
     await save(tester);
 
     expect(await result, task.id);
-    final saved = (await tester.runAsync(() => db.select(db.tasks).getSingle()))!;
+    final saved = (await tester.runAsync(
+      () => db.select(db.tasks).getSingle(),
+    ))!;
     expect((saved.title, saved.status), ('New title', TaskStatus.completed));
     expect(saved.completedAt, isNotNull);
     expect(saved.dueDate, LocalDate.today());
@@ -393,6 +395,69 @@ void main() {
       expect(find.text(EditorFrame.discardTitle), findsNothing);
       expect(find.byType(TaskEditor), findsNothing);
       expect(await result, isNull);
+    });
+  });
+
+  group('delete', () {
+    Future<TaskRecord> seed(WidgetTester tester, {String? recurrence}) async {
+      final repo = ProviderScope.containerOf(
+        tester.element(find.byType(Navigator).first),
+      ).read(taskRepositoryProvider);
+      final id = (await tester.runAsync(
+        () => repo.add(
+          TasksCompanion(
+            title: const Value('Water plants'),
+            dueDate: Value(LocalDate.today()),
+            recurrence: Value(recurrence),
+          ),
+        ),
+      ))!;
+      await tester.pumpAndSettle();
+      return (await tester.runAsync(() => repo.find(id)))!;
+    }
+
+    testWidgets('a new task has no Delete button', (tester) async {
+      await start(tester);
+      unawaited(open(tester));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip(EditorFrame.deleteLabel), findsNothing);
+    });
+
+    for (final width in [TestWidths.compact, TestWidths.expanded]) {
+      testWidgets('asks, then deletes the task at ${width}dp', (tester) async {
+        await start(tester, width: width);
+        final task = await seed(tester);
+        final result = open(tester, task: task);
+        await tester.pumpAndSettle();
+
+        await tapIn(tester, find.byTooltip(EditorFrame.deleteLabel));
+        expect(find.text(TaskEditor.deleteTitle), findsOneWidget);
+        expect(find.text(TaskEditor.deleteMessage), findsOneWidget);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(find.byType(TaskEditor), findsOneWidget);
+        expect(await db.select(db.tasks).get(), hasLength(1));
+
+        await tapIn(tester, find.byTooltip(EditorFrame.deleteLabel));
+        await tester.tap(
+          find.widgetWithText(FilledButton, EditorFrame.deleteLabel),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(TaskEditor), findsNothing);
+        expect(await result, isNull);
+        expect(await db.select(db.tasks).get(), isEmpty);
+      });
+    }
+
+    testWidgets('a repeating task warns that future repeats go too', (
+      tester,
+    ) async {
+      await start(tester);
+      final task = await seed(tester, recurrence: 'RRULE:FREQ=WEEKLY');
+      unawaited(open(tester, task: task));
+      await tester.pumpAndSettle();
+      await tapIn(tester, find.byTooltip(EditorFrame.deleteLabel));
+      expect(find.text(TaskEditor.deleteRepeatingMessage), findsOneWidget);
     });
   });
 }

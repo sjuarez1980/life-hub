@@ -18,7 +18,8 @@ abstract final class EditorFormat {
   static DateOrder dateOrder = DateOrder.mdy;
 
   /// "Fri, Dec 4, 2026" (or "Fri, 4 Dec 2026", "Fri, 2026-12-04").
-  static String date(LocalDate d) => '${_weekdays[d.weekday - 1]}, ${dateOrder.format(d)}';
+  static String date(LocalDate d) =>
+      '${_weekdays[d.weekday - 1]}, ${dateOrder.format(d)}';
 
   /// "HH:MM" from a picked time.
   static String hhmm(TimeOfDay t) =>

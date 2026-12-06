@@ -15,6 +15,13 @@ class Account {
 
   /// The name to greet the user with, falling back to their email.
   String get displayName => name.trim().isEmpty ? email : name.trim();
+
+  /// The first word of the account's name ("Steve" for "Steve Juarez"), or
+  /// null when the account has no name.
+  String? get firstName {
+    final trimmed = name.trim();
+    return trimmed.isEmpty ? null : trimmed.split(RegExp(r'\s+')).first;
+  }
 }
 
 /// Where the app stands with sign-in. The router sends each state to its

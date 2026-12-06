@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:life_hub/app/layout/breakpoints.dart';
 import 'package:life_hub/app/providers.dart';
 import 'package:life_hub/app/widgets/stat_card.dart';
+import 'package:life_hub/core/auth/auth_controller.dart';
 import 'package:life_hub/core/database/app_database.dart';
 import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/features/calendar/calendar_providers.dart';
@@ -29,6 +30,7 @@ import 'package:life_hub/features/tasks/task_providers.dart';
 import 'package:life_hub/features/weekly/weekly_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/fake_pocketbase.dart';
 import '../../helpers/fake_sync_backend.dart';
 import '../../helpers/pump_app.dart';
 
@@ -45,12 +47,17 @@ void main() {
 
   Future<void> settle(WidgetTester tester) async {
     await tester.pumpAndSettle();
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     await tester.pumpAndSettle();
   }
 
   /// Runs one change through the app's providers, then lets the app catch up.
-  Future<T> act<T>(WidgetTester tester, Future<T> Function(ProviderContainer c) change) async {
+  Future<T> act<T>(
+    WidgetTester tester,
+    Future<T> Function(ProviderContainer c) change,
+  ) async {
     final result = await tester.runAsync(() => change(container(tester)));
     await settle(tester);
     return result as T;
@@ -61,6 +68,7 @@ void main() {
     double width = TestWidths.expanded,
     double height = 1600,
     List<Override> overrides = const [],
+    AuthController? auth,
   }) async {
     db = memoryDatabase();
     addTearDown(db.close);
@@ -69,12 +77,14 @@ void main() {
       width: width,
       height: height,
       database: db,
+      auth: auth,
       overrides: [clockProvider.overrideWithValue(() => now), ...overrides],
     );
     await settle(tester);
   }
 
-  UserSettingsRepository settings(ProviderContainer c) => c.read(userSettingsRepositoryProvider);
+  UserSettingsRepository settings(ProviderContainer c) =>
+      c.read(userSettingsRepositoryProvider);
 
   Future<String> addTask(
     WidgetTester tester,
@@ -96,20 +106,22 @@ void main() {
         ),
   );
 
-  Future<String> addEvent(WidgetTester tester, String title, LocalDate day) => act(
-    tester,
-    (c) => c
-        .read(eventRepositoryProvider)
-        .add(
-          CalendarEventsCompanion(
-            title: Value(title),
-            startDate: Value(day),
-            allDay: const Value(true),
-          ),
-        ),
-  );
+  Future<String> addEvent(WidgetTester tester, String title, LocalDate day) =>
+      act(
+        tester,
+        (c) => c
+            .read(eventRepositoryProvider)
+            .add(
+              CalendarEventsCompanion(
+                title: Value(title),
+                startDate: Value(day),
+                allDay: const Value(true),
+              ),
+            ),
+      );
 
-  Finder inCard<T>(Finder matching) => find.descendant(of: find.byType(T), matching: matching);
+  Finder inCard<T>(Finder matching) =>
+      find.descendant(of: find.byType(T), matching: matching);
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
     await tester.ensureVisible(finder);
@@ -123,7 +135,9 @@ void main() {
       tester.widget<StatCard>(find.widgetWithText(StatCard, label)).value;
 
   group('header', () {
-    testWidgets('greets by time of day, with the name once one is saved', (tester) async {
+    testWidgets('greets by time of day, with the name once one is saved', (
+      tester,
+    ) async {
       await start(tester);
       expect(find.text('Good morning!'), findsOneWidget);
       expect(find.text(DashboardTagline.text), findsOneWidget);
@@ -132,46 +146,79 @@ void main() {
       expect(find.text('Good morning, Sam!'), findsOneWidget);
     });
 
-    testWidgets('the date picker moves the whole Dashboard; Today comes back', (tester) async {
+    testWidgets(
+      'signed in, it greets by the first name on the account until one is saved',
+      (tester) async {
+        registerPocketBaseFallbacks();
+        final server = FakeServer();
+        final auth = fakeAuth(server: server);
+        await auth.init();
+        server.acceptSignIn(testUser(name: 'Steve Juarez'));
+        await auth.signIn(
+          serverUrl: testServer,
+          email: 'alex@example.com',
+          password: 'pw-123456',
+        );
+        await start(tester, auth: auth);
+        expect(find.text('Good morning, Steve!'), findsOneWidget);
+        await act(tester, (c) => settings(c).setDisplayName('Stevie'));
+        expect(find.text('Good morning, Stevie!'), findsOneWidget);
+      },
+    );
+
+    testWidgets('the date picker moves the whole Dashboard; Today comes back', (
+      tester,
+    ) async {
       await start(tester);
       await addTask(tester, 'Pay rent', due: LocalDate(2026, 12, 15));
       expect(summary(tester, SummaryCards.tasksToday), '0');
       expect(find.text(DashboardDateButton.todayLabel), findsNothing);
 
-      await tap(tester, inCard<DashboardDateButton>(find.byType(OutlinedButton)));
+      await tap(
+        tester,
+        inCard<DashboardDateButton>(find.byType(OutlinedButton)),
+      );
       await tester.tap(inCard<DatePickerDialog>(find.text('15')));
       await tester.tap(find.text('OK'));
       await settle(tester);
 
-      expect(container(tester).read(dashboardDateProvider), LocalDate(2026, 12, 15));
+      expect(
+        container(tester).read(dashboardDateProvider),
+        LocalDate(2026, 12, 15),
+      );
       expect(summary(tester, SummaryCards.tasksDue), '1');
       await tap(tester, find.text(DashboardDateButton.todayLabel));
       expect(container(tester).read(dashboardDateProvider), today);
       expect(summary(tester, SummaryCards.tasksToday), '0');
     });
 
-    testWidgets('privacy mode blurs the numbers and hides them from screen readers', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      await start(tester);
-      await addTask(tester, 'Pay rent', due: today);
-      expect(inCard<SummaryCards>(find.byType(ImageFiltered)), findsNothing);
-      expect(find.bySemanticsLabel('1 Tasks Today'), findsOneWidget);
+    testWidgets(
+      'privacy mode blurs the numbers and hides them from screen readers',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await start(tester);
+        await addTask(tester, 'Pay rent', due: today);
+        expect(inCard<SummaryCards>(find.byType(ImageFiltered)), findsNothing);
+        expect(find.bySemanticsLabel('1 Tasks Today'), findsOneWidget);
 
-      await tap(tester, find.byTooltip(PrivacyToggle.hideTooltip));
-      expect(inCard<SummaryCards>(find.byType(ImageFiltered)), findsNWidgets(2));
-      expect(find.bySemanticsLabel('Hidden Tasks Today'), findsOneWidget);
-      expect(find.bySemanticsLabel('1 Tasks Today'), findsNothing);
-      expect(
-        (await tester.runAsync(() => settings(container(tester)).read()))!.privacyMode,
-        isTrue,
-      );
+        await tap(tester, find.byTooltip(PrivacyToggle.hideTooltip));
+        expect(
+          inCard<SummaryCards>(find.byType(ImageFiltered)),
+          findsNWidgets(2),
+        );
+        expect(find.bySemanticsLabel('Hidden Tasks Today'), findsOneWidget);
+        expect(find.bySemanticsLabel('1 Tasks Today'), findsNothing);
+        expect(
+          (await tester.runAsync(() => settings(container(tester)).read()))!
+              .privacyMode,
+          isTrue,
+        );
 
-      await tap(tester, find.byTooltip(PrivacyToggle.showTooltip));
-      expect(inCard<SummaryCards>(find.byType(ImageFiltered)), findsNothing);
-      semantics.dispose();
-    });
+        await tap(tester, find.byTooltip(PrivacyToggle.showTooltip));
+        expect(inCard<SummaryCards>(find.byType(ImageFiltered)), findsNothing);
+        semantics.dispose();
+      },
+    );
   });
 
   group('weather', () {
@@ -193,7 +240,9 @@ void main() {
       ),
     );
 
-    testWidgets('hidden until a city is chosen, then temperature and sky', (tester) async {
+    testWidgets('hidden until a city is chosen, then temperature and sky', (
+      tester,
+    ) async {
       await start(tester, overrides: [fakeWeather()]);
       expect(find.textContaining('°F'), findsNothing);
       expect(find.text('Weather…'), findsNothing);
@@ -204,7 +253,9 @@ void main() {
       expect(find.textContaining('Updated '), findsOneWidget);
     });
 
-    testWidgets('a failed fetch says so and can be tried again', (tester) async {
+    testWidgets('a failed fetch says so and can be tried again', (
+      tester,
+    ) async {
       await start(tester, overrides: [fakeWeather()]);
       online = false;
       await act(tester, (c) => settings(c).setWeatherCity(denver));
@@ -217,10 +268,17 @@ void main() {
   });
 
   group('summary cards', () {
-    testWidgets('Tasks Today counts open tasks due today and opens the day', (tester) async {
+    testWidgets('Tasks Today counts open tasks due today and opens the day', (
+      tester,
+    ) async {
       await start(tester);
       await addTask(tester, 'Pay rent', due: today);
-      await addTask(tester, 'Done already', due: today, status: TaskStatus.completed);
+      await addTask(
+        tester,
+        'Done already',
+        due: today,
+        status: TaskStatus.completed,
+      );
       await addTask(tester, 'Tomorrow', due: today.addDays(1));
       expect(summary(tester, SummaryCards.tasksToday), '1');
 
@@ -229,24 +287,30 @@ void main() {
       expect(container(tester).read(shownDayProvider), today);
     });
 
-    testWidgets('Upcoming Events counts the next seven days and opens their agenda', (
-      tester,
-    ) async {
-      await start(tester);
-      await addEvent(tester, 'Lunch', today.addDays(1));
-      await addEvent(tester, 'Party', today.addDays(6));
-      await addEvent(tester, 'Too far', today.addDays(7));
-      expect(summary(tester, SummaryCards.upcomingEvents), '2');
+    testWidgets(
+      'Upcoming Events counts the next seven days and opens their agenda',
+      (tester) async {
+        await start(tester);
+        await addEvent(tester, 'Lunch', today.addDays(1));
+        await addEvent(tester, 'Party', today.addDays(6));
+        await addEvent(tester, 'Too far', today.addDays(7));
+        expect(summary(tester, SummaryCards.upcomingEvents), '2');
 
-      await tap(tester, find.widgetWithText(StatCard, SummaryCards.upcomingEvents));
-      expect(currentPath(tester), '/monthly');
-      final view = container(tester).read(calendarViewProvider);
-      expect((view.view, view.selected), (CalendarView.agenda, today));
-    });
+        await tap(
+          tester,
+          find.widgetWithText(StatCard, SummaryCards.upcomingEvents),
+        );
+        expect(currentPath(tester), '/monthly');
+        final view = container(tester).read(calendarViewProvider);
+        expect((view.view, view.selected), (CalendarView.agenda, today));
+      },
+    );
   });
 
   group('cards', () {
-    testWidgets('with nothing saved every card has a friendly empty state', (tester) async {
+    testWidgets('with nothing saved every card has a friendly empty state', (
+      tester,
+    ) async {
       await start(tester);
       for (final message in [
         CalendarCard.emptyMonth,
@@ -263,7 +327,9 @@ void main() {
       expect(find.text(PlannerSettings.defaultQuote), findsOneWidget);
     });
 
-    testWidgets('Calendar: a day opens its agenda; arrows and View month', (tester) async {
+    testWidgets('Calendar: a day opens its agenda; arrows and View month', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       await start(tester);
       await addEvent(tester, 'Recital', LocalDate(2026, 12, 15));
@@ -272,7 +338,9 @@ void main() {
 
       await tap(
         tester,
-        find.bySemanticsLabel(RegExp('^${CalendarLayout.dayTitle(LocalDate(2026, 12, 15))}')),
+        find.bySemanticsLabel(
+          RegExp('^${CalendarLayout.dayTitle(LocalDate(2026, 12, 15))}'),
+        ),
       );
       expect(find.byType(DayAgenda), findsOneWidget);
       expect(inCard<DayAgenda>(find.text('Recital')), findsOneWidget);
@@ -287,22 +355,38 @@ void main() {
 
       await tap(tester, inCard<CalendarCard>(find.text('View month')));
       expect(currentPath(tester), '/monthly');
-      expect(container(tester).read(calendarViewProvider).view, CalendarView.month);
+      expect(
+        container(tester).read(calendarViewProvider).view,
+        CalendarView.month,
+      );
       semantics.dispose();
     });
 
-    testWidgets("Today's Focus: add, tick off, then all done; Open day", (tester) async {
+    testWidgets("Today's Focus: add, tick off, then all done; Open day", (
+      tester,
+    ) async {
       await start(tester);
-      await tester.enterText(inCard<FocusCard>(find.byType(TextField)), 'Call Mom');
+      await tester.enterText(
+        inCard<FocusCard>(find.byType(TextField)),
+        'Call Mom',
+      );
       await tap(tester, inCard<FocusCard>(find.byTooltip(FocusCard.addHint)));
 
-      final saved = (await tester.runAsync(() => db.select(db.tasks).getSingle()))!;
+      final saved = (await tester.runAsync(
+        () => db.select(db.tasks).getSingle(),
+      ))!;
       expect((saved.title, saved.focusDate), ('Call Mom', today));
       expect(inCard<FocusCard>(find.text('Call Mom')), findsOneWidget);
-      expect(find.textContaining(FocusCard.message(0, 1), findRichText: true), findsOneWidget);
+      expect(
+        find.textContaining(FocusCard.message(0, 1), findRichText: true),
+        findsOneWidget,
+      );
 
       await tap(tester, inCard<FocusCard>(find.byType(Checkbox)));
-      expect(find.textContaining(FocusCard.message(1, 1), findRichText: true), findsOneWidget);
+      expect(
+        find.textContaining(FocusCard.message(1, 1), findRichText: true),
+        findsOneWidget,
+      );
       expect(FocusCard.message(1, 1), startsWith(FocusCard.allDone));
 
       await tap(tester, inCard<FocusCard>(find.text('Open day')));
@@ -316,7 +400,9 @@ void main() {
       expect(FocusCard.message(3, 3), 'All done! You finished all 3.');
     });
 
-    testWidgets('This Week: a row per day; tapping one opens that week', (tester) async {
+    testWidgets('This Week: a row per day; tapping one opens that week', (
+      tester,
+    ) async {
       await start(tester);
       await tap(tester, inCard<ThisWeekCard>(find.text('Plan your week')));
       expect(currentPath(tester), '/weekly');
@@ -325,12 +411,18 @@ void main() {
 
       await addTask(tester, 'Dentist', due: LocalDate(2026, 12, 10));
       await addEvent(tester, 'Recital', LocalDate(2026, 12, 12));
-      expect(inCard<ThisWeekCard>(find.text(ThisWeekCard.free)), findsNWidgets(5));
+      expect(
+        inCard<ThisWeekCard>(find.text(ThisWeekCard.free)),
+        findsNWidgets(5),
+      );
       expect(inCard<ThisWeekCard>(find.text('Dentist')), findsOneWidget);
 
       await tap(tester, inCard<ThisWeekCard>(find.text('Recital')));
       expect(currentPath(tester), '/weekly');
-      expect(container(tester).read(shownWeekProvider), LocalDate(2026, 12, 12));
+      expect(
+        container(tester).read(shownWeekProvider),
+        LocalDate(2026, 12, 12),
+      );
     });
 
     test('short day names follow the date order', () {
@@ -339,15 +431,25 @@ void main() {
       expect(shortDay(LocalDate(2026, 12, 7), DateOrder.ymd), 'Mon 12-07');
     });
 
-    testWidgets('Grocery List: add an item, check it off, View list', (tester) async {
+    testWidgets('Grocery List: add an item, check it off, View list', (
+      tester,
+    ) async {
       await start(tester);
-      await tester.enterText(inCard<GroceryCard>(find.byType(TextField)), 'Milk');
-      await tap(tester, inCard<GroceryCard>(find.byTooltip(GroceryCard.addHint)));
+      await tester.enterText(
+        inCard<GroceryCard>(find.byType(TextField)),
+        'Milk',
+      );
+      await tap(
+        tester,
+        inCard<GroceryCard>(find.byTooltip(GroceryCard.addHint)),
+      );
       expect(inCard<GroceryCard>(find.text('Milk')), findsOneWidget);
       expect(find.text(GroceryCard.empty), findsNothing);
 
       await tap(tester, inCard<GroceryCard>(find.byType(Checkbox)));
-      final item = (await tester.runAsync(() => db.select(db.listItems).getSingle()))!;
+      final item = (await tester.runAsync(
+        () => db.select(db.listItems).getSingle(),
+      ))!;
       expect((item.name, item.checked), ('Milk', true));
       expect(find.text(GroceryCard.empty), findsOneWidget);
 
@@ -355,41 +457,69 @@ void main() {
       expect(currentPath(tester), '/lists/${item.listId}');
     });
 
-    testWidgets('Top Priorities: the week\'s three, ticked off here; View week', (tester) async {
-      await start(tester);
-      await act(
-        tester,
-        (c) => c
-            .read(weeklyPlanRepositoryProvider)
-            .setPriority(sunday, 0, const WeeklyPriority('Finish report')),
-      );
-      await act(tester, (c) => c.read(weeklyPlanRepositoryProvider).setFocus(sunday, 'Rest well'));
-      expect(inCard<PrioritiesCard>(find.text('Finish report')), findsOneWidget);
-      expect(inCard<PrioritiesCard>(find.text('Rest well')), findsOneWidget);
-      expect(inCard<PrioritiesCard>(find.text('1')), findsOneWidget);
+    testWidgets(
+      'Top Priorities: the week\'s three, ticked off here; View week',
+      (tester) async {
+        await start(tester);
+        await act(
+          tester,
+          (c) => c
+              .read(weeklyPlanRepositoryProvider)
+              .setPriority(sunday, 0, const WeeklyPriority('Finish report')),
+        );
+        await act(
+          tester,
+          (c) => c
+              .read(weeklyPlanRepositoryProvider)
+              .setFocus(sunday, 'Rest well'),
+        );
+        expect(
+          inCard<PrioritiesCard>(find.text('Finish report')),
+          findsOneWidget,
+        );
+        expect(inCard<PrioritiesCard>(find.text('Rest well')), findsOneWidget);
+        expect(inCard<PrioritiesCard>(find.text('1')), findsOneWidget);
 
-      await tap(tester, inCard<PrioritiesCard>(find.byType(Checkbox)));
-      final plan = (await tester.runAsync(() => db.select(db.weeklyPlans).getSingle()))!;
-      expect(plan.topPriorities.first.done, isTrue);
+        await tap(tester, inCard<PrioritiesCard>(find.byType(Checkbox)));
+        final plan = (await tester.runAsync(
+          () => db.select(db.weeklyPlans).getSingle(),
+        ))!;
+        expect(plan.topPriorities.first.done, isTrue);
 
-      await tap(tester, inCard<PrioritiesCard>(find.text('View week')));
-      expect(currentPath(tester), '/weekly');
-      expect(container(tester).read(shownWeekProvider), sunday);
-    });
+        await tap(tester, inCard<PrioritiesCard>(find.text('View week')));
+        expect(currentPath(tester), '/weekly');
+        expect(container(tester).read(shownWeekProvider), sunday);
+      },
+    );
   });
 
   group('quick links', () {
-    const notes = QuickLink(id: 'link0000000001', label: 'Notes', icon: 'note', target: '/notes');
-    const lists = QuickLink(id: 'link0000000002', label: 'Lists', icon: 'list', target: '/lists');
+    const notes = QuickLink(
+      id: 'link0000000001',
+      label: 'Notes',
+      icon: 'note',
+      target: '/notes',
+    );
+    const lists = QuickLink(
+      id: 'link0000000002',
+      label: 'Lists',
+      icon: 'list',
+      target: '/lists',
+    );
 
     Future<List<QuickLink>> saved(WidgetTester tester) async =>
         (await tester.runAsync(() => settings(container(tester)).read()))!
             .dashboardLayout
             .quickLinks;
 
-    testWidgets('add one from the empty card, with an icon, then open it', (tester) async {
+    testWidgets('add one from the empty card, with an icon, then open it', (
+      tester,
+    ) async {
       await start(tester);
-      await tap(tester, inCard<QuickLinksCard>(find.text(QuickLinksCard.addLabel)));
+      await tap(
+        tester,
+        inCard<QuickLinksCard>(find.text(QuickLinksCard.addLabel)),
+      );
       await tap(tester, find.byType(DropdownButtonFormField<String>));
       await tap(tester, find.text('Notes').last);
       // The name follows the destination.
@@ -406,8 +536,14 @@ void main() {
 
     testWidgets('lists can be destinations', (tester) async {
       await start(tester);
-      final id = await act(tester, (c) => c.read(listRepositoryProvider).activeGroceryList());
-      await tap(tester, inCard<QuickLinksCard>(find.text(QuickLinksCard.addLabel)));
+      final id = await act(
+        tester,
+        (c) => c.read(listRepositoryProvider).activeGroceryList(),
+      );
+      await tap(
+        tester,
+        inCard<QuickLinksCard>(find.text(QuickLinksCard.addLabel)),
+      );
       await tap(tester, find.byType(DropdownButtonFormField<String>));
       await tap(tester, find.textContaining('List: ').last);
       await tap(tester, find.text('Save'));
@@ -418,13 +554,21 @@ void main() {
       await start(tester);
       await act(
         tester,
-        (c) => settings(c).setDashboardLayout(const DashboardLayout(quickLinks: [notes, lists])),
+        (c) => settings(
+          c,
+        ).setDashboardLayout(const DashboardLayout(quickLinks: [notes, lists])),
       );
-      await tap(tester, inCard<QuickLinksCard>(find.text(QuickLinksCard.editLabel)));
+      await tap(
+        tester,
+        inCard<QuickLinksCard>(find.text(QuickLinksCard.editLabel)),
+      );
       expect(find.text(QuickLinksEditor.title), findsOneWidget);
 
       await tap(tester, find.byTooltip('Edit Notes'));
-      await tester.enterText(find.widgetWithText(TextField, 'Notes'), 'Journal');
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Notes'),
+        'Journal',
+      );
       await tap(tester, find.text('Save'));
       expect((await saved(tester)).first.label, 'Journal');
 
@@ -448,14 +592,20 @@ void main() {
 
   group('customize', () {
     Future<DashboardLayout> layout(WidgetTester tester) async =>
-        (await tester.runAsync(() => settings(container(tester)).read()))!.dashboardLayout;
+        (await tester.runAsync(() => settings(container(tester)).read()))!
+            .dashboardLayout;
 
-    testWidgets('hide, reorder and reset cards; saved to settings', (tester) async {
+    testWidgets('hide, reorder and reset cards; saved to settings', (
+      tester,
+    ) async {
       await start(tester);
       await tap(tester, find.byTooltip(CustomizeButton.tooltip));
       expect(find.text(CustomizeDashboardDialog.title), findsOneWidget);
 
-      await tap(tester, find.widgetWithText(SwitchListTile, DashboardCard.grocery.label));
+      await tap(
+        tester,
+        find.widgetWithText(SwitchListTile, DashboardCard.grocery.label),
+      );
       expect((await layout(tester)).isVisible(DashboardCard.grocery), isFalse);
       expect(find.byType(GroceryCard), findsNothing);
 
@@ -475,12 +625,17 @@ void main() {
       expect(find.byType(GroceryCard), findsOneWidget);
     });
 
-    testWidgets('with every card hidden, a hint says how to bring them back', (tester) async {
+    testWidgets('with every card hidden, a hint says how to bring them back', (
+      tester,
+    ) async {
       await start(tester);
       await act(
         tester,
         (c) => settings(c).updateDashboardLayout(
-          (l) => DashboardCard.values.fold(l, (l, card) => l.withVisible(card, false)),
+          (l) => DashboardCard.values.fold(
+            l,
+            (l, card) => l.withVisible(card, false),
+          ),
         ),
       );
       expect(find.text(DashboardGrid.nothingShown), findsOneWidget);
@@ -489,7 +644,10 @@ void main() {
 
     testWidgets('the footer quote comes from Settings', (tester) async {
       await start(tester);
-      await act(tester, (c) => settings(c).setDashboardQuote('One day at a time.'));
+      await act(
+        tester,
+        (c) => settings(c).setDashboardQuote('One day at a time.'),
+      );
       expect(find.text('One day at a time.'), findsOneWidget);
       expect(find.text(PlannerSettings.defaultQuote), findsNothing);
     });
@@ -521,7 +679,12 @@ void main() {
             expect(focus.left, calendar.left);
             expect(focus.top, greaterThan(calendar.bottom));
           }
-          for (final card in [ThisWeekCard, GroceryCard, PrioritiesCard, QuickLinksCard]) {
+          for (final card in [
+            ThisWeekCard,
+            GroceryCard,
+            PrioritiesCard,
+            QuickLinksCard,
+          ]) {
             expect(find.byType(card), findsOneWidget);
           }
           expect(tester.takeException(), isNull);

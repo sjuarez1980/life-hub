@@ -141,7 +141,7 @@ void main() {
       expect(find.byType(SideMenu), findsOneWidget);
       expect(find.byType(NavigationRail), findsNothing);
       expect(find.byType(NavigationBar), findsNothing);
-      expect(find.text('W'), findsOneWidget);
+      expect(find.text('LH'), findsOneWidget);
       expect(find.text('Plan it.\nDo it.\nLove this life.'), findsOneWidget);
       expect(find.text('You got this ♡'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Add'), findsOneWidget);

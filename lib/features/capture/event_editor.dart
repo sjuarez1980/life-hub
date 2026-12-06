@@ -66,6 +66,9 @@ class EventEditor extends ConsumerStatefulWidget {
   static const titleRequired = 'Give the event a title.';
   static const needsStartTime = 'Choose a start time, or make it all day.';
   static const endsBeforeStart = 'The event ends before it starts.';
+  static const deleteTitle = 'Delete this event?';
+  static const deleteMessage =
+      'It will be removed from your calendar on every device.';
 
   @override
   ConsumerState<EventEditor> createState() => _EventEditorState();
@@ -271,6 +274,38 @@ class _EventEditorState extends ConsumerState<EventEditor> {
     }
   }
 
+  Future<void> _delete() async {
+    final existing = widget.event!;
+    final EditScope scope;
+    if (_repeating) {
+      final picked = await askEditScope(context, action: 'Delete');
+      if (picked == null) return;
+      scope = picked;
+    } else {
+      final yes = await confirmDelete(
+        context,
+        title: EventEditor.deleteTitle,
+        message: EventEditor.deleteMessage,
+      );
+      if (!yes) return;
+      scope = EditScope.all;
+    }
+    if (!mounted) return;
+    setState(() => _saving = true);
+    try {
+      await ref
+          .read(eventRepositoryProvider)
+          .deleteOccurrence(
+            existing,
+            widget.occurrenceDate ?? existing.startDate,
+            scope,
+          );
+      if (mounted) Navigator.of(context).pop();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(plannerSettingsProvider).value;
@@ -283,6 +318,7 @@ class _EventEditorState extends ConsumerState<EventEditor> {
       dirty: _dirty,
       saving: _saving,
       onSave: _save,
+      onDelete: widget.event == null ? null : _delete,
       children: [
         TextField(
           controller: _title,

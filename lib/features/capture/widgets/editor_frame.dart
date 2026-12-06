@@ -70,8 +70,34 @@ Future<bool> confirmDiscard(BuildContext context) async =>
     ) ??
     false;
 
-/// The common frame of an editor: a title row with Close and Save, then
-/// the fields, scrolling when they don't fit.
+/// Asks before deleting something. True means delete.
+Future<bool> confirmDelete(
+  BuildContext context, {
+  required String title,
+  required String message,
+}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text(EditorFrame.deleteLabel),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
+/// The common frame of an editor: a title row with Close, Delete (when
+/// [onDelete] is given) and Save, then the fields, scrolling when they
+/// don't fit.
 ///
 /// While [dirty], leaving without saving (Close, back, tapping outside)
 /// asks first.
@@ -80,6 +106,7 @@ class EditorFrame extends StatelessWidget {
     required this.title,
     required this.children,
     required this.onSave,
+    this.onDelete,
     this.dirty = false,
     this.saving = false,
     this.saveLabel = 'Save',
@@ -90,10 +117,14 @@ class EditorFrame extends StatelessWidget {
   static const discardTitle = 'Discard changes?';
   static const keepEditing = 'Keep editing';
   static const discard = 'Discard';
+  static const deleteLabel = 'Delete';
 
   final String title;
   final List<Widget> children;
   final VoidCallback? onSave;
+
+  /// Deletes what is being edited; null hides the Delete button (new items).
+  final VoidCallback? onDelete;
   final bool dirty;
   final bool saving;
   final String saveLabel;
@@ -148,6 +179,12 @@ class EditorFrame extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  if (onDelete != null)
+                    IconButton(
+                      tooltip: deleteLabel,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: saving ? null : onDelete,
+                    ),
                   Padding(
                     padding: const EdgeInsets.only(right: AppSpacing.sm),
                     child: FilledButton(
