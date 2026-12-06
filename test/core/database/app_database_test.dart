@@ -59,6 +59,10 @@ Future<void> dropEventType(AppDatabase db) =>
 Future<void> dropSchoolInfo(AppDatabase db) =>
     db.customStatement('ALTER TABLE family_members DROP COLUMN school_info');
 
+/// Takes away the tasks column added at version 15 (Step 2.4).
+Future<void> dropParentTask(AppDatabase db) =>
+    db.customStatement('ALTER TABLE tasks DROP COLUMN parent_task_id');
+
 void main() {
   test('a version 1 database (before tasks) gains the task tables and keeps its data',
       () async {
@@ -146,6 +150,7 @@ void main() {
     await db.customStatement('DROP TABLE daily_notes');
     await db.customStatement('DROP TABLE note_attachments');
     await db.customStatement('DROP TABLE file_cache');
+    await dropParentTask(db);
     await db.customStatement('PRAGMA user_version = 2');
     await db.close();
 
@@ -207,6 +212,7 @@ void main() {
     await db.customStatement('ALTER TABLE user_settings DROP COLUMN day_end');
     await dropSettingsColumns(db);
     await dropEventType(db);
+    await dropParentTask(db);
     await db.customStatement('PRAGMA user_version = 3');
     await db.close();
 
@@ -263,6 +269,7 @@ void main() {
     await dropListColumns(db);
     await dropSettingsColumns(db);
     await dropEventType(db);
+    await dropParentTask(db);
     await db.customStatement('PRAGMA user_version = 4');
     await db.close();
 
@@ -298,6 +305,7 @@ void main() {
     await dropListColumns(db);
     await dropSettingsColumns(db);
     await dropEventType(db);
+    await dropParentTask(db);
     await db.customStatement('PRAGMA user_version = 5');
     await db.close();
 
@@ -343,6 +351,7 @@ void main() {
     await dropListColumns(db);
     await dropSettingsColumns(db);
     await dropEventType(db);
+    await dropParentTask(db);
     await db.customStatement('PRAGMA user_version = 6');
     await db.close();
 
@@ -389,6 +398,7 @@ void main() {
     await dropListColumns(db);
     await dropSettingsColumns(db);
     await dropEventType(db);
+    await dropParentTask(db);
     await db.customStatement('PRAGMA user_version = 7');
     await db.close();
 
@@ -432,6 +442,7 @@ void main() {
     );
     await dropSettingsColumns(db);
     await dropEventType(db);
+    await dropParentTask(db);
     await db.customStatement('PRAGMA user_version = 8');
     await db.close();
 
@@ -462,6 +473,7 @@ void main() {
       "('settingsaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Europe/London', 'monday')",
     );
     await dropEventType(db);
+    await dropParentTask(db);
     await db.customStatement('PRAGMA user_version = 9');
     await db.close();
 
@@ -493,6 +505,7 @@ void main() {
       "'Sam', '{\"cards\":[]}')",
     );
     await dropEventType(db);
+    await dropParentTask(db);
     await db.customStatement('PRAGMA user_version = 10');
     await db.close();
 
@@ -520,6 +533,7 @@ void main() {
       "('taskaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Kept')",
     );
     await dropEventType(db);
+    await dropParentTask(db);
     await db.customStatement('PRAGMA user_version = 11');
     await db.close();
 
@@ -568,6 +582,7 @@ void main() {
       'INSERT INTO family_members (id, owner, client_updated, name) VALUES '
       "('membaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Corbin')",
     );
+    await dropParentTask(db);
     await db.customStatement('PRAGMA user_version = 12');
     await db.close();
 
@@ -609,6 +624,7 @@ void main() {
       'INSERT INTO family_members (id, owner, client_updated, name, grade) VALUES '
       "('membaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Corbin', '4th')",
     );
+    await dropParentTask(db);
     await db.customStatement('PRAGMA user_version = 13');
     await db.close();
 
@@ -623,6 +639,45 @@ void main() {
     expect(saved.schoolInfo, const SchoolInfo(teacher: 'Ms. Rivera'));
   });
 
+  test('a version 14 database (before home projects) gains them, keeping tasks', () async {
+    final dir = await Directory.systemTemp.createTemp('life_hub_db');
+    addTearDown(() async {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // Left for the system to clean up.
+      }
+    });
+    final file = File('${dir.path}/app.sqlite');
+
+    var db = AppDatabase(NativeDatabase(file));
+    await db.customStatement('DROP TABLE home_projects');
+    await db.customStatement('DROP TABLE project_photos');
+    await dropParentTask(db);
+    await db.customStatement(
+      'INSERT INTO tasks (id, owner, client_updated, title, section) VALUES '
+      "('taskaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Paint', 'home')",
+    );
+    await db.customStatement('PRAGMA user_version = 14');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    final task = await db.select(db.tasks).getSingle();
+    expect((task.title, task.section, task.parentTaskId), ('Paint', 'home', null));
+    await db.into(db.homeProjects).insert(
+      HomeProjectsCompanion.insert(
+        id: 'projaaaaaaaaaa1',
+        owner: 'user00000000001',
+        clientUpdated: DateTime.utc(2026, 12, 4),
+        name: 'Kitchen',
+      ),
+    );
+    final project = await db.select(db.homeProjects).getSingle();
+    expect((project.name, project.status), ('Kitchen', ProjectStatus.idea));
+    expect(await db.select(db.projectPhotos).get(), isEmpty);
+  });
+
   test('categories, tags and tasks sync, and are cleared on sign-out', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
@@ -634,6 +689,7 @@ void main() {
         'tags',
         'family_members',
         'activities',
+        'home_projects',
         'tasks',
         'events',
         'user_settings',
@@ -643,6 +699,7 @@ void main() {
       'weekly_plans',
         'daily_notes',
         'note_attachments',
+        'project_photos',
       ],
     );
     await db.into(db.taskTags).insert(

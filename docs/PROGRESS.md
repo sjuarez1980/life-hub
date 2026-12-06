@@ -237,6 +237,15 @@
 - [x] Tests: golden of the Family Hub card at compact, medium and expanded widths; widget tests for the detail chips, member switches (Customize and profile), everyone hidden, header cards at 400/700/1280/1920, tools, school editor, Family Activities count; unit tests for upcoming birthdays (60-day edge, Feb 29), important dates, current activities, hub details, Family Hub lists, layout JSON; backend tests for school_info and outing ideas; upgrade from 13
 - [ ] Not checked on a real phone yet
 
+### Step 2.4 — Home projects
+
+- [x] Backend migration `1796342418_home_projects.js`: owned `home_projects` (name, room or area, description, priority, budget in cents, start and target dates, status idea/planned/in progress/on hold/done, notes, materials list, sort order) and `project_photos` (Before/After/Photo label, caption, protected file up to 20 MB, removed on delete by `project_photos.pb.js`); tasks gain parent_task_id. Drift schema version 15, upgrade from 14
+- [x] Project tasks are ordinary tasks with project_id and section "home", so dated ones show on the Daily and Weekly pages; subtasks use parent_task_id
+- [x] Home page (`/household`): List (grouped by Room or Status) and Board (a column per status; drag a card between columns on wide screens, "Move to" menu everywhere). A move puts the card last in its new column; dropping on its own column changes nothing
+- [x] Project detail (`/household/projects/<id>`): progress from task completion (subtasks count instead of their task; finishing a task finishes its subtasks), tasks with subtasks (add, edit, delete), status menu, photo gallery with labels and a before/after compare slider, materials checklist kept as one list in Lists (type home projects, id worked out from the project so devices don't make two; it stays when the project is deleted), spending placeholder showing the budget (connected in Phase 3)
+- [x] Tests: progress math (subtasks, nesting, archived, orphans, loops, rounding down), grouping and board order, money parsing, repository (moves, tasks, materials, photos, delete), page at 400/700/1280/1920, drag and Move to, project tasks on the Daily page, photos and compare, materials, backend validation and owner isolation, upgrade from 14
+- [ ] Not checked on a real phone yet; photo picking was tested with a fake picker only
+
 ## Phase 3 — Personal management
 
 ## Phase 4 — Health and fitness

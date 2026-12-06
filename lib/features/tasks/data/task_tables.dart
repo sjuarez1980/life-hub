@@ -179,6 +179,9 @@ class Tasks extends Table with OwnedRecord {
   TextColumn get projectId => text().nullable()();
   TextColumn get personId => text().nullable()();
 
+  /// The task this one is a subtask of (Step 2.4).
+  TextColumn get parentTaskId => text().nullable()();
+
   /// 0 when there is no estimate.
   IntColumn get estimatedMinutes => integer().withDefault(const Constant(0))();
 

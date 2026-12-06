@@ -114,7 +114,7 @@ a migration instead. Name it `<unix-seconds>_<what>.js` so it sorts last.
 | `sync_probe` | `1796342401`, `1796342403` | title, attachment (debug only) |
 | `categories` | `1796342404_tasks.js` | name, color, icon, section, sort |
 | `tags` | `1796342404_tasks.js` | name, color |
-| `tasks` | `1796342404_tasks.js`, `1796342406_notes_lists.js` | title, notes, due_date, due_time, priority, status, category, tags, recurrence, focus_date, section, project_id, person_id, estimated_minutes, completed_at, sort_order, rolled_from_date, reminder_minutes |
+| `tasks` | `1796342404_tasks.js`, `1796342406_notes_lists.js`, `1796342418_home_projects.js` | title, notes, due_date, due_time, priority, status, category, tags, recurrence, focus_date, section, project_id, person_id, estimated_minutes, completed_at, sort_order, rolled_from_date, reminder_minutes, parent_task_id (a subtask's task; project tasks have section "home" and project_id) |
 | `events` | `1796342405_events.js`, `1796342416_family_calendar.js` | title, start_date, end_date, start_time, end_time, all_day, category, person_id, location, notes, reminder_minutes, recurrence, exception_dates, linked_type (task, appointment, bill, meal, workout, memory, activity), linked_id, time_zone, series_id, original_date, event_type (school, practice, game, performance, competition, appointment, trip) |
 | `user_settings` | `1796342405_events.js`, `1796342407_week_start.js`, `1796342409_daily_notes.js`, `1796342412_settings.js`, `1796342413_dashboard.js` | time_zone, show_us_holidays, week_start, day_start, day_end ("HH:00"), display_name, avatar (protected image, 5 MB), date_format, default_calendar_view, default_reminder_minutes, theme_mode, font_size, weather_city/lat/lon, notifications, dashboard_layout (JSON: card order and visibility, quick links), privacy_mode, dashboard_quote (one record per account) |
 | `notes` | `1796342406_notes_lists.js`, `1796342410_notes_page.js` | title, content (markdown), category, tags, pinned, archived, links (JSON list of {type, id}: task, event, project or recipe) |
@@ -125,6 +125,8 @@ a migration instead. Name it `<unix-seconds>_<what>.js` so it sorts last.
 | `note_attachments` | `1796342410_notes_page.js` | note_id, name, mime_type, size, file (protected, up to 20 MB: downloads need the owner's file token; the file is removed when the record is deleted) |
 | `family_members` | `1796342415_family_members.js`, `1796342416_family_calendar.js`, `1796342417_family_hub.js` | name (required), nickname, photo (protected image, up to 5 MB; removed when the profile is deleted), birthday (plain date; age is worked out in the app, never stored), show_age, grade, school, color (a category name), activities (JSON list of text), interests, contacts (JSON list of {name, role, phone}), notes, sort_order, dashboard_fields (JSON list of photo, nickname, age, grade, school, activities, interests; empty means the defaults: photo and activities), birthday_reminder (minutes before 9 AM on the birthday; empty for none), school_info (JSON {teacher, room, phone, hours, notes}; never on the Dashboard). Birthdays are worked out in the app each year, never stored as events |
 | `activities` | `1796342416_family_calendar.js` | person_id, name (required), season_start, season_end (plain dates, required), schedule (JSON list of weekly times {id, kind, days, start_time, end_time, location, event_id}; each is one repeating event linked back with linked_type "activity", made once and kept in step by the app), location, coach (JSON {name, role, phone}), notes, category, reminder_minutes, packing_list_id |
+| `home_projects` | `1796342418_home_projects.js` | name (required), area (room or area), description, priority (none/low/medium/high), budget_cents (whole cents, not negative), start_date, target_date (plain dates), status (idea, planned, in_progress, on_hold, done), notes, materials_list_id (a list of type home_projects in Lists), sort_order (order within its status column) |
+| `project_photos` | `1796342418_home_projects.js` | project_id (required), label (before, after, other), caption, name, mime_type, size, file (protected, up to 20 MB; removed when the record is deleted) |
 
 Conventions in these collections:
 
@@ -166,6 +168,7 @@ Conventions in these collections:
 | `stale_write.pb.js` | Sync conflict rule: refuses (409) an update whose `client_updated` is older than the stored one, so the newer edit wins. An equal time is accepted (the same change sent again). Superusers are exempt. |
 | `note_attachments.pb.js` | When a note attachment is deleted (soft delete), removes its stored file so deleted photos don't stay on the server. |
 | `family_members.pb.js` | When a family profile is deleted (soft delete), removes its photo from the server. |
+| `project_photos.pb.js` | When a project photo is deleted (soft delete), removes its stored file from the server. |
 | `web_headers.pb.js` | Adds the COOP/COEP headers the web app's database wants, on everything except `/api/` and `/_/` |
 
 Sync uses `updated` (the server's time) only as a cursor for "what changed

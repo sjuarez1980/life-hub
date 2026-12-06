@@ -2008,6 +2008,17 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRecord> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _parentTaskIdMeta = const VerificationMeta(
+    'parentTaskId',
+  );
+  @override
+  late final GeneratedColumn<String> parentTaskId = GeneratedColumn<String>(
+    'parent_task_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _estimatedMinutesMeta = const VerificationMeta(
     'estimatedMinutes',
   );
@@ -2083,6 +2094,7 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRecord> {
     section,
     projectId,
     personId,
+    parentTaskId,
     estimatedMinutes,
     completedAt,
     sortOrder,
@@ -2188,6 +2200,15 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRecord> {
       context.handle(
         _personIdMeta,
         personId.isAcceptableOrUnknown(data['person_id']!, _personIdMeta),
+      );
+    }
+    if (data.containsKey('parent_task_id')) {
+      context.handle(
+        _parentTaskIdMeta,
+        parentTaskId.isAcceptableOrUnknown(
+          data['parent_task_id']!,
+          _parentTaskIdMeta,
+        ),
       );
     }
     if (data.containsKey('estimated_minutes')) {
@@ -2311,6 +2332,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRecord> {
         DriftSqlType.string,
         data['${effectivePrefix}person_id'],
       ),
+      parentTaskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parent_task_id'],
+      ),
       estimatedMinutes: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}estimated_minutes'],
@@ -2411,6 +2436,9 @@ class TaskRecord extends DataClass implements Insertable<TaskRecord> {
   final String? projectId;
   final String? personId;
 
+  /// The task this one is a subtask of (Step 2.4).
+  final String? parentTaskId;
+
   /// 0 when there is no estimate.
   final int estimatedMinutes;
 
@@ -2445,6 +2473,7 @@ class TaskRecord extends DataClass implements Insertable<TaskRecord> {
     this.section,
     this.projectId,
     this.personId,
+    this.parentTaskId,
     required this.estimatedMinutes,
     this.completedAt,
     required this.sortOrder,
@@ -2511,6 +2540,9 @@ class TaskRecord extends DataClass implements Insertable<TaskRecord> {
     if (!nullToAbsent || personId != null) {
       map['person_id'] = Variable<String>(personId);
     }
+    if (!nullToAbsent || parentTaskId != null) {
+      map['parent_task_id'] = Variable<String>(parentTaskId);
+    }
     map['estimated_minutes'] = Variable<int>(estimatedMinutes);
     if (!nullToAbsent || completedAt != null) {
       map['completed_at'] = Variable<DateTime>(completedAt);
@@ -2570,6 +2602,9 @@ class TaskRecord extends DataClass implements Insertable<TaskRecord> {
       personId: personId == null && nullToAbsent
           ? const Value.absent()
           : Value(personId),
+      parentTaskId: parentTaskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentTaskId),
       estimatedMinutes: Value(estimatedMinutes),
       completedAt: completedAt == null && nullToAbsent
           ? const Value.absent()
@@ -2609,6 +2644,7 @@ class TaskRecord extends DataClass implements Insertable<TaskRecord> {
       section: serializer.fromJson<String?>(json['section']),
       projectId: serializer.fromJson<String?>(json['projectId']),
       personId: serializer.fromJson<String?>(json['personId']),
+      parentTaskId: serializer.fromJson<String?>(json['parentTaskId']),
       estimatedMinutes: serializer.fromJson<int>(json['estimatedMinutes']),
       completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
       sortOrder: serializer.fromJson<double>(json['sortOrder']),
@@ -2641,6 +2677,7 @@ class TaskRecord extends DataClass implements Insertable<TaskRecord> {
       'section': serializer.toJson<String?>(section),
       'projectId': serializer.toJson<String?>(projectId),
       'personId': serializer.toJson<String?>(personId),
+      'parentTaskId': serializer.toJson<String?>(parentTaskId),
       'estimatedMinutes': serializer.toJson<int>(estimatedMinutes),
       'completedAt': serializer.toJson<DateTime?>(completedAt),
       'sortOrder': serializer.toJson<double>(sortOrder),
@@ -2669,6 +2706,7 @@ class TaskRecord extends DataClass implements Insertable<TaskRecord> {
     Value<String?> section = const Value.absent(),
     Value<String?> projectId = const Value.absent(),
     Value<String?> personId = const Value.absent(),
+    Value<String?> parentTaskId = const Value.absent(),
     int? estimatedMinutes,
     Value<DateTime?> completedAt = const Value.absent(),
     double? sortOrder,
@@ -2696,6 +2734,7 @@ class TaskRecord extends DataClass implements Insertable<TaskRecord> {
     section: section.present ? section.value : this.section,
     projectId: projectId.present ? projectId.value : this.projectId,
     personId: personId.present ? personId.value : this.personId,
+    parentTaskId: parentTaskId.present ? parentTaskId.value : this.parentTaskId,
     estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
     completedAt: completedAt.present ? completedAt.value : this.completedAt,
     sortOrder: sortOrder ?? this.sortOrder,
@@ -2731,6 +2770,9 @@ class TaskRecord extends DataClass implements Insertable<TaskRecord> {
       section: data.section.present ? data.section.value : this.section,
       projectId: data.projectId.present ? data.projectId.value : this.projectId,
       personId: data.personId.present ? data.personId.value : this.personId,
+      parentTaskId: data.parentTaskId.present
+          ? data.parentTaskId.value
+          : this.parentTaskId,
       estimatedMinutes: data.estimatedMinutes.present
           ? data.estimatedMinutes.value
           : this.estimatedMinutes,
@@ -2769,6 +2811,7 @@ class TaskRecord extends DataClass implements Insertable<TaskRecord> {
           ..write('section: $section, ')
           ..write('projectId: $projectId, ')
           ..write('personId: $personId, ')
+          ..write('parentTaskId: $parentTaskId, ')
           ..write('estimatedMinutes: $estimatedMinutes, ')
           ..write('completedAt: $completedAt, ')
           ..write('sortOrder: $sortOrder, ')
@@ -2799,6 +2842,7 @@ class TaskRecord extends DataClass implements Insertable<TaskRecord> {
     section,
     projectId,
     personId,
+    parentTaskId,
     estimatedMinutes,
     completedAt,
     sortOrder,
@@ -2828,6 +2872,7 @@ class TaskRecord extends DataClass implements Insertable<TaskRecord> {
           other.section == this.section &&
           other.projectId == this.projectId &&
           other.personId == this.personId &&
+          other.parentTaskId == this.parentTaskId &&
           other.estimatedMinutes == this.estimatedMinutes &&
           other.completedAt == this.completedAt &&
           other.sortOrder == this.sortOrder &&
@@ -2855,6 +2900,7 @@ class TasksCompanion extends UpdateCompanion<TaskRecord> {
   final Value<String?> section;
   final Value<String?> projectId;
   final Value<String?> personId;
+  final Value<String?> parentTaskId;
   final Value<int> estimatedMinutes;
   final Value<DateTime?> completedAt;
   final Value<double> sortOrder;
@@ -2881,6 +2927,7 @@ class TasksCompanion extends UpdateCompanion<TaskRecord> {
     this.section = const Value.absent(),
     this.projectId = const Value.absent(),
     this.personId = const Value.absent(),
+    this.parentTaskId = const Value.absent(),
     this.estimatedMinutes = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.sortOrder = const Value.absent(),
@@ -2908,6 +2955,7 @@ class TasksCompanion extends UpdateCompanion<TaskRecord> {
     this.section = const Value.absent(),
     this.projectId = const Value.absent(),
     this.personId = const Value.absent(),
+    this.parentTaskId = const Value.absent(),
     this.estimatedMinutes = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.sortOrder = const Value.absent(),
@@ -2938,6 +2986,7 @@ class TasksCompanion extends UpdateCompanion<TaskRecord> {
     Expression<String>? section,
     Expression<String>? projectId,
     Expression<String>? personId,
+    Expression<String>? parentTaskId,
     Expression<int>? estimatedMinutes,
     Expression<DateTime>? completedAt,
     Expression<double>? sortOrder,
@@ -2965,6 +3014,7 @@ class TasksCompanion extends UpdateCompanion<TaskRecord> {
       if (section != null) 'section': section,
       if (projectId != null) 'project_id': projectId,
       if (personId != null) 'person_id': personId,
+      if (parentTaskId != null) 'parent_task_id': parentTaskId,
       if (estimatedMinutes != null) 'estimated_minutes': estimatedMinutes,
       if (completedAt != null) 'completed_at': completedAt,
       if (sortOrder != null) 'sort_order': sortOrder,
@@ -2994,6 +3044,7 @@ class TasksCompanion extends UpdateCompanion<TaskRecord> {
     Value<String?>? section,
     Value<String?>? projectId,
     Value<String?>? personId,
+    Value<String?>? parentTaskId,
     Value<int>? estimatedMinutes,
     Value<DateTime?>? completedAt,
     Value<double>? sortOrder,
@@ -3021,6 +3072,7 @@ class TasksCompanion extends UpdateCompanion<TaskRecord> {
       section: section ?? this.section,
       projectId: projectId ?? this.projectId,
       personId: personId ?? this.personId,
+      parentTaskId: parentTaskId ?? this.parentTaskId,
       estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
       completedAt: completedAt ?? this.completedAt,
       sortOrder: sortOrder ?? this.sortOrder,
@@ -3102,6 +3154,9 @@ class TasksCompanion extends UpdateCompanion<TaskRecord> {
     if (personId.present) {
       map['person_id'] = Variable<String>(personId.value);
     }
+    if (parentTaskId.present) {
+      map['parent_task_id'] = Variable<String>(parentTaskId.value);
+    }
     if (estimatedMinutes.present) {
       map['estimated_minutes'] = Variable<int>(estimatedMinutes.value);
     }
@@ -3149,6 +3204,7 @@ class TasksCompanion extends UpdateCompanion<TaskRecord> {
           ..write('section: $section, ')
           ..write('projectId: $projectId, ')
           ..write('personId: $personId, ')
+          ..write('parentTaskId: $parentTaskId, ')
           ..write('estimatedMinutes: $estimatedMinutes, ')
           ..write('completedAt: $completedAt, ')
           ..write('sortOrder: $sortOrder, ')
@@ -12997,6 +13053,1803 @@ class ActivitiesCompanion extends UpdateCompanion<ActivityRecord> {
   }
 }
 
+class $HomeProjectsTable extends HomeProjects
+    with TableInfo<$HomeProjectsTable, HomeProjectRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HomeProjectsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 15,
+      maxTextLength: 15,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerMeta = const VerificationMeta('owner');
+  @override
+  late final GeneratedColumn<String> owner = GeneratedColumn<String>(
+    'owner',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _clientUpdatedMeta = const VerificationMeta(
+    'clientUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> clientUpdated =
+      GeneratedColumn<DateTime>(
+        'client_updated',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _serverUpdatedMeta = const VerificationMeta(
+    'serverUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> serverUpdated =
+      GeneratedColumn<DateTime>(
+        'server_updated',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<SyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(SyncState.pending.name),
+      ).withConverter<SyncState>($HomeProjectsTable.$convertersyncState);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 200,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _areaMeta = const VerificationMeta('area');
+  @override
+  late final GeneratedColumn<String> area = GeneratedColumn<String>(
+    'area',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<TaskPriority, String> priority =
+      GeneratedColumn<String>(
+        'priority',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(TaskPriority.none.wire),
+      ).withConverter<TaskPriority>($HomeProjectsTable.$converterpriority);
+  static const VerificationMeta _budgetCentsMeta = const VerificationMeta(
+    'budgetCents',
+  );
+  @override
+  late final GeneratedColumn<int> budgetCents = GeneratedColumn<int>(
+    'budget_cents',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<LocalDate?, String> startDate =
+      GeneratedColumn<String>(
+        'start_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<LocalDate?>($HomeProjectsTable.$converterstartDaten);
+  @override
+  late final GeneratedColumnWithTypeConverter<LocalDate?, String> targetDate =
+      GeneratedColumn<String>(
+        'target_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<LocalDate?>($HomeProjectsTable.$convertertargetDaten);
+  @override
+  late final GeneratedColumnWithTypeConverter<ProjectStatus, String> status =
+      GeneratedColumn<String>(
+        'status',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(ProjectStatus.idea.wire),
+      ).withConverter<ProjectStatus>($HomeProjectsTable.$converterstatus);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _materialsListIdMeta = const VerificationMeta(
+    'materialsListId',
+  );
+  @override
+  late final GeneratedColumn<String> materialsListId = GeneratedColumn<String>(
+    'materials_list_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<double> sortOrder = GeneratedColumn<double>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    name,
+    area,
+    description,
+    priority,
+    budgetCents,
+    startDate,
+    targetDate,
+    status,
+    notes,
+    materialsListId,
+    sortOrder,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'home_projects';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HomeProjectRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner')) {
+      context.handle(
+        _ownerMeta,
+        owner.isAcceptableOrUnknown(data['owner']!, _ownerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('client_updated')) {
+      context.handle(
+        _clientUpdatedMeta,
+        clientUpdated.isAcceptableOrUnknown(
+          data['client_updated']!,
+          _clientUpdatedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_clientUpdatedMeta);
+    }
+    if (data.containsKey('server_updated')) {
+      context.handle(
+        _serverUpdatedMeta,
+        serverUpdated.isAcceptableOrUnknown(
+          data['server_updated']!,
+          _serverUpdatedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('area')) {
+      context.handle(
+        _areaMeta,
+        area.isAcceptableOrUnknown(data['area']!, _areaMeta),
+      );
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('budget_cents')) {
+      context.handle(
+        _budgetCentsMeta,
+        budgetCents.isAcceptableOrUnknown(
+          data['budget_cents']!,
+          _budgetCentsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('materials_list_id')) {
+      context.handle(
+        _materialsListIdMeta,
+        materialsListId.isAcceptableOrUnknown(
+          data['materials_list_id']!,
+          _materialsListIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  HomeProjectRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HomeProjectRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      owner: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      clientUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}client_updated'],
+      )!,
+      serverUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}server_updated'],
+      ),
+      syncState: $HomeProjectsTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      area: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}area'],
+      ),
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      priority: $HomeProjectsTable.$converterpriority.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}priority'],
+        )!,
+      ),
+      budgetCents: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}budget_cents'],
+      ),
+      startDate: $HomeProjectsTable.$converterstartDaten.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}start_date'],
+        ),
+      ),
+      targetDate: $HomeProjectsTable.$convertertargetDaten.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}target_date'],
+        ),
+      ),
+      status: $HomeProjectsTable.$converterstatus.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}status'],
+        )!,
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      materialsListId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}materials_list_id'],
+      ),
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sort_order'],
+      )!,
+    );
+  }
+
+  @override
+  $HomeProjectsTable createAlias(String alias) {
+    return $HomeProjectsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SyncState, String, String> $convertersyncState =
+      const EnumNameConverter<SyncState>(SyncState.values);
+  static TypeConverter<TaskPriority, String> $converterpriority =
+      priorityConverter;
+  static TypeConverter<LocalDate, String> $converterstartDate =
+      const LocalDateConverter();
+  static TypeConverter<LocalDate?, String?> $converterstartDaten =
+      NullAwareTypeConverter.wrap($converterstartDate);
+  static TypeConverter<LocalDate, String> $convertertargetDate =
+      const LocalDateConverter();
+  static TypeConverter<LocalDate?, String?> $convertertargetDaten =
+      NullAwareTypeConverter.wrap($convertertargetDate);
+  static TypeConverter<ProjectStatus, String> $converterstatus =
+      projectStatusConverter;
+}
+
+class HomeProjectRecord extends DataClass
+    implements Insertable<HomeProjectRecord> {
+  /// 15 characters, a–z and 0–9, made on the device (see newLocalId) so
+  /// PocketBase accepts it as the record id.
+  final String id;
+
+  /// The account id, or the local profile id in device-only mode.
+  final String owner;
+
+  /// Soft delete: the record stays until the deletion has reached the
+  /// server, so other devices learn about it.
+  final bool deleted;
+
+  /// When this record last changed on a device (UTC).
+  final DateTime clientUpdated;
+
+  /// The server's `updated` time when this device last saw the record
+  /// (UTC); null until it has reached the server.
+  final DateTime? serverUpdated;
+  final SyncState syncState;
+  final String name;
+
+  /// The room or area: "Kitchen", "Yard".
+  final String? area;
+  final String? description;
+  final TaskPriority priority;
+
+  /// The budget estimate in whole cents; null for none.
+  final int? budgetCents;
+  final LocalDate? startDate;
+  final LocalDate? targetDate;
+  final ProjectStatus status;
+  final String? notes;
+
+  /// The materials list in Lists (type home projects), once made.
+  final String? materialsListId;
+
+  /// Order within its board column.
+  final double sortOrder;
+  const HomeProjectRecord({
+    required this.id,
+    required this.owner,
+    required this.deleted,
+    required this.clientUpdated,
+    this.serverUpdated,
+    required this.syncState,
+    required this.name,
+    this.area,
+    this.description,
+    required this.priority,
+    this.budgetCents,
+    this.startDate,
+    this.targetDate,
+    required this.status,
+    this.notes,
+    this.materialsListId,
+    required this.sortOrder,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner'] = Variable<String>(owner);
+    map['deleted'] = Variable<bool>(deleted);
+    map['client_updated'] = Variable<DateTime>(clientUpdated);
+    if (!nullToAbsent || serverUpdated != null) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $HomeProjectsTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || area != null) {
+      map['area'] = Variable<String>(area);
+    }
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    {
+      map['priority'] = Variable<String>(
+        $HomeProjectsTable.$converterpriority.toSql(priority),
+      );
+    }
+    if (!nullToAbsent || budgetCents != null) {
+      map['budget_cents'] = Variable<int>(budgetCents);
+    }
+    if (!nullToAbsent || startDate != null) {
+      map['start_date'] = Variable<String>(
+        $HomeProjectsTable.$converterstartDaten.toSql(startDate),
+      );
+    }
+    if (!nullToAbsent || targetDate != null) {
+      map['target_date'] = Variable<String>(
+        $HomeProjectsTable.$convertertargetDaten.toSql(targetDate),
+      );
+    }
+    {
+      map['status'] = Variable<String>(
+        $HomeProjectsTable.$converterstatus.toSql(status),
+      );
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || materialsListId != null) {
+      map['materials_list_id'] = Variable<String>(materialsListId);
+    }
+    map['sort_order'] = Variable<double>(sortOrder);
+    return map;
+  }
+
+  HomeProjectsCompanion toCompanion(bool nullToAbsent) {
+    return HomeProjectsCompanion(
+      id: Value(id),
+      owner: Value(owner),
+      deleted: Value(deleted),
+      clientUpdated: Value(clientUpdated),
+      serverUpdated: serverUpdated == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverUpdated),
+      syncState: Value(syncState),
+      name: Value(name),
+      area: area == null && nullToAbsent ? const Value.absent() : Value(area),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      priority: Value(priority),
+      budgetCents: budgetCents == null && nullToAbsent
+          ? const Value.absent()
+          : Value(budgetCents),
+      startDate: startDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startDate),
+      targetDate: targetDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetDate),
+      status: Value(status),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      materialsListId: materialsListId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(materialsListId),
+      sortOrder: Value(sortOrder),
+    );
+  }
+
+  factory HomeProjectRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HomeProjectRecord(
+      id: serializer.fromJson<String>(json['id']),
+      owner: serializer.fromJson<String>(json['owner']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      clientUpdated: serializer.fromJson<DateTime>(json['clientUpdated']),
+      serverUpdated: serializer.fromJson<DateTime?>(json['serverUpdated']),
+      syncState: $HomeProjectsTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      name: serializer.fromJson<String>(json['name']),
+      area: serializer.fromJson<String?>(json['area']),
+      description: serializer.fromJson<String?>(json['description']),
+      priority: serializer.fromJson<TaskPriority>(json['priority']),
+      budgetCents: serializer.fromJson<int?>(json['budgetCents']),
+      startDate: serializer.fromJson<LocalDate?>(json['startDate']),
+      targetDate: serializer.fromJson<LocalDate?>(json['targetDate']),
+      status: serializer.fromJson<ProjectStatus>(json['status']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      materialsListId: serializer.fromJson<String?>(json['materialsListId']),
+      sortOrder: serializer.fromJson<double>(json['sortOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner': serializer.toJson<String>(owner),
+      'deleted': serializer.toJson<bool>(deleted),
+      'clientUpdated': serializer.toJson<DateTime>(clientUpdated),
+      'serverUpdated': serializer.toJson<DateTime?>(serverUpdated),
+      'syncState': serializer.toJson<String>(
+        $HomeProjectsTable.$convertersyncState.toJson(syncState),
+      ),
+      'name': serializer.toJson<String>(name),
+      'area': serializer.toJson<String?>(area),
+      'description': serializer.toJson<String?>(description),
+      'priority': serializer.toJson<TaskPriority>(priority),
+      'budgetCents': serializer.toJson<int?>(budgetCents),
+      'startDate': serializer.toJson<LocalDate?>(startDate),
+      'targetDate': serializer.toJson<LocalDate?>(targetDate),
+      'status': serializer.toJson<ProjectStatus>(status),
+      'notes': serializer.toJson<String?>(notes),
+      'materialsListId': serializer.toJson<String?>(materialsListId),
+      'sortOrder': serializer.toJson<double>(sortOrder),
+    };
+  }
+
+  HomeProjectRecord copyWith({
+    String? id,
+    String? owner,
+    bool? deleted,
+    DateTime? clientUpdated,
+    Value<DateTime?> serverUpdated = const Value.absent(),
+    SyncState? syncState,
+    String? name,
+    Value<String?> area = const Value.absent(),
+    Value<String?> description = const Value.absent(),
+    TaskPriority? priority,
+    Value<int?> budgetCents = const Value.absent(),
+    Value<LocalDate?> startDate = const Value.absent(),
+    Value<LocalDate?> targetDate = const Value.absent(),
+    ProjectStatus? status,
+    Value<String?> notes = const Value.absent(),
+    Value<String?> materialsListId = const Value.absent(),
+    double? sortOrder,
+  }) => HomeProjectRecord(
+    id: id ?? this.id,
+    owner: owner ?? this.owner,
+    deleted: deleted ?? this.deleted,
+    clientUpdated: clientUpdated ?? this.clientUpdated,
+    serverUpdated: serverUpdated.present
+        ? serverUpdated.value
+        : this.serverUpdated,
+    syncState: syncState ?? this.syncState,
+    name: name ?? this.name,
+    area: area.present ? area.value : this.area,
+    description: description.present ? description.value : this.description,
+    priority: priority ?? this.priority,
+    budgetCents: budgetCents.present ? budgetCents.value : this.budgetCents,
+    startDate: startDate.present ? startDate.value : this.startDate,
+    targetDate: targetDate.present ? targetDate.value : this.targetDate,
+    status: status ?? this.status,
+    notes: notes.present ? notes.value : this.notes,
+    materialsListId: materialsListId.present
+        ? materialsListId.value
+        : this.materialsListId,
+    sortOrder: sortOrder ?? this.sortOrder,
+  );
+  HomeProjectRecord copyWithCompanion(HomeProjectsCompanion data) {
+    return HomeProjectRecord(
+      id: data.id.present ? data.id.value : this.id,
+      owner: data.owner.present ? data.owner.value : this.owner,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      clientUpdated: data.clientUpdated.present
+          ? data.clientUpdated.value
+          : this.clientUpdated,
+      serverUpdated: data.serverUpdated.present
+          ? data.serverUpdated.value
+          : this.serverUpdated,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      name: data.name.present ? data.name.value : this.name,
+      area: data.area.present ? data.area.value : this.area,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      priority: data.priority.present ? data.priority.value : this.priority,
+      budgetCents: data.budgetCents.present
+          ? data.budgetCents.value
+          : this.budgetCents,
+      startDate: data.startDate.present ? data.startDate.value : this.startDate,
+      targetDate: data.targetDate.present
+          ? data.targetDate.value
+          : this.targetDate,
+      status: data.status.present ? data.status.value : this.status,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      materialsListId: data.materialsListId.present
+          ? data.materialsListId.value
+          : this.materialsListId,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HomeProjectRecord(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('name: $name, ')
+          ..write('area: $area, ')
+          ..write('description: $description, ')
+          ..write('priority: $priority, ')
+          ..write('budgetCents: $budgetCents, ')
+          ..write('startDate: $startDate, ')
+          ..write('targetDate: $targetDate, ')
+          ..write('status: $status, ')
+          ..write('notes: $notes, ')
+          ..write('materialsListId: $materialsListId, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    name,
+    area,
+    description,
+    priority,
+    budgetCents,
+    startDate,
+    targetDate,
+    status,
+    notes,
+    materialsListId,
+    sortOrder,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HomeProjectRecord &&
+          other.id == this.id &&
+          other.owner == this.owner &&
+          other.deleted == this.deleted &&
+          other.clientUpdated == this.clientUpdated &&
+          other.serverUpdated == this.serverUpdated &&
+          other.syncState == this.syncState &&
+          other.name == this.name &&
+          other.area == this.area &&
+          other.description == this.description &&
+          other.priority == this.priority &&
+          other.budgetCents == this.budgetCents &&
+          other.startDate == this.startDate &&
+          other.targetDate == this.targetDate &&
+          other.status == this.status &&
+          other.notes == this.notes &&
+          other.materialsListId == this.materialsListId &&
+          other.sortOrder == this.sortOrder);
+}
+
+class HomeProjectsCompanion extends UpdateCompanion<HomeProjectRecord> {
+  final Value<String> id;
+  final Value<String> owner;
+  final Value<bool> deleted;
+  final Value<DateTime> clientUpdated;
+  final Value<DateTime?> serverUpdated;
+  final Value<SyncState> syncState;
+  final Value<String> name;
+  final Value<String?> area;
+  final Value<String?> description;
+  final Value<TaskPriority> priority;
+  final Value<int?> budgetCents;
+  final Value<LocalDate?> startDate;
+  final Value<LocalDate?> targetDate;
+  final Value<ProjectStatus> status;
+  final Value<String?> notes;
+  final Value<String?> materialsListId;
+  final Value<double> sortOrder;
+  final Value<int> rowid;
+  const HomeProjectsCompanion({
+    this.id = const Value.absent(),
+    this.owner = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.clientUpdated = const Value.absent(),
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.name = const Value.absent(),
+    this.area = const Value.absent(),
+    this.description = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.budgetCents = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.targetDate = const Value.absent(),
+    this.status = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.materialsListId = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HomeProjectsCompanion.insert({
+    required String id,
+    required String owner,
+    this.deleted = const Value.absent(),
+    required DateTime clientUpdated,
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    required String name,
+    this.area = const Value.absent(),
+    this.description = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.budgetCents = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.targetDate = const Value.absent(),
+    this.status = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.materialsListId = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       owner = Value(owner),
+       clientUpdated = Value(clientUpdated),
+       name = Value(name);
+  static Insertable<HomeProjectRecord> custom({
+    Expression<String>? id,
+    Expression<String>? owner,
+    Expression<bool>? deleted,
+    Expression<DateTime>? clientUpdated,
+    Expression<DateTime>? serverUpdated,
+    Expression<String>? syncState,
+    Expression<String>? name,
+    Expression<String>? area,
+    Expression<String>? description,
+    Expression<String>? priority,
+    Expression<int>? budgetCents,
+    Expression<String>? startDate,
+    Expression<String>? targetDate,
+    Expression<String>? status,
+    Expression<String>? notes,
+    Expression<String>? materialsListId,
+    Expression<double>? sortOrder,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (owner != null) 'owner': owner,
+      if (deleted != null) 'deleted': deleted,
+      if (clientUpdated != null) 'client_updated': clientUpdated,
+      if (serverUpdated != null) 'server_updated': serverUpdated,
+      if (syncState != null) 'sync_state': syncState,
+      if (name != null) 'name': name,
+      if (area != null) 'area': area,
+      if (description != null) 'description': description,
+      if (priority != null) 'priority': priority,
+      if (budgetCents != null) 'budget_cents': budgetCents,
+      if (startDate != null) 'start_date': startDate,
+      if (targetDate != null) 'target_date': targetDate,
+      if (status != null) 'status': status,
+      if (notes != null) 'notes': notes,
+      if (materialsListId != null) 'materials_list_id': materialsListId,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HomeProjectsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? owner,
+    Value<bool>? deleted,
+    Value<DateTime>? clientUpdated,
+    Value<DateTime?>? serverUpdated,
+    Value<SyncState>? syncState,
+    Value<String>? name,
+    Value<String?>? area,
+    Value<String?>? description,
+    Value<TaskPriority>? priority,
+    Value<int?>? budgetCents,
+    Value<LocalDate?>? startDate,
+    Value<LocalDate?>? targetDate,
+    Value<ProjectStatus>? status,
+    Value<String?>? notes,
+    Value<String?>? materialsListId,
+    Value<double>? sortOrder,
+    Value<int>? rowid,
+  }) {
+    return HomeProjectsCompanion(
+      id: id ?? this.id,
+      owner: owner ?? this.owner,
+      deleted: deleted ?? this.deleted,
+      clientUpdated: clientUpdated ?? this.clientUpdated,
+      serverUpdated: serverUpdated ?? this.serverUpdated,
+      syncState: syncState ?? this.syncState,
+      name: name ?? this.name,
+      area: area ?? this.area,
+      description: description ?? this.description,
+      priority: priority ?? this.priority,
+      budgetCents: budgetCents ?? this.budgetCents,
+      startDate: startDate ?? this.startDate,
+      targetDate: targetDate ?? this.targetDate,
+      status: status ?? this.status,
+      notes: notes ?? this.notes,
+      materialsListId: materialsListId ?? this.materialsListId,
+      sortOrder: sortOrder ?? this.sortOrder,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (owner.present) {
+      map['owner'] = Variable<String>(owner.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (clientUpdated.present) {
+      map['client_updated'] = Variable<DateTime>(clientUpdated.value);
+    }
+    if (serverUpdated.present) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $HomeProjectsTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (area.present) {
+      map['area'] = Variable<String>(area.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (priority.present) {
+      map['priority'] = Variable<String>(
+        $HomeProjectsTable.$converterpriority.toSql(priority.value),
+      );
+    }
+    if (budgetCents.present) {
+      map['budget_cents'] = Variable<int>(budgetCents.value);
+    }
+    if (startDate.present) {
+      map['start_date'] = Variable<String>(
+        $HomeProjectsTable.$converterstartDaten.toSql(startDate.value),
+      );
+    }
+    if (targetDate.present) {
+      map['target_date'] = Variable<String>(
+        $HomeProjectsTable.$convertertargetDaten.toSql(targetDate.value),
+      );
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(
+        $HomeProjectsTable.$converterstatus.toSql(status.value),
+      );
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (materialsListId.present) {
+      map['materials_list_id'] = Variable<String>(materialsListId.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<double>(sortOrder.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HomeProjectsCompanion(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('name: $name, ')
+          ..write('area: $area, ')
+          ..write('description: $description, ')
+          ..write('priority: $priority, ')
+          ..write('budgetCents: $budgetCents, ')
+          ..write('startDate: $startDate, ')
+          ..write('targetDate: $targetDate, ')
+          ..write('status: $status, ')
+          ..write('notes: $notes, ')
+          ..write('materialsListId: $materialsListId, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProjectPhotosTable extends ProjectPhotos
+    with TableInfo<$ProjectPhotosTable, ProjectPhotoRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProjectPhotosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 15,
+      maxTextLength: 15,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerMeta = const VerificationMeta('owner');
+  @override
+  late final GeneratedColumn<String> owner = GeneratedColumn<String>(
+    'owner',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _clientUpdatedMeta = const VerificationMeta(
+    'clientUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> clientUpdated =
+      GeneratedColumn<DateTime>(
+        'client_updated',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _serverUpdatedMeta = const VerificationMeta(
+    'serverUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> serverUpdated =
+      GeneratedColumn<DateTime>(
+        'server_updated',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<SyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(SyncState.pending.name),
+      ).withConverter<SyncState>($ProjectPhotosTable.$convertersyncState);
+  static const VerificationMeta _projectIdMeta = const VerificationMeta(
+    'projectId',
+  );
+  @override
+  late final GeneratedColumn<String> projectId = GeneratedColumn<String>(
+    'project_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<PhotoLabel, String> label =
+      GeneratedColumn<String>(
+        'label',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(PhotoLabel.other.wire),
+      ).withConverter<PhotoLabel>($ProjectPhotosTable.$converterlabel);
+  static const VerificationMeta _captionMeta = const VerificationMeta(
+    'caption',
+  );
+  @override
+  late final GeneratedColumn<String> caption = GeneratedColumn<String>(
+    'caption',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mimeTypeMeta = const VerificationMeta(
+    'mimeType',
+  );
+  @override
+  late final GeneratedColumn<String> mimeType = GeneratedColumn<String>(
+    'mime_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sizeMeta = const VerificationMeta('size');
+  @override
+  late final GeneratedColumn<int> size = GeneratedColumn<int>(
+    'size',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fileMeta = const VerificationMeta('file');
+  @override
+  late final GeneratedColumn<String> file = GeneratedColumn<String>(
+    'file',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    projectId,
+    label,
+    caption,
+    name,
+    mimeType,
+    size,
+    file,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'project_photos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProjectPhotoRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner')) {
+      context.handle(
+        _ownerMeta,
+        owner.isAcceptableOrUnknown(data['owner']!, _ownerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('client_updated')) {
+      context.handle(
+        _clientUpdatedMeta,
+        clientUpdated.isAcceptableOrUnknown(
+          data['client_updated']!,
+          _clientUpdatedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_clientUpdatedMeta);
+    }
+    if (data.containsKey('server_updated')) {
+      context.handle(
+        _serverUpdatedMeta,
+        serverUpdated.isAcceptableOrUnknown(
+          data['server_updated']!,
+          _serverUpdatedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('project_id')) {
+      context.handle(
+        _projectIdMeta,
+        projectId.isAcceptableOrUnknown(data['project_id']!, _projectIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_projectIdMeta);
+    }
+    if (data.containsKey('caption')) {
+      context.handle(
+        _captionMeta,
+        caption.isAcceptableOrUnknown(data['caption']!, _captionMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('mime_type')) {
+      context.handle(
+        _mimeTypeMeta,
+        mimeType.isAcceptableOrUnknown(data['mime_type']!, _mimeTypeMeta),
+      );
+    }
+    if (data.containsKey('size')) {
+      context.handle(
+        _sizeMeta,
+        size.isAcceptableOrUnknown(data['size']!, _sizeMeta),
+      );
+    }
+    if (data.containsKey('file')) {
+      context.handle(
+        _fileMeta,
+        file.isAcceptableOrUnknown(data['file']!, _fileMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProjectPhotoRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProjectPhotoRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      owner: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      clientUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}client_updated'],
+      )!,
+      serverUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}server_updated'],
+      ),
+      syncState: $ProjectPhotosTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      projectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}project_id'],
+      )!,
+      label: $ProjectPhotosTable.$converterlabel.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}label'],
+        )!,
+      ),
+      caption: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}caption'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      mimeType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mime_type'],
+      ),
+      size: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size'],
+      ),
+      file: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file'],
+      )!,
+    );
+  }
+
+  @override
+  $ProjectPhotosTable createAlias(String alias) {
+    return $ProjectPhotosTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SyncState, String, String> $convertersyncState =
+      const EnumNameConverter<SyncState>(SyncState.values);
+  static TypeConverter<PhotoLabel, String> $converterlabel =
+      photoLabelConverter;
+}
+
+class ProjectPhotoRecord extends DataClass
+    implements Insertable<ProjectPhotoRecord> {
+  /// 15 characters, a–z and 0–9, made on the device (see newLocalId) so
+  /// PocketBase accepts it as the record id.
+  final String id;
+
+  /// The account id, or the local profile id in device-only mode.
+  final String owner;
+
+  /// Soft delete: the record stays until the deletion has reached the
+  /// server, so other devices learn about it.
+  final bool deleted;
+
+  /// When this record last changed on a device (UTC).
+  final DateTime clientUpdated;
+
+  /// The server's `updated` time when this device last saw the record
+  /// (UTC); null until it has reached the server.
+  final DateTime? serverUpdated;
+  final SyncState syncState;
+  final String projectId;
+  final PhotoLabel label;
+  final String? caption;
+
+  /// The file's name as picked.
+  final String name;
+  final String? mimeType;
+  final int? size;
+
+  /// The server's file name ('' until uploaded).
+  final String file;
+  const ProjectPhotoRecord({
+    required this.id,
+    required this.owner,
+    required this.deleted,
+    required this.clientUpdated,
+    this.serverUpdated,
+    required this.syncState,
+    required this.projectId,
+    required this.label,
+    this.caption,
+    required this.name,
+    this.mimeType,
+    this.size,
+    required this.file,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner'] = Variable<String>(owner);
+    map['deleted'] = Variable<bool>(deleted);
+    map['client_updated'] = Variable<DateTime>(clientUpdated);
+    if (!nullToAbsent || serverUpdated != null) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $ProjectPhotosTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    map['project_id'] = Variable<String>(projectId);
+    {
+      map['label'] = Variable<String>(
+        $ProjectPhotosTable.$converterlabel.toSql(label),
+      );
+    }
+    if (!nullToAbsent || caption != null) {
+      map['caption'] = Variable<String>(caption);
+    }
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || mimeType != null) {
+      map['mime_type'] = Variable<String>(mimeType);
+    }
+    if (!nullToAbsent || size != null) {
+      map['size'] = Variable<int>(size);
+    }
+    map['file'] = Variable<String>(file);
+    return map;
+  }
+
+  ProjectPhotosCompanion toCompanion(bool nullToAbsent) {
+    return ProjectPhotosCompanion(
+      id: Value(id),
+      owner: Value(owner),
+      deleted: Value(deleted),
+      clientUpdated: Value(clientUpdated),
+      serverUpdated: serverUpdated == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverUpdated),
+      syncState: Value(syncState),
+      projectId: Value(projectId),
+      label: Value(label),
+      caption: caption == null && nullToAbsent
+          ? const Value.absent()
+          : Value(caption),
+      name: Value(name),
+      mimeType: mimeType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mimeType),
+      size: size == null && nullToAbsent ? const Value.absent() : Value(size),
+      file: Value(file),
+    );
+  }
+
+  factory ProjectPhotoRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProjectPhotoRecord(
+      id: serializer.fromJson<String>(json['id']),
+      owner: serializer.fromJson<String>(json['owner']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      clientUpdated: serializer.fromJson<DateTime>(json['clientUpdated']),
+      serverUpdated: serializer.fromJson<DateTime?>(json['serverUpdated']),
+      syncState: $ProjectPhotosTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      projectId: serializer.fromJson<String>(json['projectId']),
+      label: serializer.fromJson<PhotoLabel>(json['label']),
+      caption: serializer.fromJson<String?>(json['caption']),
+      name: serializer.fromJson<String>(json['name']),
+      mimeType: serializer.fromJson<String?>(json['mimeType']),
+      size: serializer.fromJson<int?>(json['size']),
+      file: serializer.fromJson<String>(json['file']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner': serializer.toJson<String>(owner),
+      'deleted': serializer.toJson<bool>(deleted),
+      'clientUpdated': serializer.toJson<DateTime>(clientUpdated),
+      'serverUpdated': serializer.toJson<DateTime?>(serverUpdated),
+      'syncState': serializer.toJson<String>(
+        $ProjectPhotosTable.$convertersyncState.toJson(syncState),
+      ),
+      'projectId': serializer.toJson<String>(projectId),
+      'label': serializer.toJson<PhotoLabel>(label),
+      'caption': serializer.toJson<String?>(caption),
+      'name': serializer.toJson<String>(name),
+      'mimeType': serializer.toJson<String?>(mimeType),
+      'size': serializer.toJson<int?>(size),
+      'file': serializer.toJson<String>(file),
+    };
+  }
+
+  ProjectPhotoRecord copyWith({
+    String? id,
+    String? owner,
+    bool? deleted,
+    DateTime? clientUpdated,
+    Value<DateTime?> serverUpdated = const Value.absent(),
+    SyncState? syncState,
+    String? projectId,
+    PhotoLabel? label,
+    Value<String?> caption = const Value.absent(),
+    String? name,
+    Value<String?> mimeType = const Value.absent(),
+    Value<int?> size = const Value.absent(),
+    String? file,
+  }) => ProjectPhotoRecord(
+    id: id ?? this.id,
+    owner: owner ?? this.owner,
+    deleted: deleted ?? this.deleted,
+    clientUpdated: clientUpdated ?? this.clientUpdated,
+    serverUpdated: serverUpdated.present
+        ? serverUpdated.value
+        : this.serverUpdated,
+    syncState: syncState ?? this.syncState,
+    projectId: projectId ?? this.projectId,
+    label: label ?? this.label,
+    caption: caption.present ? caption.value : this.caption,
+    name: name ?? this.name,
+    mimeType: mimeType.present ? mimeType.value : this.mimeType,
+    size: size.present ? size.value : this.size,
+    file: file ?? this.file,
+  );
+  ProjectPhotoRecord copyWithCompanion(ProjectPhotosCompanion data) {
+    return ProjectPhotoRecord(
+      id: data.id.present ? data.id.value : this.id,
+      owner: data.owner.present ? data.owner.value : this.owner,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      clientUpdated: data.clientUpdated.present
+          ? data.clientUpdated.value
+          : this.clientUpdated,
+      serverUpdated: data.serverUpdated.present
+          ? data.serverUpdated.value
+          : this.serverUpdated,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      projectId: data.projectId.present ? data.projectId.value : this.projectId,
+      label: data.label.present ? data.label.value : this.label,
+      caption: data.caption.present ? data.caption.value : this.caption,
+      name: data.name.present ? data.name.value : this.name,
+      mimeType: data.mimeType.present ? data.mimeType.value : this.mimeType,
+      size: data.size.present ? data.size.value : this.size,
+      file: data.file.present ? data.file.value : this.file,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProjectPhotoRecord(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('projectId: $projectId, ')
+          ..write('label: $label, ')
+          ..write('caption: $caption, ')
+          ..write('name: $name, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('size: $size, ')
+          ..write('file: $file')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    projectId,
+    label,
+    caption,
+    name,
+    mimeType,
+    size,
+    file,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProjectPhotoRecord &&
+          other.id == this.id &&
+          other.owner == this.owner &&
+          other.deleted == this.deleted &&
+          other.clientUpdated == this.clientUpdated &&
+          other.serverUpdated == this.serverUpdated &&
+          other.syncState == this.syncState &&
+          other.projectId == this.projectId &&
+          other.label == this.label &&
+          other.caption == this.caption &&
+          other.name == this.name &&
+          other.mimeType == this.mimeType &&
+          other.size == this.size &&
+          other.file == this.file);
+}
+
+class ProjectPhotosCompanion extends UpdateCompanion<ProjectPhotoRecord> {
+  final Value<String> id;
+  final Value<String> owner;
+  final Value<bool> deleted;
+  final Value<DateTime> clientUpdated;
+  final Value<DateTime?> serverUpdated;
+  final Value<SyncState> syncState;
+  final Value<String> projectId;
+  final Value<PhotoLabel> label;
+  final Value<String?> caption;
+  final Value<String> name;
+  final Value<String?> mimeType;
+  final Value<int?> size;
+  final Value<String> file;
+  final Value<int> rowid;
+  const ProjectPhotosCompanion({
+    this.id = const Value.absent(),
+    this.owner = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.clientUpdated = const Value.absent(),
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.projectId = const Value.absent(),
+    this.label = const Value.absent(),
+    this.caption = const Value.absent(),
+    this.name = const Value.absent(),
+    this.mimeType = const Value.absent(),
+    this.size = const Value.absent(),
+    this.file = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProjectPhotosCompanion.insert({
+    required String id,
+    required String owner,
+    this.deleted = const Value.absent(),
+    required DateTime clientUpdated,
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    required String projectId,
+    this.label = const Value.absent(),
+    this.caption = const Value.absent(),
+    required String name,
+    this.mimeType = const Value.absent(),
+    this.size = const Value.absent(),
+    this.file = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       owner = Value(owner),
+       clientUpdated = Value(clientUpdated),
+       projectId = Value(projectId),
+       name = Value(name);
+  static Insertable<ProjectPhotoRecord> custom({
+    Expression<String>? id,
+    Expression<String>? owner,
+    Expression<bool>? deleted,
+    Expression<DateTime>? clientUpdated,
+    Expression<DateTime>? serverUpdated,
+    Expression<String>? syncState,
+    Expression<String>? projectId,
+    Expression<String>? label,
+    Expression<String>? caption,
+    Expression<String>? name,
+    Expression<String>? mimeType,
+    Expression<int>? size,
+    Expression<String>? file,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (owner != null) 'owner': owner,
+      if (deleted != null) 'deleted': deleted,
+      if (clientUpdated != null) 'client_updated': clientUpdated,
+      if (serverUpdated != null) 'server_updated': serverUpdated,
+      if (syncState != null) 'sync_state': syncState,
+      if (projectId != null) 'project_id': projectId,
+      if (label != null) 'label': label,
+      if (caption != null) 'caption': caption,
+      if (name != null) 'name': name,
+      if (mimeType != null) 'mime_type': mimeType,
+      if (size != null) 'size': size,
+      if (file != null) 'file': file,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProjectPhotosCompanion copyWith({
+    Value<String>? id,
+    Value<String>? owner,
+    Value<bool>? deleted,
+    Value<DateTime>? clientUpdated,
+    Value<DateTime?>? serverUpdated,
+    Value<SyncState>? syncState,
+    Value<String>? projectId,
+    Value<PhotoLabel>? label,
+    Value<String?>? caption,
+    Value<String>? name,
+    Value<String?>? mimeType,
+    Value<int?>? size,
+    Value<String>? file,
+    Value<int>? rowid,
+  }) {
+    return ProjectPhotosCompanion(
+      id: id ?? this.id,
+      owner: owner ?? this.owner,
+      deleted: deleted ?? this.deleted,
+      clientUpdated: clientUpdated ?? this.clientUpdated,
+      serverUpdated: serverUpdated ?? this.serverUpdated,
+      syncState: syncState ?? this.syncState,
+      projectId: projectId ?? this.projectId,
+      label: label ?? this.label,
+      caption: caption ?? this.caption,
+      name: name ?? this.name,
+      mimeType: mimeType ?? this.mimeType,
+      size: size ?? this.size,
+      file: file ?? this.file,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (owner.present) {
+      map['owner'] = Variable<String>(owner.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (clientUpdated.present) {
+      map['client_updated'] = Variable<DateTime>(clientUpdated.value);
+    }
+    if (serverUpdated.present) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $ProjectPhotosTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (projectId.present) {
+      map['project_id'] = Variable<String>(projectId.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(
+        $ProjectPhotosTable.$converterlabel.toSql(label.value),
+      );
+    }
+    if (caption.present) {
+      map['caption'] = Variable<String>(caption.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (mimeType.present) {
+      map['mime_type'] = Variable<String>(mimeType.value);
+    }
+    if (size.present) {
+      map['size'] = Variable<int>(size.value);
+    }
+    if (file.present) {
+      map['file'] = Variable<String>(file.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProjectPhotosCompanion(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('projectId: $projectId, ')
+          ..write('label: $label, ')
+          ..write('caption: $caption, ')
+          ..write('name: $name, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('size: $size, ')
+          ..write('file: $file, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $FileCacheTable extends FileCache
     with TableInfo<$FileCacheTable, CachedFile> {
   @override
@@ -14716,6 +16569,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $FamilyMembersTable familyMembers = $FamilyMembersTable(this);
   late final $ActivitiesTable activities = $ActivitiesTable(this);
+  late final $HomeProjectsTable homeProjects = $HomeProjectsTable(this);
+  late final $ProjectPhotosTable projectPhotos = $ProjectPhotosTable(this);
   late final $FileCacheTable fileCache = $FileCacheTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncCursorsTable syncCursors = $SyncCursorsTable(this);
@@ -14740,6 +16595,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     noteAttachments,
     familyMembers,
     activities,
+    homeProjects,
+    projectPhotos,
     fileCache,
     outbox,
     syncCursors,
@@ -15631,6 +17488,7 @@ typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
   Value<String?> section,
   Value<String?> projectId,
   Value<String?> personId,
+  Value<String?> parentTaskId,
   Value<int> estimatedMinutes,
   Value<DateTime?> completedAt,
   Value<double> sortOrder,
@@ -15658,6 +17516,7 @@ typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<String?> section,
   Value<String?> projectId,
   Value<String?> personId,
+  Value<String?> parentTaskId,
   Value<int> estimatedMinutes,
   Value<DateTime?> completedAt,
   Value<double> sortOrder,
@@ -15772,6 +17631,11 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
 
   ColumnFilters<String> get personId => $composableBuilder(
     column: $table.personId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get parentTaskId => $composableBuilder(
+    column: $table.parentTaskId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15907,6 +17771,11 @@ class $$TasksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get parentTaskId => $composableBuilder(
+    column: $table.parentTaskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get estimatedMinutes => $composableBuilder(
     column: $table.estimatedMinutes,
     builder: (column) => ColumnOrderings(column),
@@ -16005,6 +17874,11 @@ class $$TasksTableAnnotationComposer
   GeneratedColumn<String> get personId =>
       $composableBuilder(column: $table.personId, builder: (column) => column);
 
+  GeneratedColumn<String> get parentTaskId => $composableBuilder(
+    column: $table.parentTaskId,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get estimatedMinutes => $composableBuilder(
     column: $table.estimatedMinutes,
     builder: (column) => column,
@@ -16078,6 +17952,7 @@ class $$TasksTableTableManager
                 Value<String?> section = const Value.absent(),
                 Value<String?> projectId = const Value.absent(),
                 Value<String?> personId = const Value.absent(),
+                Value<String?> parentTaskId = const Value.absent(),
                 Value<int> estimatedMinutes = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
                 Value<double> sortOrder = const Value.absent(),
@@ -16104,6 +17979,7 @@ class $$TasksTableTableManager
                 section: section,
                 projectId: projectId,
                 personId: personId,
+                parentTaskId: parentTaskId,
                 estimatedMinutes: estimatedMinutes,
                 completedAt: completedAt,
                 sortOrder: sortOrder,
@@ -16132,6 +18008,7 @@ class $$TasksTableTableManager
                 Value<String?> section = const Value.absent(),
                 Value<String?> projectId = const Value.absent(),
                 Value<String?> personId = const Value.absent(),
+                Value<String?> parentTaskId = const Value.absent(),
                 Value<int> estimatedMinutes = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
                 Value<double> sortOrder = const Value.absent(),
@@ -16158,6 +18035,7 @@ class $$TasksTableTableManager
                 section: section,
                 projectId: projectId,
                 personId: personId,
+                parentTaskId: parentTaskId,
                 estimatedMinutes: estimatedMinutes,
                 completedAt: completedAt,
                 sortOrder: sortOrder,
@@ -20647,6 +22525,836 @@ typedef $$ActivitiesTableProcessedTableManager =
       ActivityRecord,
       PrefetchHooks Function()
     >;
+typedef $$HomeProjectsTableCreateCompanionBuilder =
+    HomeProjectsCompanion Function({
+      required String id,
+      required String owner,
+      Value<bool> deleted,
+      required DateTime clientUpdated,
+      Value<DateTime?> serverUpdated,
+      Value<SyncState> syncState,
+      required String name,
+      Value<String?> area,
+      Value<String?> description,
+      Value<TaskPriority> priority,
+      Value<int?> budgetCents,
+      Value<LocalDate?> startDate,
+      Value<LocalDate?> targetDate,
+      Value<ProjectStatus> status,
+      Value<String?> notes,
+      Value<String?> materialsListId,
+      Value<double> sortOrder,
+      Value<int> rowid,
+    });
+typedef $$HomeProjectsTableUpdateCompanionBuilder =
+    HomeProjectsCompanion Function({
+      Value<String> id,
+      Value<String> owner,
+      Value<bool> deleted,
+      Value<DateTime> clientUpdated,
+      Value<DateTime?> serverUpdated,
+      Value<SyncState> syncState,
+      Value<String> name,
+      Value<String?> area,
+      Value<String?> description,
+      Value<TaskPriority> priority,
+      Value<int?> budgetCents,
+      Value<LocalDate?> startDate,
+      Value<LocalDate?> targetDate,
+      Value<ProjectStatus> status,
+      Value<String?> notes,
+      Value<String?> materialsListId,
+      Value<double> sortOrder,
+      Value<int> rowid,
+    });
+
+class $$HomeProjectsTableFilterComposer
+    extends Composer<_$AppDatabase, $HomeProjectsTable> {
+  $$HomeProjectsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SyncState, SyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get area => $composableBuilder(
+    column: $table.area,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TaskPriority, TaskPriority, String>
+  get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get budgetCents => $composableBuilder(
+    column: $table.budgetCents,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<LocalDate?, LocalDate, String> get startDate =>
+      $composableBuilder(
+        column: $table.startDate,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<LocalDate?, LocalDate, String>
+  get targetDate => $composableBuilder(
+    column: $table.targetDate,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ProjectStatus, ProjectStatus, String>
+  get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get materialsListId => $composableBuilder(
+    column: $table.materialsListId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HomeProjectsTableOrderingComposer
+    extends Composer<_$AppDatabase, $HomeProjectsTable> {
+  $$HomeProjectsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get area => $composableBuilder(
+    column: $table.area,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get budgetCents => $composableBuilder(
+    column: $table.budgetCents,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetDate => $composableBuilder(
+    column: $table.targetDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get materialsListId => $composableBuilder(
+    column: $table.materialsListId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HomeProjectsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HomeProjectsTable> {
+  $$HomeProjectsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get owner =>
+      $composableBuilder(column: $table.owner, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<SyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get area =>
+      $composableBuilder(column: $table.area, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<TaskPriority, String> get priority =>
+      $composableBuilder(column: $table.priority, builder: (column) => column);
+
+  GeneratedColumn<int> get budgetCents => $composableBuilder(
+    column: $table.budgetCents,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<LocalDate?, String> get startDate =>
+      $composableBuilder(column: $table.startDate, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<LocalDate?, String> get targetDate =>
+      $composableBuilder(
+        column: $table.targetDate,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<ProjectStatus, String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get materialsListId => $composableBuilder(
+    column: $table.materialsListId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+}
+
+class $$HomeProjectsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HomeProjectsTable,
+          HomeProjectRecord,
+          $$HomeProjectsTableFilterComposer,
+          $$HomeProjectsTableOrderingComposer,
+          $$HomeProjectsTableAnnotationComposer,
+          $$HomeProjectsTableCreateCompanionBuilder,
+          $$HomeProjectsTableUpdateCompanionBuilder,
+          (
+            HomeProjectRecord,
+            BaseReferences<
+              _$AppDatabase,
+              $HomeProjectsTable,
+              HomeProjectRecord
+            >,
+          ),
+          HomeProjectRecord,
+          PrefetchHooks Function()
+        > {
+  $$HomeProjectsTableTableManager(_$AppDatabase db, $HomeProjectsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HomeProjectsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HomeProjectsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HomeProjectsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> owner = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<DateTime> clientUpdated = const Value.absent(),
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> area = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<TaskPriority> priority = const Value.absent(),
+                Value<int?> budgetCents = const Value.absent(),
+                Value<LocalDate?> startDate = const Value.absent(),
+                Value<LocalDate?> targetDate = const Value.absent(),
+                Value<ProjectStatus> status = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> materialsListId = const Value.absent(),
+                Value<double> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HomeProjectsCompanion(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                name: name,
+                area: area,
+                description: description,
+                priority: priority,
+                budgetCents: budgetCents,
+                startDate: startDate,
+                targetDate: targetDate,
+                status: status,
+                notes: notes,
+                materialsListId: materialsListId,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String owner,
+                Value<bool> deleted = const Value.absent(),
+                required DateTime clientUpdated,
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                required String name,
+                Value<String?> area = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<TaskPriority> priority = const Value.absent(),
+                Value<int?> budgetCents = const Value.absent(),
+                Value<LocalDate?> startDate = const Value.absent(),
+                Value<LocalDate?> targetDate = const Value.absent(),
+                Value<ProjectStatus> status = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> materialsListId = const Value.absent(),
+                Value<double> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HomeProjectsCompanion.insert(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                name: name,
+                area: area,
+                description: description,
+                priority: priority,
+                budgetCents: budgetCents,
+                startDate: startDate,
+                targetDate: targetDate,
+                status: status,
+                notes: notes,
+                materialsListId: materialsListId,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HomeProjectsTable, HomeProjectRecord>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HomeProjectsTable,
+                    HomeProjectRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HomeProjectsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HomeProjectsTable,
+      HomeProjectRecord,
+      $$HomeProjectsTableFilterComposer,
+      $$HomeProjectsTableOrderingComposer,
+      $$HomeProjectsTableAnnotationComposer,
+      $$HomeProjectsTableCreateCompanionBuilder,
+      $$HomeProjectsTableUpdateCompanionBuilder,
+      (
+        HomeProjectRecord,
+        BaseReferences<_$AppDatabase, $HomeProjectsTable, HomeProjectRecord>,
+      ),
+      HomeProjectRecord,
+      PrefetchHooks Function()
+    >;
+typedef $$ProjectPhotosTableCreateCompanionBuilder =
+    ProjectPhotosCompanion Function({
+      required String id,
+      required String owner,
+      Value<bool> deleted,
+      required DateTime clientUpdated,
+      Value<DateTime?> serverUpdated,
+      Value<SyncState> syncState,
+      required String projectId,
+      Value<PhotoLabel> label,
+      Value<String?> caption,
+      required String name,
+      Value<String?> mimeType,
+      Value<int?> size,
+      Value<String> file,
+      Value<int> rowid,
+    });
+typedef $$ProjectPhotosTableUpdateCompanionBuilder =
+    ProjectPhotosCompanion Function({
+      Value<String> id,
+      Value<String> owner,
+      Value<bool> deleted,
+      Value<DateTime> clientUpdated,
+      Value<DateTime?> serverUpdated,
+      Value<SyncState> syncState,
+      Value<String> projectId,
+      Value<PhotoLabel> label,
+      Value<String?> caption,
+      Value<String> name,
+      Value<String?> mimeType,
+      Value<int?> size,
+      Value<String> file,
+      Value<int> rowid,
+    });
+
+class $$ProjectPhotosTableFilterComposer
+    extends Composer<_$AppDatabase, $ProjectPhotosTable> {
+  $$ProjectPhotosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SyncState, SyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get projectId => $composableBuilder(
+    column: $table.projectId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<PhotoLabel, PhotoLabel, String> get label =>
+      $composableBuilder(
+        column: $table.label,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get caption => $composableBuilder(
+    column: $table.caption,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get size => $composableBuilder(
+    column: $table.size,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get file => $composableBuilder(
+    column: $table.file,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ProjectPhotosTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProjectPhotosTable> {
+  $$ProjectPhotosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get projectId => $composableBuilder(
+    column: $table.projectId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get caption => $composableBuilder(
+    column: $table.caption,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get size => $composableBuilder(
+    column: $table.size,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get file => $composableBuilder(
+    column: $table.file,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ProjectPhotosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProjectPhotosTable> {
+  $$ProjectPhotosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get owner =>
+      $composableBuilder(column: $table.owner, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<SyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get projectId =>
+      $composableBuilder(column: $table.projectId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<PhotoLabel, String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<String> get caption =>
+      $composableBuilder(column: $table.caption, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get mimeType =>
+      $composableBuilder(column: $table.mimeType, builder: (column) => column);
+
+  GeneratedColumn<int> get size =>
+      $composableBuilder(column: $table.size, builder: (column) => column);
+
+  GeneratedColumn<String> get file =>
+      $composableBuilder(column: $table.file, builder: (column) => column);
+}
+
+class $$ProjectPhotosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProjectPhotosTable,
+          ProjectPhotoRecord,
+          $$ProjectPhotosTableFilterComposer,
+          $$ProjectPhotosTableOrderingComposer,
+          $$ProjectPhotosTableAnnotationComposer,
+          $$ProjectPhotosTableCreateCompanionBuilder,
+          $$ProjectPhotosTableUpdateCompanionBuilder,
+          (
+            ProjectPhotoRecord,
+            BaseReferences<
+              _$AppDatabase,
+              $ProjectPhotosTable,
+              ProjectPhotoRecord
+            >,
+          ),
+          ProjectPhotoRecord,
+          PrefetchHooks Function()
+        > {
+  $$ProjectPhotosTableTableManager(_$AppDatabase db, $ProjectPhotosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProjectPhotosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProjectPhotosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProjectPhotosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> owner = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<DateTime> clientUpdated = const Value.absent(),
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                Value<String> projectId = const Value.absent(),
+                Value<PhotoLabel> label = const Value.absent(),
+                Value<String?> caption = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> mimeType = const Value.absent(),
+                Value<int?> size = const Value.absent(),
+                Value<String> file = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProjectPhotosCompanion(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                projectId: projectId,
+                label: label,
+                caption: caption,
+                name: name,
+                mimeType: mimeType,
+                size: size,
+                file: file,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String owner,
+                Value<bool> deleted = const Value.absent(),
+                required DateTime clientUpdated,
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                required String projectId,
+                Value<PhotoLabel> label = const Value.absent(),
+                Value<String?> caption = const Value.absent(),
+                required String name,
+                Value<String?> mimeType = const Value.absent(),
+                Value<int?> size = const Value.absent(),
+                Value<String> file = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProjectPhotosCompanion.insert(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                projectId: projectId,
+                label: label,
+                caption: caption,
+                name: name,
+                mimeType: mimeType,
+                size: size,
+                file: file,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProjectPhotosTable, ProjectPhotoRecord>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ProjectPhotosTable,
+                    ProjectPhotoRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ProjectPhotosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProjectPhotosTable,
+      ProjectPhotoRecord,
+      $$ProjectPhotosTableFilterComposer,
+      $$ProjectPhotosTableOrderingComposer,
+      $$ProjectPhotosTableAnnotationComposer,
+      $$ProjectPhotosTableCreateCompanionBuilder,
+      $$ProjectPhotosTableUpdateCompanionBuilder,
+      (
+        ProjectPhotoRecord,
+        BaseReferences<_$AppDatabase, $ProjectPhotosTable, ProjectPhotoRecord>,
+      ),
+      ProjectPhotoRecord,
+      PrefetchHooks Function()
+    >;
 typedef $$FileCacheTableCreateCompanionBuilder = FileCacheCompanion Function({
   required String collection,
   required String recordId,
@@ -21660,6 +24368,10 @@ class $AppDatabaseManager {
       $$FamilyMembersTableTableManager(_db, _db.familyMembers);
   $$ActivitiesTableTableManager get activities =>
       $$ActivitiesTableTableManager(_db, _db.activities);
+  $$HomeProjectsTableTableManager get homeProjects =>
+      $$HomeProjectsTableTableManager(_db, _db.homeProjects);
+  $$ProjectPhotosTableTableManager get projectPhotos =>
+      $$ProjectPhotosTableTableManager(_db, _db.projectPhotos);
   $$FileCacheTableTableManager get fileCache =>
       $$FileCacheTableTableManager(_db, _db.fileCache);
   $$OutboxTableTableManager get outbox =>

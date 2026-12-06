@@ -107,6 +107,13 @@ abstract final class AppSizes {
   static const double familyAvatarHub = 40;
   static const double familyDetailMaxWidth = 900;
 
+  // Home projects
+  /// A board column's width when the board scrolls sideways.
+  static const double boardColumnWidth = 280;
+  static const double projectDetailMaxWidth = 1100;
+  static const double projectPhotoTile = 140;
+  static const double compareHeight = 320;
+
   /// The narrowest a Family page header card gets before the cards stack.
   static const double familyOverviewMinWidth = 280;
 }

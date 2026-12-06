@@ -6,6 +6,7 @@ import 'package:life_hub/features/calendar/data/event_tables.dart';
 import 'package:life_hub/features/daily/data/daily_tables.dart';
 import 'package:life_hub/features/family/data/activity_tables.dart';
 import 'package:life_hub/features/family/data/family_tables.dart';
+import 'package:life_hub/features/household/data/home_project_tables.dart';
 import 'package:life_hub/features/lists/data/list_tables.dart';
 import 'package:life_hub/features/notes/data/note_tables.dart';
 import 'package:life_hub/features/tasks/data/task_tables.dart';
@@ -16,6 +17,7 @@ export 'package:life_hub/features/calendar/data/event_tables.dart';
 export 'package:life_hub/features/daily/data/daily_tables.dart';
 export 'package:life_hub/features/family/data/activity_tables.dart';
 export 'package:life_hub/features/family/data/family_tables.dart';
+export 'package:life_hub/features/household/data/home_project_tables.dart';
 export 'package:life_hub/features/lists/data/list_tables.dart';
 export 'package:life_hub/features/notes/data/note_tables.dart';
 export 'package:life_hub/features/tasks/data/task_tables.dart';
@@ -42,6 +44,8 @@ part 'app_database.g.dart';
     NoteAttachments,
     FamilyMembers,
     Activities,
+    HomeProjects,
+    ProjectPhotos,
     FileCache,
     Outbox,
     SyncCursors,
@@ -53,7 +57,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   /// Version 2 (Step 1.1): categories, tags and tasks.
   static const _tasksVersion = 2;
@@ -92,6 +96,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   /// reminders.
   static const _familyCalendarVersion = 13;
   static const _familyHubVersion = 14;
+  static const _homeProjectsVersion = 15;
 
   /// Every table that syncs with the server. Each table's name is its
   /// server collection's name. Add new synced tables here.
@@ -102,6 +107,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     taskTags,
     familyMembers,
     activities,
+    homeProjects,
     tasks,
     calendarEvents,
     userSettings,
@@ -111,6 +117,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     weeklyPlans,
     dailyNotes,
     noteAttachments,
+    projectPhotos,
   ];
 
   /// File fields per collection. They hold the server's file name and
@@ -121,6 +128,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     'note_attachments': {'file'},
     'user_settings': {'avatar'},
     'family_members': {'photo'},
+    'project_photos': {'file'},
   };
 
   /// JSON fields per collection: stored locally as JSON text, sent to the
@@ -233,6 +241,12 @@ class AppDatabase extends _$AppDatabase implements LocalData {
       if (from < _familyHubVersion && from >= _familyVersion) {
         // Profiles created above already have the column.
         await m.addColumn(familyMembers, familyMembers.schoolInfo);
+      }
+      if (from < _homeProjectsVersion) {
+        // Tasks created above already have the column.
+        if (from >= _tasksVersion) await m.addColumn(tasks, tasks.parentTaskId);
+        await m.createTable(homeProjects);
+        await m.createTable(projectPhotos);
       }
     },
     beforeOpen: (details) async {
