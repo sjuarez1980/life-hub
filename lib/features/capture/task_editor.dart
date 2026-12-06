@@ -7,6 +7,7 @@ import 'package:life_hub/features/calendar/calendar_providers.dart';
 import 'package:life_hub/features/capture/domain/repeat_choice.dart';
 import 'package:life_hub/features/capture/widgets/editor_fields.dart';
 import 'package:life_hub/features/capture/widgets/editor_frame.dart';
+import 'package:life_hub/features/family/widgets/person_picker.dart';
 import 'package:life_hub/features/tasks/task_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +20,7 @@ Future<String?> showTaskEditor(
   String? title,
   LocalDate? due,
   String? category,
+  String? personId,
 }) => showAdaptiveEditor<String>(
   context,
   builder: (_) => TaskEditor(
@@ -26,6 +28,7 @@ Future<String?> showTaskEditor(
     initialTitle: title,
     initialDue: due,
     initialCategory: category,
+    initialPersonId: personId,
   ),
 );
 
@@ -55,6 +58,7 @@ class TaskEditor extends ConsumerStatefulWidget {
     this.initialTitle,
     this.initialDue,
     this.initialCategory,
+    this.initialPersonId,
     super.key,
   });
 
@@ -64,6 +68,9 @@ class TaskEditor extends ConsumerStatefulWidget {
 
   /// A category id for a new task (such as Errands).
   final String? initialCategory;
+
+  /// Who a new task is for (a family member's id).
+  final String? initialPersonId;
 
   static const newTitle = 'New task';
   static const editTitle = 'Edit task';
@@ -93,6 +100,7 @@ typedef _TaskValues = ({
   String? section,
   String estimate,
   int? reminder,
+  String? person,
 });
 
 class _TaskEditorState extends ConsumerState<TaskEditor> {
@@ -110,6 +118,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
   late bool _focus;
   late String? _section;
   late int? _reminder;
+  late String? _person;
   String? _titleError;
   String? _estimateError;
   String? _repeatError;
@@ -145,6 +154,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
         : t.reminderMinutes.isEmpty
         ? null
         : t.reminderMinutes.first;
+    _person = t == null ? widget.initialPersonId : t.personId;
     _initial = _values;
     for (final c in [_title, _notes, _estimate]) {
       c.addListener(() => setState(() {}));
@@ -173,6 +183,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
     section: _section,
     estimate: _estimate.text,
     reminder: _reminder,
+    person: _person,
   );
 
   bool get _dirty {
@@ -190,7 +201,8 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
         now.focus != _initial.focus ||
         now.section != _initial.section ||
         now.estimate != _initial.estimate ||
-        now.reminder != _initial.reminder;
+        now.reminder != _initial.reminder ||
+        now.person != _initial.person;
   }
 
   Future<void> _save() async {
@@ -227,6 +239,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
         keepFocusDate ? existing!.focusDate : (_focus ? today : null),
       ),
       section: Value(_section),
+      personId: Value(_person),
       estimatedMinutes: Value(estimate!),
       reminderMinutes: Value(
         _due == null || _reminder == null ? const [] : [_reminder!],
@@ -376,6 +389,10 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
           onChanged: (c) => setState(() => _category = c),
         ),
         TagPicker(value: _tags, onChanged: (t) => setState(() => _tags = t)),
+        PersonPicker(
+          value: _person,
+          onChanged: (p) => setState(() => _person = p),
+        ),
         const FieldLabel('Details'),
         DropdownButtonFormField<String?>(
           initialValue: _section,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:life_hub/app/providers.dart';
 import 'package:life_hub/app/routing/app_router.dart';
 import 'package:life_hub/features/calendar/data/event_repository.dart';
 import 'package:life_hub/features/debug/calendar_debug_screen.dart';
@@ -70,7 +71,15 @@ void main() {
   testWidgets('renaming one day of a daily event asks which ones, and changes only that', (
     tester,
   ) async {
-    await pumpApp(tester, width: TestWidths.compact, height: 2400, location: calendarDebugPath);
+    // A Wednesday, so the daily event has several days in the week shown
+    // (the week starts on Monday; on a Sunday it would have only one).
+    await pumpApp(
+      tester,
+      width: TestWidths.compact,
+      height: 2400,
+      location: calendarDebugPath,
+      overrides: [clockProvider.overrideWithValue(() => DateTime(2026, 12, 9, 9))],
+    );
     await addEvent(tester, 'Walk', time: '07:00', repeat: DebugEventRepeat.daily);
     final before = find.text('Walk').evaluate().length;
     expect(before, greaterThan(0));

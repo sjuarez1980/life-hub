@@ -4,6 +4,7 @@ import 'package:life_hub/core/database/tables.dart';
 import 'package:life_hub/core/dates.dart';
 import 'package:life_hub/features/calendar/data/event_tables.dart';
 import 'package:life_hub/features/daily/data/daily_tables.dart';
+import 'package:life_hub/features/family/data/family_tables.dart';
 import 'package:life_hub/features/lists/data/list_tables.dart';
 import 'package:life_hub/features/notes/data/note_tables.dart';
 import 'package:life_hub/features/tasks/data/task_tables.dart';
@@ -12,6 +13,7 @@ import 'package:life_hub/features/weekly/data/weekly_tables.dart';
 export 'package:life_hub/core/database/tables.dart';
 export 'package:life_hub/features/calendar/data/event_tables.dart';
 export 'package:life_hub/features/daily/data/daily_tables.dart';
+export 'package:life_hub/features/family/data/family_tables.dart';
 export 'package:life_hub/features/lists/data/list_tables.dart';
 export 'package:life_hub/features/notes/data/note_tables.dart';
 export 'package:life_hub/features/tasks/data/task_tables.dart';
@@ -36,6 +38,7 @@ part 'app_database.g.dart';
     WeeklyPlans,
     DailyNotes,
     NoteAttachments,
+    FamilyMembers,
     FileCache,
     Outbox,
     SyncCursors,
@@ -47,7 +50,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   /// Version 2 (Step 1.1): categories, tags and tasks.
   static const _tasksVersion = 2;
@@ -79,6 +82,9 @@ class AppDatabase extends _$AppDatabase implements LocalData {
   static const _settingsVersion = 10;
   static const _dashboardVersion = 11;
 
+  /// Version 12 (Step 2.1): family member profiles.
+  static const _familyVersion = 12;
+
   /// Every table that syncs with the server. Each table's name is its
   /// server collection's name. Add new synced tables here.
   /// Listed so that records other records link to come first.
@@ -86,6 +92,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     syncProbe,
     categories,
     taskTags,
+    familyMembers,
     tasks,
     calendarEvents,
     userSettings,
@@ -104,6 +111,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     'sync_probe': {'attachment'},
     'note_attachments': {'file'},
     'user_settings': {'avatar'},
+    'family_members': {'photo'},
   };
 
   /// JSON fields per collection: stored locally as JSON text, sent to the
@@ -115,6 +123,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
     'weekly_plans': {'top_priorities'},
     'daily_notes': {'tomorrow_reminders'},
     'user_settings': {'default_reminder_minutes', 'notifications', 'dashboard_layout'},
+    'family_members': {'activities', 'contacts', 'dashboard_fields'},
   };
 
   /// The synced table for a collection name, or null.
@@ -200,6 +209,7 @@ class AppDatabase extends _$AppDatabase implements LocalData {
       if (from < _dashboardVersion && from >= _eventsVersion) {
         await m.addColumn(userSettings, userSettings.dashboardQuote);
       }
+      if (from < _familyVersion) await m.createTable(familyMembers);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

@@ -10,6 +10,7 @@ import 'package:life_hub/features/dashboard/dashboard_cards.dart';
 import 'package:life_hub/features/dashboard/dashboard_header.dart';
 import 'package:life_hub/features/dashboard/dashboard_providers.dart';
 import 'package:life_hub/features/dashboard/quick_links_card.dart';
+import 'package:life_hub/features/family/widgets/family_hub_card.dart';
 import 'package:life_hub/features/settings/data/user_settings_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,6 +31,7 @@ class DashboardPage extends ConsumerWidget {
     DashboardCard.calendar => const CalendarCard(),
     DashboardCard.focus => const FocusCard(),
     DashboardCard.thisWeek => const ThisWeekCard(),
+    DashboardCard.family => const FamilyHubCard(),
     DashboardCard.grocery => const GroceryCard(),
     DashboardCard.priorities => const PrioritiesCard(),
     DashboardCard.quickLinks => const QuickLinksCard(),

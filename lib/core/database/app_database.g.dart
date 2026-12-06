@@ -10668,6 +10668,1161 @@ class NoteAttachmentsCompanion extends UpdateCompanion<NoteAttachmentRecord> {
   }
 }
 
+class $FamilyMembersTable extends FamilyMembers
+    with TableInfo<$FamilyMembersTable, FamilyMemberRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FamilyMembersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 15,
+      maxTextLength: 15,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerMeta = const VerificationMeta('owner');
+  @override
+  late final GeneratedColumn<String> owner = GeneratedColumn<String>(
+    'owner',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _clientUpdatedMeta = const VerificationMeta(
+    'clientUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> clientUpdated =
+      GeneratedColumn<DateTime>(
+        'client_updated',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _serverUpdatedMeta = const VerificationMeta(
+    'serverUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> serverUpdated =
+      GeneratedColumn<DateTime>(
+        'server_updated',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<SyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(SyncState.pending.name),
+      ).withConverter<SyncState>($FamilyMembersTable.$convertersyncState);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nicknameMeta = const VerificationMeta(
+    'nickname',
+  );
+  @override
+  late final GeneratedColumn<String> nickname = GeneratedColumn<String>(
+    'nickname',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _photoMeta = const VerificationMeta('photo');
+  @override
+  late final GeneratedColumn<String> photo = GeneratedColumn<String>(
+    'photo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<LocalDate?, String> birthday =
+      GeneratedColumn<String>(
+        'birthday',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<LocalDate?>($FamilyMembersTable.$converterbirthdayn);
+  static const VerificationMeta _showAgeMeta = const VerificationMeta(
+    'showAge',
+  );
+  @override
+  late final GeneratedColumn<bool> showAge = GeneratedColumn<bool>(
+    'show_age',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("show_age" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _gradeMeta = const VerificationMeta('grade');
+  @override
+  late final GeneratedColumn<String> grade = GeneratedColumn<String>(
+    'grade',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _schoolMeta = const VerificationMeta('school');
+  @override
+  late final GeneratedColumn<String> school = GeneratedColumn<String>(
+    'school',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<String> color = GeneratedColumn<String>(
+    'color',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String> activities =
+      GeneratedColumn<String>(
+        'activities',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<String>>($FamilyMembersTable.$converteractivities);
+  static const VerificationMeta _interestsMeta = const VerificationMeta(
+    'interests',
+  );
+  @override
+  late final GeneratedColumn<String> interests = GeneratedColumn<String>(
+    'interests',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<FamilyContact>, String>
+  contacts = GeneratedColumn<String>(
+    'contacts',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  ).withConverter<List<FamilyContact>>($FamilyMembersTable.$convertercontacts);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<double> sortOrder = GeneratedColumn<double>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Set<DashboardField>?, String>
+  dashboardFields =
+      GeneratedColumn<String>(
+        'dashboard_fields',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Set<DashboardField>?>(
+        $FamilyMembersTable.$converterdashboardFieldsn,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    name,
+    nickname,
+    photo,
+    birthday,
+    showAge,
+    grade,
+    school,
+    color,
+    activities,
+    interests,
+    contacts,
+    notes,
+    sortOrder,
+    dashboardFields,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'family_members';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FamilyMemberRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner')) {
+      context.handle(
+        _ownerMeta,
+        owner.isAcceptableOrUnknown(data['owner']!, _ownerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('client_updated')) {
+      context.handle(
+        _clientUpdatedMeta,
+        clientUpdated.isAcceptableOrUnknown(
+          data['client_updated']!,
+          _clientUpdatedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_clientUpdatedMeta);
+    }
+    if (data.containsKey('server_updated')) {
+      context.handle(
+        _serverUpdatedMeta,
+        serverUpdated.isAcceptableOrUnknown(
+          data['server_updated']!,
+          _serverUpdatedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('nickname')) {
+      context.handle(
+        _nicknameMeta,
+        nickname.isAcceptableOrUnknown(data['nickname']!, _nicknameMeta),
+      );
+    }
+    if (data.containsKey('photo')) {
+      context.handle(
+        _photoMeta,
+        photo.isAcceptableOrUnknown(data['photo']!, _photoMeta),
+      );
+    }
+    if (data.containsKey('show_age')) {
+      context.handle(
+        _showAgeMeta,
+        showAge.isAcceptableOrUnknown(data['show_age']!, _showAgeMeta),
+      );
+    }
+    if (data.containsKey('grade')) {
+      context.handle(
+        _gradeMeta,
+        grade.isAcceptableOrUnknown(data['grade']!, _gradeMeta),
+      );
+    }
+    if (data.containsKey('school')) {
+      context.handle(
+        _schoolMeta,
+        school.isAcceptableOrUnknown(data['school']!, _schoolMeta),
+      );
+    }
+    if (data.containsKey('color')) {
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
+    }
+    if (data.containsKey('interests')) {
+      context.handle(
+        _interestsMeta,
+        interests.isAcceptableOrUnknown(data['interests']!, _interestsMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FamilyMemberRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FamilyMemberRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      owner: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      clientUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}client_updated'],
+      )!,
+      serverUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}server_updated'],
+      ),
+      syncState: $FamilyMembersTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      nickname: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nickname'],
+      ),
+      photo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}photo'],
+      )!,
+      birthday: $FamilyMembersTable.$converterbirthdayn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}birthday'],
+        ),
+      ),
+      showAge: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}show_age'],
+      )!,
+      grade: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}grade'],
+      ),
+      school: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}school'],
+      ),
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color'],
+      ),
+      activities: $FamilyMembersTable.$converteractivities.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}activities'],
+        )!,
+      ),
+      interests: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}interests'],
+      ),
+      contacts: $FamilyMembersTable.$convertercontacts.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}contacts'],
+        )!,
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      dashboardFields: $FamilyMembersTable.$converterdashboardFieldsn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}dashboard_fields'],
+        ),
+      ),
+    );
+  }
+
+  @override
+  $FamilyMembersTable createAlias(String alias) {
+    return $FamilyMembersTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SyncState, String, String> $convertersyncState =
+      const EnumNameConverter<SyncState>(SyncState.values);
+  static TypeConverter<LocalDate, String> $converterbirthday =
+      const LocalDateConverter();
+  static TypeConverter<LocalDate?, String?> $converterbirthdayn =
+      NullAwareTypeConverter.wrap($converterbirthday);
+  static TypeConverter<List<String>, String> $converteractivities =
+      const IdListConverter();
+  static TypeConverter<List<FamilyContact>, String> $convertercontacts =
+      const FamilyContactListConverter();
+  static TypeConverter<Set<DashboardField>, String> $converterdashboardFields =
+      const DashboardFieldsConverter();
+  static TypeConverter<Set<DashboardField>?, String?>
+  $converterdashboardFieldsn = NullAwareTypeConverter.wrap(
+    $converterdashboardFields,
+  );
+}
+
+class FamilyMemberRecord extends DataClass
+    implements Insertable<FamilyMemberRecord> {
+  /// 15 characters, a–z and 0–9, made on the device (see newLocalId) so
+  /// PocketBase accepts it as the record id.
+  final String id;
+
+  /// The account id, or the local profile id in device-only mode.
+  final String owner;
+
+  /// Soft delete: the record stays until the deletion has reached the
+  /// server, so other devices learn about it.
+  final bool deleted;
+
+  /// When this record last changed on a device (UTC).
+  final DateTime clientUpdated;
+
+  /// The server's `updated` time when this device last saw the record
+  /// (UTC); null until it has reached the server.
+  final DateTime? serverUpdated;
+  final SyncState syncState;
+  final String name;
+
+  /// "Boob", "Aves".
+  final String? nickname;
+
+  /// The photo's stored file name (a protected file field; empty for none).
+  final String photo;
+
+  /// A plain date. Age is worked out from it, never stored.
+  final LocalDate? birthday;
+  final bool showAge;
+  final String? grade;
+  final String? school;
+
+  /// A theme color name (PlannerCategory.name), never a color value.
+  final String? color;
+
+  /// "Soccer", "Piano", as a JSON array.
+  final List<String> activities;
+  final String? interests;
+  final List<FamilyContact> contacts;
+  final String? notes;
+  final double sortOrder;
+
+  /// What the Dashboard's Family card shows besides the name; null means
+  /// [DashboardField.defaults].
+  final Set<DashboardField>? dashboardFields;
+  const FamilyMemberRecord({
+    required this.id,
+    required this.owner,
+    required this.deleted,
+    required this.clientUpdated,
+    this.serverUpdated,
+    required this.syncState,
+    required this.name,
+    this.nickname,
+    required this.photo,
+    this.birthday,
+    required this.showAge,
+    this.grade,
+    this.school,
+    this.color,
+    required this.activities,
+    this.interests,
+    required this.contacts,
+    this.notes,
+    required this.sortOrder,
+    this.dashboardFields,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner'] = Variable<String>(owner);
+    map['deleted'] = Variable<bool>(deleted);
+    map['client_updated'] = Variable<DateTime>(clientUpdated);
+    if (!nullToAbsent || serverUpdated != null) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $FamilyMembersTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || nickname != null) {
+      map['nickname'] = Variable<String>(nickname);
+    }
+    map['photo'] = Variable<String>(photo);
+    if (!nullToAbsent || birthday != null) {
+      map['birthday'] = Variable<String>(
+        $FamilyMembersTable.$converterbirthdayn.toSql(birthday),
+      );
+    }
+    map['show_age'] = Variable<bool>(showAge);
+    if (!nullToAbsent || grade != null) {
+      map['grade'] = Variable<String>(grade);
+    }
+    if (!nullToAbsent || school != null) {
+      map['school'] = Variable<String>(school);
+    }
+    if (!nullToAbsent || color != null) {
+      map['color'] = Variable<String>(color);
+    }
+    {
+      map['activities'] = Variable<String>(
+        $FamilyMembersTable.$converteractivities.toSql(activities),
+      );
+    }
+    if (!nullToAbsent || interests != null) {
+      map['interests'] = Variable<String>(interests);
+    }
+    {
+      map['contacts'] = Variable<String>(
+        $FamilyMembersTable.$convertercontacts.toSql(contacts),
+      );
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['sort_order'] = Variable<double>(sortOrder);
+    if (!nullToAbsent || dashboardFields != null) {
+      map['dashboard_fields'] = Variable<String>(
+        $FamilyMembersTable.$converterdashboardFieldsn.toSql(dashboardFields),
+      );
+    }
+    return map;
+  }
+
+  FamilyMembersCompanion toCompanion(bool nullToAbsent) {
+    return FamilyMembersCompanion(
+      id: Value(id),
+      owner: Value(owner),
+      deleted: Value(deleted),
+      clientUpdated: Value(clientUpdated),
+      serverUpdated: serverUpdated == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverUpdated),
+      syncState: Value(syncState),
+      name: Value(name),
+      nickname: nickname == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nickname),
+      photo: Value(photo),
+      birthday: birthday == null && nullToAbsent
+          ? const Value.absent()
+          : Value(birthday),
+      showAge: Value(showAge),
+      grade: grade == null && nullToAbsent
+          ? const Value.absent()
+          : Value(grade),
+      school: school == null && nullToAbsent
+          ? const Value.absent()
+          : Value(school),
+      color: color == null && nullToAbsent
+          ? const Value.absent()
+          : Value(color),
+      activities: Value(activities),
+      interests: interests == null && nullToAbsent
+          ? const Value.absent()
+          : Value(interests),
+      contacts: Value(contacts),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      sortOrder: Value(sortOrder),
+      dashboardFields: dashboardFields == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dashboardFields),
+    );
+  }
+
+  factory FamilyMemberRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FamilyMemberRecord(
+      id: serializer.fromJson<String>(json['id']),
+      owner: serializer.fromJson<String>(json['owner']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      clientUpdated: serializer.fromJson<DateTime>(json['clientUpdated']),
+      serverUpdated: serializer.fromJson<DateTime?>(json['serverUpdated']),
+      syncState: $FamilyMembersTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      name: serializer.fromJson<String>(json['name']),
+      nickname: serializer.fromJson<String?>(json['nickname']),
+      photo: serializer.fromJson<String>(json['photo']),
+      birthday: serializer.fromJson<LocalDate?>(json['birthday']),
+      showAge: serializer.fromJson<bool>(json['showAge']),
+      grade: serializer.fromJson<String?>(json['grade']),
+      school: serializer.fromJson<String?>(json['school']),
+      color: serializer.fromJson<String?>(json['color']),
+      activities: serializer.fromJson<List<String>>(json['activities']),
+      interests: serializer.fromJson<String?>(json['interests']),
+      contacts: serializer.fromJson<List<FamilyContact>>(json['contacts']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      sortOrder: serializer.fromJson<double>(json['sortOrder']),
+      dashboardFields: serializer.fromJson<Set<DashboardField>?>(
+        json['dashboardFields'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner': serializer.toJson<String>(owner),
+      'deleted': serializer.toJson<bool>(deleted),
+      'clientUpdated': serializer.toJson<DateTime>(clientUpdated),
+      'serverUpdated': serializer.toJson<DateTime?>(serverUpdated),
+      'syncState': serializer.toJson<String>(
+        $FamilyMembersTable.$convertersyncState.toJson(syncState),
+      ),
+      'name': serializer.toJson<String>(name),
+      'nickname': serializer.toJson<String?>(nickname),
+      'photo': serializer.toJson<String>(photo),
+      'birthday': serializer.toJson<LocalDate?>(birthday),
+      'showAge': serializer.toJson<bool>(showAge),
+      'grade': serializer.toJson<String?>(grade),
+      'school': serializer.toJson<String?>(school),
+      'color': serializer.toJson<String?>(color),
+      'activities': serializer.toJson<List<String>>(activities),
+      'interests': serializer.toJson<String?>(interests),
+      'contacts': serializer.toJson<List<FamilyContact>>(contacts),
+      'notes': serializer.toJson<String?>(notes),
+      'sortOrder': serializer.toJson<double>(sortOrder),
+      'dashboardFields': serializer.toJson<Set<DashboardField>?>(
+        dashboardFields,
+      ),
+    };
+  }
+
+  FamilyMemberRecord copyWith({
+    String? id,
+    String? owner,
+    bool? deleted,
+    DateTime? clientUpdated,
+    Value<DateTime?> serverUpdated = const Value.absent(),
+    SyncState? syncState,
+    String? name,
+    Value<String?> nickname = const Value.absent(),
+    String? photo,
+    Value<LocalDate?> birthday = const Value.absent(),
+    bool? showAge,
+    Value<String?> grade = const Value.absent(),
+    Value<String?> school = const Value.absent(),
+    Value<String?> color = const Value.absent(),
+    List<String>? activities,
+    Value<String?> interests = const Value.absent(),
+    List<FamilyContact>? contacts,
+    Value<String?> notes = const Value.absent(),
+    double? sortOrder,
+    Value<Set<DashboardField>?> dashboardFields = const Value.absent(),
+  }) => FamilyMemberRecord(
+    id: id ?? this.id,
+    owner: owner ?? this.owner,
+    deleted: deleted ?? this.deleted,
+    clientUpdated: clientUpdated ?? this.clientUpdated,
+    serverUpdated: serverUpdated.present
+        ? serverUpdated.value
+        : this.serverUpdated,
+    syncState: syncState ?? this.syncState,
+    name: name ?? this.name,
+    nickname: nickname.present ? nickname.value : this.nickname,
+    photo: photo ?? this.photo,
+    birthday: birthday.present ? birthday.value : this.birthday,
+    showAge: showAge ?? this.showAge,
+    grade: grade.present ? grade.value : this.grade,
+    school: school.present ? school.value : this.school,
+    color: color.present ? color.value : this.color,
+    activities: activities ?? this.activities,
+    interests: interests.present ? interests.value : this.interests,
+    contacts: contacts ?? this.contacts,
+    notes: notes.present ? notes.value : this.notes,
+    sortOrder: sortOrder ?? this.sortOrder,
+    dashboardFields: dashboardFields.present
+        ? dashboardFields.value
+        : this.dashboardFields,
+  );
+  FamilyMemberRecord copyWithCompanion(FamilyMembersCompanion data) {
+    return FamilyMemberRecord(
+      id: data.id.present ? data.id.value : this.id,
+      owner: data.owner.present ? data.owner.value : this.owner,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      clientUpdated: data.clientUpdated.present
+          ? data.clientUpdated.value
+          : this.clientUpdated,
+      serverUpdated: data.serverUpdated.present
+          ? data.serverUpdated.value
+          : this.serverUpdated,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      name: data.name.present ? data.name.value : this.name,
+      nickname: data.nickname.present ? data.nickname.value : this.nickname,
+      photo: data.photo.present ? data.photo.value : this.photo,
+      birthday: data.birthday.present ? data.birthday.value : this.birthday,
+      showAge: data.showAge.present ? data.showAge.value : this.showAge,
+      grade: data.grade.present ? data.grade.value : this.grade,
+      school: data.school.present ? data.school.value : this.school,
+      color: data.color.present ? data.color.value : this.color,
+      activities: data.activities.present
+          ? data.activities.value
+          : this.activities,
+      interests: data.interests.present ? data.interests.value : this.interests,
+      contacts: data.contacts.present ? data.contacts.value : this.contacts,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      dashboardFields: data.dashboardFields.present
+          ? data.dashboardFields.value
+          : this.dashboardFields,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FamilyMemberRecord(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('name: $name, ')
+          ..write('nickname: $nickname, ')
+          ..write('photo: $photo, ')
+          ..write('birthday: $birthday, ')
+          ..write('showAge: $showAge, ')
+          ..write('grade: $grade, ')
+          ..write('school: $school, ')
+          ..write('color: $color, ')
+          ..write('activities: $activities, ')
+          ..write('interests: $interests, ')
+          ..write('contacts: $contacts, ')
+          ..write('notes: $notes, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('dashboardFields: $dashboardFields')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    owner,
+    deleted,
+    clientUpdated,
+    serverUpdated,
+    syncState,
+    name,
+    nickname,
+    photo,
+    birthday,
+    showAge,
+    grade,
+    school,
+    color,
+    activities,
+    interests,
+    contacts,
+    notes,
+    sortOrder,
+    dashboardFields,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FamilyMemberRecord &&
+          other.id == this.id &&
+          other.owner == this.owner &&
+          other.deleted == this.deleted &&
+          other.clientUpdated == this.clientUpdated &&
+          other.serverUpdated == this.serverUpdated &&
+          other.syncState == this.syncState &&
+          other.name == this.name &&
+          other.nickname == this.nickname &&
+          other.photo == this.photo &&
+          other.birthday == this.birthday &&
+          other.showAge == this.showAge &&
+          other.grade == this.grade &&
+          other.school == this.school &&
+          other.color == this.color &&
+          other.activities == this.activities &&
+          other.interests == this.interests &&
+          other.contacts == this.contacts &&
+          other.notes == this.notes &&
+          other.sortOrder == this.sortOrder &&
+          other.dashboardFields == this.dashboardFields);
+}
+
+class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRecord> {
+  final Value<String> id;
+  final Value<String> owner;
+  final Value<bool> deleted;
+  final Value<DateTime> clientUpdated;
+  final Value<DateTime?> serverUpdated;
+  final Value<SyncState> syncState;
+  final Value<String> name;
+  final Value<String?> nickname;
+  final Value<String> photo;
+  final Value<LocalDate?> birthday;
+  final Value<bool> showAge;
+  final Value<String?> grade;
+  final Value<String?> school;
+  final Value<String?> color;
+  final Value<List<String>> activities;
+  final Value<String?> interests;
+  final Value<List<FamilyContact>> contacts;
+  final Value<String?> notes;
+  final Value<double> sortOrder;
+  final Value<Set<DashboardField>?> dashboardFields;
+  final Value<int> rowid;
+  const FamilyMembersCompanion({
+    this.id = const Value.absent(),
+    this.owner = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.clientUpdated = const Value.absent(),
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.name = const Value.absent(),
+    this.nickname = const Value.absent(),
+    this.photo = const Value.absent(),
+    this.birthday = const Value.absent(),
+    this.showAge = const Value.absent(),
+    this.grade = const Value.absent(),
+    this.school = const Value.absent(),
+    this.color = const Value.absent(),
+    this.activities = const Value.absent(),
+    this.interests = const Value.absent(),
+    this.contacts = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.dashboardFields = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FamilyMembersCompanion.insert({
+    required String id,
+    required String owner,
+    this.deleted = const Value.absent(),
+    required DateTime clientUpdated,
+    this.serverUpdated = const Value.absent(),
+    this.syncState = const Value.absent(),
+    required String name,
+    this.nickname = const Value.absent(),
+    this.photo = const Value.absent(),
+    this.birthday = const Value.absent(),
+    this.showAge = const Value.absent(),
+    this.grade = const Value.absent(),
+    this.school = const Value.absent(),
+    this.color = const Value.absent(),
+    this.activities = const Value.absent(),
+    this.interests = const Value.absent(),
+    this.contacts = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.dashboardFields = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       owner = Value(owner),
+       clientUpdated = Value(clientUpdated),
+       name = Value(name);
+  static Insertable<FamilyMemberRecord> custom({
+    Expression<String>? id,
+    Expression<String>? owner,
+    Expression<bool>? deleted,
+    Expression<DateTime>? clientUpdated,
+    Expression<DateTime>? serverUpdated,
+    Expression<String>? syncState,
+    Expression<String>? name,
+    Expression<String>? nickname,
+    Expression<String>? photo,
+    Expression<String>? birthday,
+    Expression<bool>? showAge,
+    Expression<String>? grade,
+    Expression<String>? school,
+    Expression<String>? color,
+    Expression<String>? activities,
+    Expression<String>? interests,
+    Expression<String>? contacts,
+    Expression<String>? notes,
+    Expression<double>? sortOrder,
+    Expression<String>? dashboardFields,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (owner != null) 'owner': owner,
+      if (deleted != null) 'deleted': deleted,
+      if (clientUpdated != null) 'client_updated': clientUpdated,
+      if (serverUpdated != null) 'server_updated': serverUpdated,
+      if (syncState != null) 'sync_state': syncState,
+      if (name != null) 'name': name,
+      if (nickname != null) 'nickname': nickname,
+      if (photo != null) 'photo': photo,
+      if (birthday != null) 'birthday': birthday,
+      if (showAge != null) 'show_age': showAge,
+      if (grade != null) 'grade': grade,
+      if (school != null) 'school': school,
+      if (color != null) 'color': color,
+      if (activities != null) 'activities': activities,
+      if (interests != null) 'interests': interests,
+      if (contacts != null) 'contacts': contacts,
+      if (notes != null) 'notes': notes,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (dashboardFields != null) 'dashboard_fields': dashboardFields,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FamilyMembersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? owner,
+    Value<bool>? deleted,
+    Value<DateTime>? clientUpdated,
+    Value<DateTime?>? serverUpdated,
+    Value<SyncState>? syncState,
+    Value<String>? name,
+    Value<String?>? nickname,
+    Value<String>? photo,
+    Value<LocalDate?>? birthday,
+    Value<bool>? showAge,
+    Value<String?>? grade,
+    Value<String?>? school,
+    Value<String?>? color,
+    Value<List<String>>? activities,
+    Value<String?>? interests,
+    Value<List<FamilyContact>>? contacts,
+    Value<String?>? notes,
+    Value<double>? sortOrder,
+    Value<Set<DashboardField>?>? dashboardFields,
+    Value<int>? rowid,
+  }) {
+    return FamilyMembersCompanion(
+      id: id ?? this.id,
+      owner: owner ?? this.owner,
+      deleted: deleted ?? this.deleted,
+      clientUpdated: clientUpdated ?? this.clientUpdated,
+      serverUpdated: serverUpdated ?? this.serverUpdated,
+      syncState: syncState ?? this.syncState,
+      name: name ?? this.name,
+      nickname: nickname ?? this.nickname,
+      photo: photo ?? this.photo,
+      birthday: birthday ?? this.birthday,
+      showAge: showAge ?? this.showAge,
+      grade: grade ?? this.grade,
+      school: school ?? this.school,
+      color: color ?? this.color,
+      activities: activities ?? this.activities,
+      interests: interests ?? this.interests,
+      contacts: contacts ?? this.contacts,
+      notes: notes ?? this.notes,
+      sortOrder: sortOrder ?? this.sortOrder,
+      dashboardFields: dashboardFields ?? this.dashboardFields,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (owner.present) {
+      map['owner'] = Variable<String>(owner.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (clientUpdated.present) {
+      map['client_updated'] = Variable<DateTime>(clientUpdated.value);
+    }
+    if (serverUpdated.present) {
+      map['server_updated'] = Variable<DateTime>(serverUpdated.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $FamilyMembersTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (nickname.present) {
+      map['nickname'] = Variable<String>(nickname.value);
+    }
+    if (photo.present) {
+      map['photo'] = Variable<String>(photo.value);
+    }
+    if (birthday.present) {
+      map['birthday'] = Variable<String>(
+        $FamilyMembersTable.$converterbirthdayn.toSql(birthday.value),
+      );
+    }
+    if (showAge.present) {
+      map['show_age'] = Variable<bool>(showAge.value);
+    }
+    if (grade.present) {
+      map['grade'] = Variable<String>(grade.value);
+    }
+    if (school.present) {
+      map['school'] = Variable<String>(school.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<String>(color.value);
+    }
+    if (activities.present) {
+      map['activities'] = Variable<String>(
+        $FamilyMembersTable.$converteractivities.toSql(activities.value),
+      );
+    }
+    if (interests.present) {
+      map['interests'] = Variable<String>(interests.value);
+    }
+    if (contacts.present) {
+      map['contacts'] = Variable<String>(
+        $FamilyMembersTable.$convertercontacts.toSql(contacts.value),
+      );
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<double>(sortOrder.value);
+    }
+    if (dashboardFields.present) {
+      map['dashboard_fields'] = Variable<String>(
+        $FamilyMembersTable.$converterdashboardFieldsn.toSql(
+          dashboardFields.value,
+        ),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FamilyMembersCompanion(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('deleted: $deleted, ')
+          ..write('clientUpdated: $clientUpdated, ')
+          ..write('serverUpdated: $serverUpdated, ')
+          ..write('syncState: $syncState, ')
+          ..write('name: $name, ')
+          ..write('nickname: $nickname, ')
+          ..write('photo: $photo, ')
+          ..write('birthday: $birthday, ')
+          ..write('showAge: $showAge, ')
+          ..write('grade: $grade, ')
+          ..write('school: $school, ')
+          ..write('color: $color, ')
+          ..write('activities: $activities, ')
+          ..write('interests: $interests, ')
+          ..write('contacts: $contacts, ')
+          ..write('notes: $notes, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('dashboardFields: $dashboardFields, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $FileCacheTable extends FileCache
     with TableInfo<$FileCacheTable, CachedFile> {
   @override
@@ -12385,6 +13540,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $NoteAttachmentsTable noteAttachments = $NoteAttachmentsTable(
     this,
   );
+  late final $FamilyMembersTable familyMembers = $FamilyMembersTable(this);
   late final $FileCacheTable fileCache = $FileCacheTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncCursorsTable syncCursors = $SyncCursorsTable(this);
@@ -12407,6 +13563,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     weeklyPlans,
     dailyNotes,
     noteAttachments,
+    familyMembers,
     fileCache,
     outbox,
     syncCursors,
@@ -17274,6 +18431,529 @@ typedef $$NoteAttachmentsTableProcessedTableManager =
       NoteAttachmentRecord,
       PrefetchHooks Function()
     >;
+typedef $$FamilyMembersTableCreateCompanionBuilder =
+    FamilyMembersCompanion Function({
+      required String id,
+      required String owner,
+      Value<bool> deleted,
+      required DateTime clientUpdated,
+      Value<DateTime?> serverUpdated,
+      Value<SyncState> syncState,
+      required String name,
+      Value<String?> nickname,
+      Value<String> photo,
+      Value<LocalDate?> birthday,
+      Value<bool> showAge,
+      Value<String?> grade,
+      Value<String?> school,
+      Value<String?> color,
+      Value<List<String>> activities,
+      Value<String?> interests,
+      Value<List<FamilyContact>> contacts,
+      Value<String?> notes,
+      Value<double> sortOrder,
+      Value<Set<DashboardField>?> dashboardFields,
+      Value<int> rowid,
+    });
+typedef $$FamilyMembersTableUpdateCompanionBuilder =
+    FamilyMembersCompanion Function({
+      Value<String> id,
+      Value<String> owner,
+      Value<bool> deleted,
+      Value<DateTime> clientUpdated,
+      Value<DateTime?> serverUpdated,
+      Value<SyncState> syncState,
+      Value<String> name,
+      Value<String?> nickname,
+      Value<String> photo,
+      Value<LocalDate?> birthday,
+      Value<bool> showAge,
+      Value<String?> grade,
+      Value<String?> school,
+      Value<String?> color,
+      Value<List<String>> activities,
+      Value<String?> interests,
+      Value<List<FamilyContact>> contacts,
+      Value<String?> notes,
+      Value<double> sortOrder,
+      Value<Set<DashboardField>?> dashboardFields,
+      Value<int> rowid,
+    });
+
+class $$FamilyMembersTableFilterComposer
+    extends Composer<_$AppDatabase, $FamilyMembersTable> {
+  $$FamilyMembersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SyncState, SyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nickname => $composableBuilder(
+    column: $table.nickname,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get photo => $composableBuilder(
+    column: $table.photo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<LocalDate?, LocalDate, String> get birthday =>
+      $composableBuilder(
+        column: $table.birthday,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<bool> get showAge => $composableBuilder(
+    column: $table.showAge,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get grade => $composableBuilder(
+    column: $table.grade,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get school => $composableBuilder(
+    column: $table.school,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get activities => $composableBuilder(
+    column: $table.activities,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get interests => $composableBuilder(
+    column: $table.interests,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    List<FamilyContact>,
+    List<FamilyContact>,
+    String
+  >
+  get contacts => $composableBuilder(
+    column: $table.contacts,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    Set<DashboardField>?,
+    Set<DashboardField>,
+    String
+  >
+  get dashboardFields => $composableBuilder(
+    column: $table.dashboardFields,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+}
+
+class $$FamilyMembersTableOrderingComposer
+    extends Composer<_$AppDatabase, $FamilyMembersTable> {
+  $$FamilyMembersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nickname => $composableBuilder(
+    column: $table.nickname,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get photo => $composableBuilder(
+    column: $table.photo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get birthday => $composableBuilder(
+    column: $table.birthday,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get showAge => $composableBuilder(
+    column: $table.showAge,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get grade => $composableBuilder(
+    column: $table.grade,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get school => $composableBuilder(
+    column: $table.school,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get activities => $composableBuilder(
+    column: $table.activities,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get interests => $composableBuilder(
+    column: $table.interests,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contacts => $composableBuilder(
+    column: $table.contacts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dashboardFields => $composableBuilder(
+    column: $table.dashboardFields,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FamilyMembersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FamilyMembersTable> {
+  $$FamilyMembersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get owner =>
+      $composableBuilder(column: $table.owner, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get clientUpdated => $composableBuilder(
+    column: $table.clientUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get serverUpdated => $composableBuilder(
+    column: $table.serverUpdated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<SyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get nickname =>
+      $composableBuilder(column: $table.nickname, builder: (column) => column);
+
+  GeneratedColumn<String> get photo =>
+      $composableBuilder(column: $table.photo, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<LocalDate?, String> get birthday =>
+      $composableBuilder(column: $table.birthday, builder: (column) => column);
+
+  GeneratedColumn<bool> get showAge =>
+      $composableBuilder(column: $table.showAge, builder: (column) => column);
+
+  GeneratedColumn<String> get grade =>
+      $composableBuilder(column: $table.grade, builder: (column) => column);
+
+  GeneratedColumn<String> get school =>
+      $composableBuilder(column: $table.school, builder: (column) => column);
+
+  GeneratedColumn<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get activities =>
+      $composableBuilder(
+        column: $table.activities,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get interests =>
+      $composableBuilder(column: $table.interests, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<FamilyContact>, String> get contacts =>
+      $composableBuilder(column: $table.contacts, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<double> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Set<DashboardField>?, String>
+  get dashboardFields => $composableBuilder(
+    column: $table.dashboardFields,
+    builder: (column) => column,
+  );
+}
+
+class $$FamilyMembersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FamilyMembersTable,
+          FamilyMemberRecord,
+          $$FamilyMembersTableFilterComposer,
+          $$FamilyMembersTableOrderingComposer,
+          $$FamilyMembersTableAnnotationComposer,
+          $$FamilyMembersTableCreateCompanionBuilder,
+          $$FamilyMembersTableUpdateCompanionBuilder,
+          (
+            FamilyMemberRecord,
+            BaseReferences<
+              _$AppDatabase,
+              $FamilyMembersTable,
+              FamilyMemberRecord
+            >,
+          ),
+          FamilyMemberRecord,
+          PrefetchHooks Function()
+        > {
+  $$FamilyMembersTableTableManager(_$AppDatabase db, $FamilyMembersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FamilyMembersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FamilyMembersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FamilyMembersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> owner = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<DateTime> clientUpdated = const Value.absent(),
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> nickname = const Value.absent(),
+                Value<String> photo = const Value.absent(),
+                Value<LocalDate?> birthday = const Value.absent(),
+                Value<bool> showAge = const Value.absent(),
+                Value<String?> grade = const Value.absent(),
+                Value<String?> school = const Value.absent(),
+                Value<String?> color = const Value.absent(),
+                Value<List<String>> activities = const Value.absent(),
+                Value<String?> interests = const Value.absent(),
+                Value<List<FamilyContact>> contacts = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<double> sortOrder = const Value.absent(),
+                Value<Set<DashboardField>?> dashboardFields =
+                    const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FamilyMembersCompanion(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                name: name,
+                nickname: nickname,
+                photo: photo,
+                birthday: birthday,
+                showAge: showAge,
+                grade: grade,
+                school: school,
+                color: color,
+                activities: activities,
+                interests: interests,
+                contacts: contacts,
+                notes: notes,
+                sortOrder: sortOrder,
+                dashboardFields: dashboardFields,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String owner,
+                Value<bool> deleted = const Value.absent(),
+                required DateTime clientUpdated,
+                Value<DateTime?> serverUpdated = const Value.absent(),
+                Value<SyncState> syncState = const Value.absent(),
+                required String name,
+                Value<String?> nickname = const Value.absent(),
+                Value<String> photo = const Value.absent(),
+                Value<LocalDate?> birthday = const Value.absent(),
+                Value<bool> showAge = const Value.absent(),
+                Value<String?> grade = const Value.absent(),
+                Value<String?> school = const Value.absent(),
+                Value<String?> color = const Value.absent(),
+                Value<List<String>> activities = const Value.absent(),
+                Value<String?> interests = const Value.absent(),
+                Value<List<FamilyContact>> contacts = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<double> sortOrder = const Value.absent(),
+                Value<Set<DashboardField>?> dashboardFields =
+                    const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FamilyMembersCompanion.insert(
+                id: id,
+                owner: owner,
+                deleted: deleted,
+                clientUpdated: clientUpdated,
+                serverUpdated: serverUpdated,
+                syncState: syncState,
+                name: name,
+                nickname: nickname,
+                photo: photo,
+                birthday: birthday,
+                showAge: showAge,
+                grade: grade,
+                school: school,
+                color: color,
+                activities: activities,
+                interests: interests,
+                contacts: contacts,
+                notes: notes,
+                sortOrder: sortOrder,
+                dashboardFields: dashboardFields,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FamilyMembersTable, FamilyMemberRecord>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $FamilyMembersTable,
+                    FamilyMemberRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FamilyMembersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FamilyMembersTable,
+      FamilyMemberRecord,
+      $$FamilyMembersTableFilterComposer,
+      $$FamilyMembersTableOrderingComposer,
+      $$FamilyMembersTableAnnotationComposer,
+      $$FamilyMembersTableCreateCompanionBuilder,
+      $$FamilyMembersTableUpdateCompanionBuilder,
+      (
+        FamilyMemberRecord,
+        BaseReferences<_$AppDatabase, $FamilyMembersTable, FamilyMemberRecord>,
+      ),
+      FamilyMemberRecord,
+      PrefetchHooks Function()
+    >;
 typedef $$FileCacheTableCreateCompanionBuilder = FileCacheCompanion Function({
   required String collection,
   required String recordId,
@@ -18283,6 +19963,8 @@ class $AppDatabaseManager {
       $$DailyNotesTableTableManager(_db, _db.dailyNotes);
   $$NoteAttachmentsTableTableManager get noteAttachments =>
       $$NoteAttachmentsTableTableManager(_db, _db.noteAttachments);
+  $$FamilyMembersTableTableManager get familyMembers =>
+      $$FamilyMembersTableTableManager(_db, _db.familyMembers);
   $$FileCacheTableTableManager get fileCache =>
       $$FileCacheTableTableManager(_db, _db.fileCache);
   $$OutboxTableTableManager get outbox =>

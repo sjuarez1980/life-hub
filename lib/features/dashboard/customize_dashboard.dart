@@ -28,8 +28,8 @@ class CustomizeDashboardDialog extends ConsumerWidget {
   static const title = 'Customize Dashboard';
   static const resetLabel = 'Reset';
   static const note =
-      'Drag to reorder. The summary counts stay at the top; Family and Workout cards '
-      'come with those sections.';
+      'Drag to reorder. The summary counts stay at the top; the Workout card '
+      'comes with Fitness.';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -6,6 +6,7 @@ enum DashboardCard {
   calendar('calendar', 'Calendar'),
   focus('focus', "Today's Focus"),
   thisWeek('this_week', 'This Week'),
+  family('family', 'Family'),
   grocery('grocery', 'Grocery List'),
   priorities('priorities', 'Top Priorities'),
   quickLinks('quick_links', 'Quick Links');

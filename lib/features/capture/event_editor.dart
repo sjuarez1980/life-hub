@@ -10,6 +10,7 @@ import 'package:life_hub/features/capture/domain/repeat_choice.dart';
 import 'package:life_hub/features/capture/widgets/edit_scope_dialog.dart';
 import 'package:life_hub/features/capture/widgets/editor_fields.dart';
 import 'package:life_hub/features/capture/widgets/editor_frame.dart';
+import 'package:life_hub/features/family/widgets/person_picker.dart';
 import 'package:life_hub/features/settings/calendar_settings_card.dart';
 import 'package:life_hub/features/tasks/task_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,6 +26,7 @@ Future<String?> showEventEditor(
   LocalDate? occurrenceDate,
   String? title,
   LocalDate? date,
+  String? personId,
 }) => showAdaptiveEditor<String>(
   context,
   builder: (_) => EventEditor(
@@ -32,6 +34,7 @@ Future<String?> showEventEditor(
     occurrenceDate: occurrenceDate,
     initialTitle: title,
     initialDate: date,
+    initialPersonId: personId,
   ),
 );
 
@@ -53,6 +56,7 @@ class EventEditor extends ConsumerStatefulWidget {
     this.occurrenceDate,
     this.initialTitle,
     this.initialDate,
+    this.initialPersonId,
     super.key,
   });
 
@@ -60,6 +64,9 @@ class EventEditor extends ConsumerStatefulWidget {
   final LocalDate? occurrenceDate;
   final String? initialTitle;
   final LocalDate? initialDate;
+
+  /// Who a new event is for (a family member's id).
+  final String? initialPersonId;
 
   static const newTitle = 'New event';
   static const editTitle = 'Edit event';
@@ -88,6 +95,7 @@ class _EventEditorState extends ConsumerState<EventEditor> {
   late RepeatChoice _repeat;
   late Set<int> _reminders;
   late String? _linkedTask;
+  late String? _person;
 
   // The values the editor opened with, to tell what changed.
   late final Map<String, Object?> _initial;
@@ -126,6 +134,7 @@ class _EventEditorState extends ConsumerState<EventEditor> {
         ? {...?ref.read(plannerSettingsProvider).value?.defaultReminderMinutes}
         : {...e.reminderMinutes};
     _linkedTask = e?.linkedType == LinkedType.task ? e?.linkedId : null;
+    _person = e == null ? widget.initialPersonId : e.personId;
     _initial = _snapshot();
     for (final c in [_title, _location, _notes]) {
       c.addListener(() => setState(() {}));
@@ -154,6 +163,7 @@ class _EventEditorState extends ConsumerState<EventEditor> {
     'repeat': _repeat,
     'reminders': (_reminders.toList()..sort()).join(','),
     'linkedTask': _linkedTask,
+    'person': _person,
   };
 
   bool _changed(String key) => _snapshot()[key] != _initial[key];
@@ -203,6 +213,7 @@ class _EventEditorState extends ConsumerState<EventEditor> {
     reminderMinutes: Value(_reminders.toList()..sort()),
     linkedType: Value(_linkedTask == null ? null : LinkedType.task),
     linkedId: Value(_linkedTask),
+    personId: Value(_person),
   );
 
   /// Only the fields that changed (so a change to one occurrence or the
@@ -232,6 +243,7 @@ class _EventEditorState extends ConsumerState<EventEditor> {
           ? all.linkedType
           : const Value.absent(),
       linkedId: _changed('linkedTask') ? all.linkedId : const Value.absent(),
+      personId: _changed('person') ? all.personId : const Value.absent(),
     );
   }
 
@@ -426,6 +438,10 @@ class _EventEditorState extends ConsumerState<EventEditor> {
         CategoryPicker(
           value: _category,
           onChanged: (c) => setState(() => _category = c),
+        ),
+        PersonPicker(
+          value: _person,
+          onChanged: (p) => setState(() => _person = p),
         ),
         const FieldLabel('Details'),
         TextField(

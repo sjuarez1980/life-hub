@@ -203,6 +203,18 @@
 
 ## Phase 2 — Family and household
 
+### Step 2.1 — Family member profiles
+
+- [x] Backend migration `1796342415_family_members.js` (owned collection: name, nickname, protected photo up to 5 MB, birthday as a plain date, show_age, grade, school, color, activities, interests, contacts, notes, sort_order, dashboard_fields) and hook `family_members.pb.js` that removes the photo when a profile is deleted. Drift schema version 12, upgrade from 11
+- [x] Age is worked out from the birthday on the device, never stored; a Feb 29 birthday turns a year older on Mar 1 in other years
+- [x] Family page: grid of profile cards (photo or initials ringed in their color, name, nickname, age if shown, grade, school, activities), empty state with Add family member; a profile opens at `/family/<id>`
+- [x] Profile tabs: Overview (birthday countdown, age, grade, school, interests, coming up, "Show on the Dashboard" switches), Calendar (their events and tasks for 60 days plus undated tasks, Add event/task for them), Activities (add, remove; interests), Contacts (name, role, phone; copy phone, remove), Notes, Milestones (fills in once Memories exists)
+- [x] Editor: photo (add, change, remove), name (required), nickname, birthday, show age, grade, school or work, color; Delete with confirmation (tasks and events for them stay, for no one)
+- [x] "For" picker in the task and event editors (hidden until someone is on the Family page); opening an editor from a profile starts with that person
+- [x] Dashboard Family card: each person with only the details chosen on their profile (default name, photo and activities; contacts and notes never show); tapping opens the profile. Existing saved layouts get it at the end
+- [x] Unit, widget, golden and backend tests: age around birthdays, dashboard field choices and the card, photo keep/upload/download/refuse and server-side protection (token needed, other accounts refused, non-images and over 5 MB refused, removed on delete), owner isolation, sync round trip, Family page at 400/700/1280/1920, add/edit/delete, tabs, person pickers
+- [ ] Not checked on a real phone yet; photo picking was tested with a fake picker only
+
 ## Phase 3 — Personal management
 
 ## Phase 4 — Health and fitness

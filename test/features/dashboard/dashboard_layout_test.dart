@@ -17,7 +17,7 @@ void main() {
 
     test('JSON round trip keeps order, hidden cards and links', () {
       final layout = const DashboardLayout()
-          .moveCard(5, 0)
+          .moveCard(DashboardCard.values.length - 1, 0)
           .withVisible(DashboardCard.grocery, false)
           .withQuickLinks([groceries, notes]);
       final back = DashboardLayout.fromJson(layout.toJson());
@@ -98,7 +98,7 @@ void main() {
       for (final c in DashboardCard.values) {
         expect(DashboardCard.fromWire(c.wire), c);
       }
-      expect(DashboardCard.fromWire('family'), isNull);
+      expect(DashboardCard.fromWire('workout'), isNull);
       expect(DashboardCard.fromWire(3), isNull);
     });
   });

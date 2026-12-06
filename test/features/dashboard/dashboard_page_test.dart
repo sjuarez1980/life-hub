@@ -615,7 +615,7 @@ void main() {
           matching: find.byType(ReorderableListView),
         ),
       );
-      list.onReorderItem?.call(5, 0);
+      list.onReorderItem?.call(DashboardCard.values.length - 1, 0);
       await settle(tester);
       expect((await layout(tester)).order.first, DashboardCard.quickLinks);
 

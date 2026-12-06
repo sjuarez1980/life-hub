@@ -97,4 +97,13 @@ abstract final class AppSizes {
   static const double weekDayLabelWidth = 76;
   static const double quickLinkTile = 88;
   static const double dashboardMaxWidth = 1400;
+
+  // Family
+  /// The widest a profile card in the Family grid gets.
+  static const double familyCardMaxWidth = 320;
+  static const double familyAvatar = 56;
+  static const double familyAvatarLarge = 96;
+  static const double familyAvatarSmall = 32;
+  static const double familyAvatarHub = 40;
+  static const double familyDetailMaxWidth = 900;
 }

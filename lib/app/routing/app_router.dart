@@ -18,6 +18,7 @@ import 'package:life_hub/features/dashboard/dashboard_page.dart';
 import 'package:life_hub/features/debug/calendar_debug_screen.dart';
 import 'package:life_hub/features/debug/sync_probe_screen.dart';
 import 'package:life_hub/features/debug/task_debug_screen.dart';
+import 'package:life_hub/features/family/family_page.dart';
 import 'package:life_hub/features/lists/lists_page.dart';
 import 'package:life_hub/features/notes/notes_page.dart';
 import 'package:life_hub/features/settings/account_page.dart';
@@ -144,6 +145,20 @@ GoRouter createAppRouter({
                         path: ':id',
                         pageBuilder: (context, state) => page(
                           NotesPage(noteId: state.pathParameters['id']),
+                        ),
+                      ),
+                    ],
+                  )
+                else if (section == AppSection.family)
+                  GoRoute(
+                    path: section.path,
+                    name: section.name,
+                    pageBuilder: (context, state) => page(const FamilyPage()),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        pageBuilder: (context, state) => page(
+                          FamilyPage(memberId: state.pathParameters['id']),
                         ),
                       ),
                     ],

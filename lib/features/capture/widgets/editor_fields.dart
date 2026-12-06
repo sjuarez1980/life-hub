@@ -103,10 +103,14 @@ class DateField extends StatelessWidget {
     this.icon = Icons.event_outlined,
     this.clearable = true,
     this.errorText,
+    this.firstYear = 2000,
     super.key,
   });
 
   final String label;
+
+  /// The earliest year the calendar offers (birthdays go further back).
+  final int firstYear;
   final LocalDate? value;
   final ValueChanged<LocalDate?> onChanged;
   final IconData icon;
@@ -127,7 +131,7 @@ class DateField extends StatelessWidget {
         final picked = await showDatePicker(
           context: context,
           initialDate: DateTime(initial.year, initial.month, initial.day),
-          firstDate: DateTime(2000),
+          firstDate: DateTime(firstYear),
           lastDate: DateTime(2100, 12, 31),
         );
         if (picked != null) onChanged(LocalDate.fromDateTime(picked));

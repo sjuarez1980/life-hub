@@ -123,6 +123,7 @@ a migration instead. Name it `<unix-seconds>_<what>.js` so it sorts last.
 | `weekly_plans` | `1796342408_weekly_plans.js` | week_start, top_priorities (JSON, up to three {title, done}), focus, notes, reflection (one record per week) |
 | `daily_notes` | `1796342409_daily_notes.js` | date, intention, notes, tomorrow_reminders (JSON list of text; one record per day) |
 | `note_attachments` | `1796342410_notes_page.js` | note_id, name, mime_type, size, file (protected, up to 20 MB: downloads need the owner's file token; the file is removed when the record is deleted) |
+| `family_members` | `1796342415_family_members.js` | name (required), nickname, photo (protected image, up to 5 MB; removed when the profile is deleted), birthday (plain date; age is worked out in the app, never stored), show_age, grade, school, color (a category name), activities (JSON list of text), interests, contacts (JSON list of {name, role, phone}), notes, sort_order, dashboard_fields (JSON list of photo, nickname, age, grade, school, activities, interests; empty means the defaults: photo and activities) |
 
 Conventions in these collections:
 
@@ -163,6 +164,7 @@ Conventions in these collections:
 | `password_change.pb.js` | Treats a password set by a superuser as temporary |
 | `stale_write.pb.js` | Sync conflict rule: refuses (409) an update whose `client_updated` is older than the stored one, so the newer edit wins. An equal time is accepted (the same change sent again). Superusers are exempt. |
 | `note_attachments.pb.js` | When a note attachment is deleted (soft delete), removes its stored file so deleted photos don't stay on the server. |
+| `family_members.pb.js` | When a family profile is deleted (soft delete), removes its photo from the server. |
 | `web_headers.pb.js` | Adds the COOP/COEP headers the web app's database wants, on everything except `/api/` and `/_/` |
 
 Sync uses `updated` (the server's time) only as a cursor for "what changed

@@ -486,6 +486,47 @@ void main() {
     expect((row.timeZone, row.displayName, row.dashboardQuote), ('Europe/London', 'Sam', ''));
   });
 
+  test('a version 11 database (before Family) gains family members, keeping tasks', () async {
+    final dir = await Directory.systemTemp.createTemp('life_hub_db');
+    addTearDown(() async {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // Left for the system to clean up.
+      }
+    });
+    final file = File('${dir.path}/app.sqlite');
+
+    var db = AppDatabase(NativeDatabase(file));
+    await db.customStatement('DROP TABLE family_members');
+    await db.customStatement(
+      'INSERT INTO tasks (id, owner, client_updated, title) VALUES '
+      "('taskaaaaaaaaaa1', 'user00000000001', '2026-12-04T09:00:00.000Z', 'Kept')",
+    );
+    await db.customStatement('PRAGMA user_version = 11');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    expect((await db.select(db.tasks).getSingle()).title, 'Kept');
+    await db.into(db.familyMembers).insert(
+      FamilyMembersCompanion.insert(
+        id: 'membaaaaaaaaaa1',
+        owner: 'user00000000001',
+        clientUpdated: DateTime.utc(2026, 12, 4),
+        name: 'Corbin',
+        birthday: Value(LocalDate(2016, 3, 9)),
+      ),
+    );
+    final member = await db.select(db.familyMembers).getSingle();
+    expect((member.name, member.birthday, member.dashboardFields), (
+      'Corbin',
+      LocalDate(2016, 3, 9),
+      null,
+    ));
+    expect(member.activities, isEmpty);
+  });
+
   test('categories, tags and tasks sync, and are cleared on sign-out', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
@@ -495,6 +536,7 @@ void main() {
         'sync_probe',
         'categories',
         'tags',
+        'family_members',
         'tasks',
         'events',
         'user_settings',
