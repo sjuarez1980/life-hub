@@ -67,11 +67,11 @@ Each person owns their password; the admin never needs to know it.
   (`/reset-password/<token>` and `/confirm-email/<token>`, set by migration
   `1796342414_email_links.js`) where the person chooses the new password or
   confirms the new email. They never point at the Dashboard (`/_/`), which
-  the proxy blocks from outside the LAN.
+  the proxy blocks from outside the LAN. Until mail is set up, the app still
+  says "a link is on its way", but nothing arrives.
 - **New accounts without a temporary password:** create the account with a
   random password you throw away, then use *Send password reset email* on
-  the record; the person chooses their own (docs/DEPLOYMENT.md, part G). Until mail is set up, the app still
-  says "a link is on its way", but nothing arrives.
+  the record; the person chooses their own (docs/DEPLOYMENT.md, Part 7).
 
 ## Schema rules
 

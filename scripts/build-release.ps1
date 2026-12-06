@@ -71,7 +71,7 @@ $version = $Matches[1]
 if (-not $SkipApk) {
   $keyProperties = Join-Path $root 'android\key.properties'
   if (-not (Test-Path $keyProperties)) {
-    throw 'android/key.properties is missing, so the APK would be signed with the debug key. Set up release signing first (docs/DEPLOYMENT.md, "Android release signing"), or use -SkipApk.'
+    throw 'android/key.properties is missing, so the APK would be signed with the debug key. Set up release signing first (docs/DEPLOYMENT.md, Part 1), or use -SkipApk.'
   }
   $storeLine = Select-String -Path $keyProperties -Pattern '^\s*storeFile\s*=\s*(.+)$' | Select-Object -First 1
   if (-not $storeLine) { throw 'android/key.properties has no storeFile.' }
@@ -141,7 +141,7 @@ Step 'Done'
 if (-not $SkipWeb) {
   Write-Host "Stack:  $(Join-Path $root 'build\stack\lifehub')"
   Write-Host '        Copy its contents to /mnt/olympus/stacks/lifehub (keep the .env and pb_data already there),'
-  Write-Host '        then deploy the stack in Dockge (docs/DEPLOYMENT.md, parts C, D and K).'
+  Write-Host '        then deploy the stack in Dockge (docs/DEPLOYMENT.md, Parts 3 and 4).'
 }
 if (-not $SkipApk) {
   Write-Host "APK:    $apk"

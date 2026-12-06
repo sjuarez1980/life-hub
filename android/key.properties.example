@@ -1,5 +1,5 @@
 # Copy to android/key.properties (gitignored) and fill in. See
-# docs/DEPLOYMENT.md, "Android release signing".
+# docs/DEPLOYMENT.md, Part 1.
 #
 # storeFile: the full path to the upload keystore, OUTSIDE this repository,
 # with forward slashes, e.g. C:/Users/you/keys/lifehub-upload.jks

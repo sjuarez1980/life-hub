@@ -53,7 +53,7 @@
 - [x] Account: change password (signs out other devices), change email, forgot password, temporary passwords from the admin must be replaced
 - [x] Backend: `password_change_required` flag + hook; tests for the password lifecycle
 - [x] Unit, widget, no-network and integration tests
-- [ ] Set up SMTP mail on the server so reset and email-change links are delivered (steps in docs/DEPLOYMENT.md, part F3; done by hand at deployment)
+- [ ] Set up SMTP mail on the server so reset and email-change links are delivered (steps in docs/DEPLOYMENT.md, Part 6.3; done by hand at deployment)
 
 ### Step 0.6 — Offline-first storage and sync
 
@@ -196,10 +196,10 @@
 - [x] Android release signing from `android/key.properties` (gitignored; `key.properties.example` shows the format), debug key only as a fallback when it is missing
 - [x] Emailed links open the app's own pages, `/reset-password/<token>` and `/confirm-email/<token>` (migration `1796342414_email_links.js`), so blocking `/_/` at the proxy doesn't break them; expired links say how to get a new one
 - [x] `scripts/smoke-test.ps1`: site and web app files load (wasm type), `/api/health`, anonymous lists return nothing, anonymous sign-up refused, realtime connects, HTTPS redirect and HSTS, and with `-ExpectAdminBlocked` the Dashboard is refused from outside
-- [x] `docs/DEPLOYMENT.md`: numbered steps for signing, building, TrueNAS, Dockge, Nginx Proxy Manager (SSL, HSTS, HTTP/2, websockets plus SSE buffering off for realtime, `/_/` LAN only), PocketBase settings (superuser with MFA, sign-up locked, rate limits, app URL, IP header, daily backups, SMTP via Gmail app password or Brevo/Resend), creating an account with a "choose your password" email, installing the APK, updating
+- [x] `docs/DEPLOYMENT.md`: a step-by-step walkthrough (where, what to do, what you should see, troubleshooting) for signing, building, TrueNAS, Dockge, Nginx Proxy Manager (SSL, HSTS, HTTP/2, websockets plus SSE buffering off for realtime, `/_/` LAN only), PocketBase settings (superuser with MFA, sign-up locked, rate limits, app URL, IP header, daily backups, SMTP via Gmail app password or Brevo/Resend), creating an account with a "choose your password" email, installing the APK, updating
 - [x] Unit, widget and backend tests: email-link screens at 400/700/1280/1920, routing, link server address, expired-link message, email templates, deployment files
 - [ ] Docker image not built locally (Docker Desktop failed to start); the stack was checked by running PocketBase natively on the assembled folder, and the smoke test passed against it
-- [ ] The deployment itself (parts A–I of docs/DEPLOYMENT.md) is done by hand on the NAS
+- [ ] The deployment itself (Parts 0–9 of docs/DEPLOYMENT.md) is done by hand on the NAS
 
 ## Phase 2 — Family and household
 
